@@ -62,6 +62,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.biometric)
+    // Versión actual de Fragment: la que trae Biometric 1.1.0 (1.2.x) rechaza los códigos de
+    // petición de Activity 1.10 y la app se cerraba al pedir cualquier permiso.
+    implementation(libs.androidx.fragment)
     implementation(libs.kotlinx.coroutines.android)
 
     debugImplementation(libs.compose.ui.tooling)
