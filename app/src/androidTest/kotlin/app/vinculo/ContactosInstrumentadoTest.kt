@@ -79,10 +79,14 @@ class ContactosInstrumentadoTest {
 
     @Test
     fun duplicadosSoloSeSugieren() = runBlocking {
+        // Con el mismo nombre, el propio Android une los registros al guardarlos (agregación
+        // del proveedor), así que no llegan a ser duplicados. El caso real que la app debe
+        // sugerir es otro nombre con el mismo teléfono, como «Mamá» y «Madre».
         val sufijo = System.currentTimeMillis()
-        val a = repository.save(borrador("Duplicado $sufijo")).getOrThrow()
-        val b = repository.save(borrador("Duplicado $sufijo")).getOrThrow()
+        val a = repository.save(borrador("Mamá $sufijo")).getOrThrow()
+        val b = repository.save(borrador("Madre $sufijo")).getOrThrow()
         try {
+            assertTrue("el proveedor no debía unirlos por sí solo", a != b)
             val candidatos = repository.duplicateCandidates()
             val grupos = app.vinculo.core.model.DuplicateFinder.find(candidatos)
             assertTrue(grupos.any { g -> g.map { it.id }.containsAll(listOf(a, b)) })

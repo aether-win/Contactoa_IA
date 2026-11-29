@@ -37,10 +37,10 @@
     <string name="st_licenses_text">NEXORA se distribuye bajo licencia MIT.\n\nIncluye estas bibliotecas, todas con licencia Apache 2.0:\n• AndroidX (Core, Activity, Lifecycle, Navigation, DataStore, Room, WorkManager, Biometric, ExifInterface)\n• Jetpack Compose y Material 3, Material Icons\n• Kotlin y kotlinx.coroutines (JetBrains)\n\nTexto completo de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
     <string name="st_close">Cerrar</string>
     <string name="st_cancel">Cancelar</string>
-    <string name="st_import_to">¿Dónde guardar %1$d contactos?</string>
+    <string name="st_import_to">¿Dónde guardar los contactos? (%1$d)</string>
     <string name="st_importing">Importando… %1$d</string>
-    <string name="st_imported">Importados %1$d contactos</string>
-    <string name="st_exported">Exportados %1$d contactos</string>
+    <string name="st_imported">Contactos importados: %1$d</string>
+    <string name="st_exported">Contactos exportados: %1$d</string>
     <string name="st_no_contacts_in_file">El archivo no contiene contactos válidos</string>
     <string name="st_failed">No se pudo completar: %1$s</string>
     <string name="st_no_permission">Sin permiso para modificar contactos</string>

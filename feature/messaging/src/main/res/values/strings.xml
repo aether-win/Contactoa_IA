@@ -75,7 +75,7 @@
 
     <string name="m_too_large">El adjunto es demasiado grande para MMS (máximo %1$d KB en tu operador).</string>
     <string name="m_scheduled_done">Mensaje programado para %1$s</string>
-    <string name="m_group_count">Grupo · %1$d personas</string>
+    <string name="m_group_count">Grupo · participantes: %1$d</string>
     <string name="m_next">Siguiente</string>
     <string name="m_schedule_title">¿A qué hora se envía?</string>
     <string name="m_schedule">Programar</string>
@@ -127,15 +127,15 @@
     <string name="s_block_number">Número a bloquear</string>
     <string name="s_backup">Copia de seguridad</string>
     <string name="s_backup_hint">Guarda tus SMS y MMS (con fotos, vídeos y archivos) en un archivo cifrado con contraseña, donde tú elijas. No se suben a ningún servidor. Si los adjuntos superan 64 MB en total, los que no caben se omiten y se conserva el texto.</string>
-    <string name="s_exported_omitted">%1$d adjuntos no se incluyeron por tamaño.</string>
+    <string name="s_exported_omitted">Adjuntos no incluidos por tamaño: %1$d</string>
     <string name="s_export">Crear copia cifrada</string>
     <string name="s_restore">Restaurar copia</string>
     <string name="s_password">Contraseña</string>
     <string name="s_password_repeat">Repite la contraseña</string>
     <string name="s_password_new">Elige una contraseña (mínimo 6 caracteres). Sin ella no se podrá recuperar la copia.</string>
     <string name="s_password_enter">Escribe la contraseña de la copia.</string>
-    <string name="s_exported">Copia creada: %1$d mensajes</string>
-    <string name="s_restored">Restaurados %1$d mensajes nuevos</string>
+    <string name="s_exported">Copia creada. Mensajes: %1$d</string>
+    <string name="s_restored">Mensajes nuevos restaurados: %1$d</string>
     <string name="s_wrong_password">Contraseña incorrecta o archivo dañado</string>
     <string name="s_failed">No se pudo completar: %1$s</string>
     <string name="q_default_1">Voy en camino</string>

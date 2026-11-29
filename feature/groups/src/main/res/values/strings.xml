@@ -9,7 +9,7 @@
     <string name="g_delete_message">Se eliminará el grupo «%1$s». Los contactos no se borran.</string>
     <string name="g_cancel">Cancelar</string>
     <string name="g_ok">Aceptar</string>
-    <string name="g_members">%1$d contactos</string>
+    <string name="g_members">Contactos: %1$d</string>
     <string name="g_empty_title">Sin grupos</string>
     <string name="g_empty_message">Crea grupos como Familia o Trabajo para escribirles a todos a la vez.</string>
     <string name="g_members_empty">Este grupo no tiene contactos. Añade algunos con el botón +.</string>
