@@ -74,8 +74,23 @@ class TelephonyStore(context: Context) {
         return counts
     }
 
-    fun addressesOf(threadId: Long): List<String> =
-        threads().firstOrNull { it.threadId == threadId }?.addresses.orEmpty()
+    /**
+     * Direcciones de un hilo, también si aún no tiene mensajes (chat nuevo abierto desde una
+     * llamada o un enlace sms:). threads() salta los hilos vacíos, por eso se consulta directo.
+     */
+    fun addressesOf(threadId: Long): List<String> {
+        val canonical = canonicalAddresses()
+        var ids: List<Long> = emptyList()
+        safe {
+            resolver.query(
+                THREADS_URI, arrayOf(Telephony.Threads.RECIPIENT_IDS),
+                "${Telephony.Threads._ID} = ?", arrayOf(threadId.toString()), null,
+            )?.use { c ->
+                if (c.moveToFirst()) ids = c.getString(0).orEmpty().split(' ').mapNotNull(String::toLongOrNull)
+            }
+        }
+        return ids.mapNotNull(canonical::get).ifEmpty { threads().firstOrNull { it.threadId == threadId }?.addresses.orEmpty() }
+    }
 
     fun threadIdFor(addresses: Set<String>): Long = Telephony.Threads.getOrCreateThreadId(app, addresses)
 

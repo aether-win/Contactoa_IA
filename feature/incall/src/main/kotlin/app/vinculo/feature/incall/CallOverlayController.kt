@@ -174,6 +174,8 @@ class CallOverlayController(context: Context) : CallOverlay {
             app.startActivity(
                 android.content.Intent().setClassName(app, CallManager.IN_CALL_ACTIVITY)
                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                // Entrada suave (fundido) en lugar del salto de ventana.
+                android.app.ActivityOptions.makeCustomAnimation(app, android.R.anim.fade_in, android.R.anim.fade_out).toBundle(),
             )
         }
         detach()

@@ -515,9 +515,12 @@ private fun ControlGrid(call: CallInfo, other: CallInfo?, audio: AudioInfo, onKe
             }
         }
         ControlRow {
+            // Espera: bloqueada (más oscura) si la red no lo permite; al tocarla se explica por qué.
+            val holdUnavailable = stringResource(if (call.holdRefused) R.string.i_hold_refused else R.string.i_hold_unavailable)
             ToggleButton(
                 Icons.Rounded.Pause, stringResource(R.string.i_hold),
-                checked = call.phase == CallPhase.Holding, enabled = call.canHold, modifier = Modifier.weight(1f),
+                checked = call.phase == CallPhase.Holding, enabled = call.canHold || call.phase == CallPhase.Holding, modifier = Modifier.weight(1f),
+                onDisabledClick = { android.widget.Toast.makeText(context, holdUnavailable, android.widget.Toast.LENGTH_LONG).show() },
             ) { CallManager.setHold(call.id, call.phase != CallPhase.Holding) }
             if (other != null) {
                 ToggleButton(Icons.Rounded.SwapCalls, stringResource(R.string.i_swap), checked = false, modifier = Modifier.weight(1f)) { CallManager.swap() }
@@ -586,14 +589,15 @@ private fun ToggleButton(
     checked: Boolean,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    onDisabledClick: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val background by animateColorAsState(
-        if (checked) Color.White else Color.White.copy(alpha = if (enabled) 0.12f else 0.05f),
+        if (checked) Color.White else Color.White.copy(alpha = if (enabled) 0.12f else 0.04f),
         label = "fondo",
     )
     val tint by animateColorAsState(
-        if (checked) Color(0xFF0A0E1F) else Color.White.copy(alpha = if (enabled) 1f else 0.35f),
+        if (checked) Color(0xFF0A0E1F) else Color.White.copy(alpha = if (enabled) 1f else 0.25f),
         label = "icono",
     )
     val size = if (LocalCompact.current) 56.dp else 64.dp
@@ -606,7 +610,7 @@ private fun ToggleButton(
                 .size(size)
                 .clip(CircleShape)
                 .background(background)
-                .clickable(enabled = enabled, onClick = onClick)
+                .clickable(enabled = enabled || onDisabledClick != null, onClick = { if (enabled) onClick() else onDisabledClick?.invoke() })
                 .semantics {
                     role = Role.Switch
                     stateDescription = if (checked) "activado" else "desactivado"

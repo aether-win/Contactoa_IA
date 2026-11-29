@@ -13,6 +13,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.scaleOut
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -110,11 +113,16 @@ fun CallOverlayContent(
         visibleState = appear,
         enter = slideInVertically(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) { -it } + fadeIn(tween(180)),
     ) {
+        // La ventana se ajusta al contenido: cambiar su tamaño en cada fotograma da tirones.
+        // Por eso el tamaño cambia de una vez (snap) y lo que se anima es el contenido:
+        // aparece desde arriba con un zoom y desvanecido suaves (resorte), como una cápsula viva.
         AnimatedContent(
             targetState = expanded,
             transitionSpec = {
-                (fadeIn(tween(200, delayMillis = 60)) + scaleIn(tween(260), initialScale = 0.92f)) togetherWith
-                    fadeOut(tween(120)) using SizeTransform(clip = false) { _, _ -> spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow) }
+                val top = TransformOrigin(0.5f, 0f)
+                (fadeIn(tween(180)) + scaleIn(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.86f, transformOrigin = top)) togetherWith
+                    (fadeOut(tween(90)) + scaleOut(tween(120), targetScale = 0.94f, transformOrigin = top)) using
+                    SizeTransform(clip = false) { _, _ -> snap() }
             },
             label = "cápsula",
         ) { open ->
@@ -252,7 +260,7 @@ private fun OverlayCard(
         Spacer(Modifier.height(14.dp))
         when (phase) {
             CallPhase.Incoming -> {
-                AnimatedVisibility(replying, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                AnimatedVisibility(replying, enter = fadeIn(tween(160)), exit = fadeOut(tween(90))) {
                     Column(Modifier.padding(bottom = 10.dp)) {
                         replies.forEach { text ->
                             Text(
