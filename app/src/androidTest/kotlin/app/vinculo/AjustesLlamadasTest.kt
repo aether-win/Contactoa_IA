@@ -2,6 +2,11 @@ package app.vinculo
 
 import android.Manifest
 import android.content.ClipboardManager
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
@@ -43,7 +48,7 @@ import app.vinculo.feature.settings.R as SettingsR
 @RunWith(AndroidJUnit4::class)
 class AjustesLlamadasTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
     val permisos: GrantPermissionRule = GrantPermissionRule.grant(
@@ -73,8 +78,12 @@ class AjustesLlamadasTest {
     @Test
     fun elegirMiniVentanaSeGuardaYSeVeSeleccionada() {
         val vm = viewModel()
-        compose.activity.runOnUiThread {
-            compose.activity.setContent { VinculoTheme(darkTheme = true) { CallSettingsRoute(vm, onBack = {}, onOpenTone = {}, onOpenMyNumbers = {}) } }
+        val otra = viewModel()
+        var pantalla by mutableIntStateOf(0)
+        compose.setContent {
+            VinculoTheme(darkTheme = true) {
+                key(pantalla) { CallSettingsRoute(if (pantalla == 0) vm else otra, onBack = {}, onOpenTone = {}, onOpenMyNumbers = {}) }
+            }
         }
         compose.onNodeWithText(texto(SettingsR.string.cs_incoming_display)).assertIsDisplayed()
         compose.onNodeWithText(texto(SettingsR.string.cs_full)).assertIsDisplayed()
@@ -82,20 +91,15 @@ class AjustesLlamadasTest {
         compose.onNodeWithText(texto(SettingsR.string.cs_mini)).performClick()
         compose.waitUntil(5_000) { runBlocking { settings.settings.first().incomingCallStyle } == IncomingCallStyle.Mini }
         compose.onNodeWithText(texto(SettingsR.string.cs_mini)).assertIsSelected()
-        // Persistencia: una pantalla nueva (como tras reiniciar) lo muestra elegido.
-        val otra = viewModel()
-        compose.activity.runOnUiThread {
-            compose.activity.setContent { VinculoTheme(darkTheme = true) { CallSettingsRoute(otra, onBack = {}, onOpenTone = {}, onOpenMyNumbers = {}) } }
-        }
+        // Persistencia: una pantalla nueva, con otro ViewModel (como tras reiniciar), lo muestra elegido.
+        pantalla = 1
         compose.waitUntil(5_000) { runCatching { compose.onNodeWithText(texto(SettingsR.string.cs_mini)).assertIsSelected() }.isSuccess }
     }
 
     @Test
     fun tonosDelSistemaSeEscuchanYSeEligen() {
         val vm = viewModel()
-        compose.activity.runOnUiThread {
-            compose.activity.setContent { VinculoTheme(darkTheme = true) { TonePickerRoute(vm, ToneKind.Call, onBack = {}) } }
-        }
+        compose.setContent { VinculoTheme(darkTheme = true) { TonePickerRoute(vm, ToneKind.Call, onBack = {}) } }
         compose.onNodeWithText(texto(SettingsR.string.tn_add_file)).assertIsDisplayed()
         compose.onNodeWithText(texto(SettingsR.string.tn_default)).assertIsDisplayed()
         compose.waitUntil(10_000) { vm.systemTones.value[ToneKind.Call]?.isNotEmpty() == true }
@@ -111,9 +115,7 @@ class AjustesLlamadasTest {
     @Test
     fun misNumerosMuestraLasSim() {
         val vm = viewModel()
-        compose.activity.runOnUiThread {
-            compose.activity.setContent { VinculoTheme(darkTheme = true) { MyNumbersRoute(vm, onBack = {}) } }
-        }
+        compose.setContent { VinculoTheme(darkTheme = true) { MyNumbersRoute(vm, onBack = {}) } }
         compose.onNodeWithText(texto(SettingsR.string.mn_title)).assertIsDisplayed()
         // El emulador tiene una SIM: se muestra como «SIM 1».
         compose.waitUntil(5_000) { compose.onAllNodes(hasText(context.getString(SettingsR.string.mn_sim, 1))).fetchSemanticsNodes().isNotEmpty() }
