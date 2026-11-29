@@ -24,6 +24,8 @@ sealed interface ToneMessage {
     data class Added(val title: String) : ToneMessage
     data object NotAudio : ToneMessage
     data object TooBig : ToneMessage
+    data object NoSound : ToneMessage
+    data object UnsupportedVideo : ToneMessage
     data object Failed : ToneMessage
 }
 
@@ -57,6 +59,9 @@ class SoundsViewModel(
 
     fun setStyle(style: IncomingCallStyle) = viewModelScope.launch { settings.setIncomingCallStyle(style) }
     fun setVibrate(on: Boolean) = viewModelScope.launch { settings.setVibrateOnRing(on) }
+    fun setRingBoost(on: Boolean) = viewModelScope.launch { settings.setRingVolumeBoost(on) }
+    fun setRingLevel(percent: Int) = viewModelScope.launch { settings.setRingVolumeLevel(percent) }
+    fun setStrongVibration(on: Boolean) = viewModelScope.launch { settings.setStrongVibration(on) }
     fun setProximity(on: Boolean) = viewModelScope.launch { settings.setProximitySensor(on) }
     fun setAnimations(on: Boolean) = viewModelScope.launch { settings.setCallAnimations(on) }
     fun setQuickReplies(list: List<String>) = viewModelScope.launch { settings.setCallQuickReplies(list) }
@@ -79,6 +84,8 @@ class SoundsViewModel(
                     when (e.message) {
                         "no_audio" -> ToneMessage.NotAudio
                         "grande" -> ToneMessage.TooBig
+                        "sin_sonido" -> ToneMessage.NoSound
+                        "formato" -> ToneMessage.UnsupportedVideo
                         else -> ToneMessage.Failed
                     },
                 )

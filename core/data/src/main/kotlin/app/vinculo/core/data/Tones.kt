@@ -3,7 +3,13 @@ package app.vinculo.core.data
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.media.MediaMuxer
 import android.media.MediaPlayer
+import android.os.Build
+import java.nio.ByteBuffer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -73,12 +79,14 @@ class Tones(context: Context) {
 
     /**
      * Copia el audio elegido por el usuario (selector de documentos) a la carpeta privada.
-     * Rechaza lo que no sea audio o pese más de [MAX_BYTES].
+     * De un **vídeo** se extrae solo su pista de sonido (sin volver a codificarla), así el tono
+     * pesa poco. Rechaza lo que no sea audio ni vídeo, o un tono de más de [MAX_BYTES].
      */
     suspend fun import(source: Uri): Result<CustomTone> = withContext(Dispatchers.IO) {
         runCatching {
             val resolver = app.contentResolver
             val type = resolver.getType(source).orEmpty()
+            if (type.startsWith("video/")) return@runCatching importVideo(source)
             require(type.startsWith("audio/") || type == "application/ogg") { "no_audio" }
             var name = "tono"
             var size = -1L
@@ -100,6 +108,59 @@ class Tones(context: Context) {
             }
             val uri = VinculoFileProvider.uriFor(app, target).toString()
             CustomTone(uri = uri, title = name.substringBeforeLast('.').ifBlank { name })
+        }
+    }
+
+    private fun displayName(source: Uri): String =
+        app.contentResolver.query(source, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }?.takeIf(String::isNotBlank) ?: "video"
+
+    /** Pista de sonido de un vídeo → archivo de audio propio (.m4a, .ogg o .webm). */
+    private fun importVideo(source: Uri): CustomTone {
+        val extractor = MediaExtractor()
+        try {
+            extractor.setDataSource(app, source, null)
+            val track = (0 until extractor.trackCount).firstOrNull {
+                extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")
+            } ?: throw IllegalArgumentException("sin_sonido")
+            val format = extractor.getTrackFormat(track)
+            val mime = format.getString(MediaFormat.KEY_MIME).orEmpty()
+            val (container, extension) = when {
+                mime == MediaFormat.MIMETYPE_AUDIO_AAC -> MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4 to "m4a"
+                mime == MediaFormat.MIMETYPE_AUDIO_OPUS && Build.VERSION.SDK_INT >= 29 -> MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG to "ogg"
+                mime == MediaFormat.MIMETYPE_AUDIO_VORBIS -> MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM to "webm"
+                else -> throw IllegalArgumentException("formato")
+            }
+            val target = File(dir(), "tono_${System.currentTimeMillis()}.$extension")
+            val muxer = MediaMuxer(target.absolutePath, container)
+            try {
+                extractor.selectTrack(track)
+                val out = muxer.addTrack(format)
+                muxer.start()
+                val buffer = ByteBuffer.allocate(1 shl 20)
+                val info = MediaCodec.BufferInfo()
+                var written = 0L
+                while (true) {
+                    val size = extractor.readSampleData(buffer, 0)
+                    if (size < 0) break
+                    info.set(0, size, extractor.sampleTime, if (extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
+                    muxer.writeSampleData(out, buffer, info)
+                    written += size
+                    if (written > MAX_BYTES) throw IllegalArgumentException("grande")
+                    extractor.advance()
+                }
+                muxer.stop()
+            } catch (e: Exception) {
+                target.delete()
+                throw e
+            } finally {
+                runCatching { muxer.release() }
+            }
+            val name = displayName(source)
+            return CustomTone(uri = VinculoFileProvider.uriFor(app, target).toString(), title = name.substringBeforeLast('.').ifBlank { name })
+        } finally {
+            extractor.release()
         }
     }
 

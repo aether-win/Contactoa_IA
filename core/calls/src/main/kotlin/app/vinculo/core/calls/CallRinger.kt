@@ -25,6 +25,10 @@ import app.vinculo.core.data.Tones
  *  - «No molestar» y la petición de silencio que hace Telecom al filtrar la llamada;
  *  - el botón de volumen, que la silencia (InCallService.onSilenceRinger).
  * Con otra llamada en curso no suena el tono: se oye el aviso de llamada en espera.
+ *
+ * «Subir el volumen si está bajo»: solo para llamadas y solo con el modo de sonido normal
+ * (nunca saca al teléfono del modo silencio o vibración). Sube el volumen del tono al mínimo
+ * elegido mientras suena y lo devuelve a como estaba al contestar, rechazar o silenciar.
  */
 internal class CallRinger(context: Context) {
     private val app = context.applicationContext
@@ -34,6 +38,8 @@ internal class CallRinger(context: Context) {
     private var vibrator: Vibrator? = null
     private var waitingTone: ToneGenerator? = null
     private var ringingId: String? = null
+    /** Volumen del tono antes de subirlo (para devolverlo); null si no se tocó. */
+    private var savedRingVolume: Int? = null
 
     val isRinging: Boolean get() = ringingId != null
 
@@ -48,8 +54,11 @@ internal class CallRinger(context: Context) {
         }
         val mode = audio?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
         if (mode == AudioManager.RINGER_MODE_SILENT) return
-        if (mode == AudioManager.RINGER_MODE_NORMAL) playTone(contactRingtone(number) ?: tones.resolve(settings.callRingtone, ToneKind.Call))
-        if (settings.vibrateOnRing || mode == AudioManager.RINGER_MODE_VIBRATE) vibrate()
+        if (mode == AudioManager.RINGER_MODE_NORMAL) {
+            if (settings.ringVolumeBoost) boostVolume(settings.ringVolumeLevel)
+            playTone(contactRingtone(number) ?: tones.resolve(settings.callRingtone, ToneKind.Call))
+        }
+        if (settings.vibrateOnRing || mode == AudioManager.RINGER_MODE_VIBRATE) vibrate(settings.strongVibration)
     }
 
     fun stop() {
@@ -60,6 +69,27 @@ internal class CallRinger(context: Context) {
         vibrator = null
         waitingTone?.release()
         waitingTone = null
+        restoreVolume()
+    }
+
+    private fun boostVolume(percent: Int) {
+        val am = audio ?: return
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_RING)
+        val current = am.getStreamVolume(AudioManager.STREAM_RING)
+        val target = ((max * percent + 99) / 100).coerceIn(1, max)
+        if (current >= target) return
+        // Con «No molestar» Android puede impedirlo: entonces se deja como está.
+        runCatching { am.setStreamVolume(AudioManager.STREAM_RING, target, 0) }
+            .onSuccess { savedRingVolume = current }
+    }
+
+    private fun restoreVolume() {
+        val previous = savedRingVolume ?: return
+        savedRingVolume = null
+        val am = audio ?: return
+        // Si el usuario ya está en silencio/vibración (botón de volumen), no se cambia el modo.
+        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        runCatching { am.setStreamVolume(AudioManager.STREAM_RING, previous.coerceAtLeast(1), 0) }
     }
 
     @Suppress("DEPRECATION")
@@ -115,7 +145,7 @@ internal class CallRinger(context: Context) {
         }
     }
 
-    private fun vibrate() {
+    private fun vibrate(strong: Boolean) {
         val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             app.getSystemService(VibratorManager::class.java)?.defaultVibrator
         } else {
@@ -125,8 +155,16 @@ internal class CallRinger(context: Context) {
         if (!v.hasVibrator()) return
         val pattern = longArrayOf(0, 800, 600, 800, 1400)
         val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build()
+        // Intensa: amplitud máxima y pulsos más largos (si el motor permite controlar la fuerza).
+        val effect = if (strong && v.hasAmplitudeControl()) {
+            VibrationEffect.createWaveform(longArrayOf(0, 1100, 400, 1100, 900), intArrayOf(0, 255, 0, 255, 0), 1)
+        } else if (strong) {
+            VibrationEffect.createWaveform(longArrayOf(0, 1100, 400, 1100, 900), 1)
+        } else {
+            VibrationEffect.createWaveform(pattern, 1)
+        }
         @Suppress("DEPRECATION")
-        v.vibrate(VibrationEffect.createWaveform(pattern, 1), attributes)
+        v.vibrate(effect, attributes)
         vibrator = v
     }
 

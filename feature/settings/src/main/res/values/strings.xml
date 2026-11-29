@@ -73,6 +73,11 @@
     <string name="cs_overlay_allow">Permitir</string>
     <string name="cs_ring_section">Tono y vibración</string>
     <string name="cs_ringtone">Tono de llamada</string>
+    <string name="cs_boost">Subir el volumen si está bajo</string>
+    <string name="cs_boost_hint">Solo para llamadas. Mientras suena, sube el tono al mínimo elegido y luego lo deja como estaba. No cambia el modo silencio ni vibración</string>
+    <string name="cs_boost_level">Volumen mínimo: %1$d %%</string>
+    <string name="cs_strong_vibration">Vibración intensa</string>
+    <string name="cs_strong_vibration_hint">Vibra con más fuerza y pulsos más largos (si tu teléfono lo permite)</string>
     <string name="cs_vibrate">Vibrar al sonar</string>
     <string name="cs_vibrate_hint">También vibra en modo vibración aunque esto esté desactivado</string>
     <string name="cs_notifications">Notificaciones de llamadas</string>
@@ -102,7 +107,7 @@
     <string name="tn_message_title">Tono de mensaje</string>
     <string name="tn_mine">Mis tonos</string>
     <string name="tn_add_file">Añadir desde un archivo</string>
-    <string name="tn_add_file_hint">Cualquier audio de tu teléfono (MP3, OGG, M4A, WAV…), hasta 15 MB</string>
+    <string name="tn_add_file_hint">Audio (MP3, M4A, OGG, WAV…) o un vídeo (se usa solo su sonido). El tono puede pesar hasta 15 MB</string>
     <string name="tn_general">General</string>
     <string name="tn_default">Predeterminado de Android</string>
     <string name="tn_default_hint">El que tengas elegido en los ajustes de sonido de Android</string>
@@ -116,6 +121,8 @@
     <string name="tn_not_audio">Ese archivo no es de audio</string>
     <string name="tn_too_big">El archivo pesa más de 15 MB</string>
     <string name="tn_failed">No se pudo añadir el tono</string>
+    <string name="tn_no_sound">Ese vídeo no tiene sonido</string>
+    <string name="tn_video_format">No se puede sacar el sonido de ese vídeo. Prueba con un MP4 o conviértelo a MP3</string>
 
     <!-- Mis números -->
     <string name="mn_title">Mis números</string>

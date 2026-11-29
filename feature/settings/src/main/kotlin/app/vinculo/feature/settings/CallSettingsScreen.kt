@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.SensorOccupied
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,11 +44,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -158,7 +161,24 @@ fun CallSettingsRoute(
                     SettingRow(Icons.Rounded.MusicNote, stringResource(R.string.cs_ringtone), viewModel.toneTitle(ToneKind.Call, s) ?: stringResource(R.string.tn_default)) {
                         onOpenTone(ToneKind.Call)
                     }
+                    SettingSwitch(Icons.AutoMirrored.Rounded.VolumeUp, R.string.cs_boost, R.string.cs_boost_hint, s.ringVolumeBoost, viewModel::setRingBoost)
+                    if (s.ringVolumeBoost) {
+                        var level by remember(s.ringVolumeLevel) { mutableFloatStateOf(s.ringVolumeLevel.toFloat()) }
+                        Column(Modifier.padding(start = 72.dp, end = 24.dp, bottom = 8.dp)) {
+                            Text(stringResource(R.string.cs_boost_level, level.toInt()), style = MaterialTheme.typography.bodyMedium)
+                            Slider(
+                                value = level,
+                                onValueChange = { level = it },
+                                onValueChangeFinished = { viewModel.setRingLevel(level.toInt()) },
+                                valueRange = 10f..100f,
+                                steps = 8,
+                            )
+                        }
+                    }
                     SettingSwitch(Icons.Rounded.Vibration, R.string.cs_vibrate, R.string.cs_vibrate_hint, s.vibrateOnRing, viewModel::setVibrate)
+                    if (s.vibrateOnRing) {
+                        SettingSwitch(Icons.Rounded.Vibration, R.string.cs_strong_vibration, R.string.cs_strong_vibration_hint, s.strongVibration, viewModel::setStrongVibration)
+                    }
                     SettingRow(Icons.Rounded.NotificationsActive, stringResource(R.string.cs_notifications), stringResource(R.string.cs_notifications_hint)) {
                         val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)

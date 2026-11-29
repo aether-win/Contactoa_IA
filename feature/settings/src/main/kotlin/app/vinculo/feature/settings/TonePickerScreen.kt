@@ -76,6 +76,8 @@ fun TonePickerRoute(viewModel: SoundsViewModel, kind: ToneKind, onBack: () -> Un
                 ToneMessage.NotAudio -> context.getString(R.string.tn_not_audio)
                 ToneMessage.TooBig -> context.getString(R.string.tn_too_big)
                 ToneMessage.Failed -> context.getString(R.string.tn_failed)
+                ToneMessage.NoSound -> context.getString(R.string.tn_no_sound)
+                ToneMessage.UnsupportedVideo -> context.getString(R.string.tn_video_format)
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
@@ -108,7 +110,7 @@ fun TonePickerRoute(viewModel: SoundsViewModel, kind: ToneKind, onBack: () -> Un
             item {
                 SectionCard(stringResource(R.string.tn_mine)) {
                     ListItem(
-                        modifier = Modifier.clickable { picker.launch(arrayOf("audio/*", "application/ogg")) },
+                        modifier = Modifier.clickable { picker.launch(arrayOf("audio/*", "application/ogg", "video/*")) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         leadingContent = { Icon(Icons.Rounded.AudioFile, null, tint = MaterialTheme.colorScheme.primary) },
                         headlineContent = { Text(stringResource(R.string.tn_add_file), color = MaterialTheme.colorScheme.primary) },
