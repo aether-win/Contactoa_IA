@@ -60,6 +60,11 @@ object CallManager {
     internal var service: InCallService? = null
     private val live = LinkedHashMap<String, Call>()
     private val ids = HashMap<Call, String>()
+    /**
+     * Momento en que Nexora vio cada llamada pasar a activa. Algunos teléfonos (p. ej. Samsung)
+     * dejan connectTimeMillis en 0: entonces el cronómetro cuenta desde aquí.
+     */
+    private val activeSince = HashMap<String, Long>()
     private var counter = 0
     internal var onChanged: (() -> Unit)? = null
 
@@ -83,7 +88,7 @@ object CallManager {
 
     internal fun removed(call: Call) {
         call.unregisterCallback(callback)
-        ids.remove(call)?.let { live.remove(it) }
+        ids.remove(call)?.let { live.remove(it); activeSince.remove(it) }
         publish()
     }
 
@@ -96,6 +101,7 @@ object CallManager {
     internal fun clear() {
         live.values.forEach { it.unregisterCallback(callback) }
         live.clear()
+        activeSince.clear()
         ids.clear()
         _calls.value = emptyList()
     }
@@ -127,7 +133,7 @@ object CallManager {
             id = id,
             number = details.handle?.schemeSpecificPart.orEmpty(),
             phase = phase,
-            connectedAt = details.connectTimeMillis.takeIf { it > 0 } ?: 0L,
+            connectedAt = connectedAt(id, phase, details.connectTimeMillis),
             isConference = details.hasProperty(Call.Details.PROPERTY_CONFERENCE),
             canHold = details.can(Call.Details.CAPABILITY_HOLD) || details.can(Call.Details.CAPABILITY_SUPPORT_HOLD),
             canMerge = details.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) || call.conferenceableCalls.isNotEmpty(),
@@ -135,6 +141,14 @@ object CallManager {
             simChoices = if (phase == CallPhase.SelectSim) simChoices(call) else emptyList(),
             endReason = details.disconnectCause?.label?.toString()?.takeIf(String::isNotBlank),
         )
+    }
+
+    /** Hora de conexión fiable para el cronómetro (la del sistema si es válida; si no, la propia). */
+    private fun connectedAt(id: String, phase: CallPhase, reported: Long): Long {
+        val now = System.currentTimeMillis()
+        if (phase == CallPhase.Active || phase == CallPhase.Holding) activeSince.getOrPut(id) { now }
+        val plausible = reported > 0 && reported <= now + 5_000 && now - reported < 24 * 60 * 60 * 1000L
+        return if (plausible) reported else activeSince[id] ?: 0L
     }
 
     @Suppress("DEPRECATION")

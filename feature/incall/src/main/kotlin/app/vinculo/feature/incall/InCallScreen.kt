@@ -287,7 +287,7 @@ private fun StatusLine(call: CallInfo?, phase: CallPhase) {
         CallPhase.Holding -> stringResource(R.string.i_on_hold)
         CallPhase.Disconnecting -> stringResource(R.string.i_ending)
         CallPhase.Ended -> call?.endReason ?: stringResource(R.string.i_ended)
-        CallPhase.Active -> if (call != null && call.connectedAt > 0) formatElapsed(elapsed) else ""
+        CallPhase.Active -> if (call != null && call.connectedAt > 0) formatElapsed(elapsed) else stringResource(R.string.i_in_call)
     }
     AnimatedContent(targetState = text, transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(150)) }, label = "estado") {
         Text(
