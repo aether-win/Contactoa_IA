@@ -20,6 +20,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!--
+      ACCESS_NOTIFICATION_POLICY: «Subir el volumen si está bajo» saca al teléfono del modo
+      silencio solo mientras suena una llamada (y lo devuelve después). Android solo lo permite
+      si el usuario concede el acceso a «No molestar» en sus ajustes. Opcional.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <application>
         <!--
@@ -42,6 +48,20 @@
                 <action android:name="android.telecom.InCallService" />
             </intent-filter>
         </service>
+
+        <!--
+          Llamadas perdidas: con este receptor Android deja de mostrar el aviso de la app de
+          teléfono del sistema y se lo pide a Nexora. Solo lo puede enviar el sistema
+          (MODIFY_PHONE_STATE, que tiene Telecom).
+        -->
+        <receiver
+            android:name="app.vinculo.core.calls.MissedCallReceiver"
+            android:exported="true"
+            android:permission="android.permission.MODIFY_PHONE_STATE">
+            <intent-filter>
+                <action android:name="android.telecom.action.SHOW_MISSED_CALLS_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
 
         <!-- Botones de las notificaciones de llamada (contestar, rechazar, colgar, altavoz). -->
         <receiver

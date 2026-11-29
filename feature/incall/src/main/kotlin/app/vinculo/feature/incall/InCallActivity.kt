@@ -37,9 +37,6 @@ import kotlinx.coroutines.delay
 class InCallActivity : ComponentActivity() {
 
     private var proximity: PowerManager.WakeLock? = null
-    private var style = IncomingCallStyle.FullScreen
-    /** El usuario pidió minimizar: al salir se muestra la cápsula sobre la otra app. */
-    private var minimizing = false
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -56,25 +53,16 @@ class InCallActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        minimizing = false
         CallUi.fullScreenVisible.value = true
     }
 
     override fun onStop() {
+        // El servicio de llamada muestra la cápsula al ver que la pantalla ya no está visible.
         CallUi.fullScreenVisible.value = false
-        // Al salir de la pantalla con una llamada en curso (botón minimizar o Inicio), en los
-        // estilos de ventana flotante la llamada sigue en una cápsula sobre la otra app.
-        val ongoing = CallManager.primary(CallManager.calls.value)?.takeIf { it.phase != CallPhase.Ended }
-        if (ongoing != null && !isFinishing && (minimizing || style != IncomingCallStyle.FullScreen) &&
-            CallUi.canDrawOverlays(this) && !isChangingConfigurations
-        ) {
-            CallUi.overlay?.show(ongoing.id, IncomingCallStyle.Mini)
-        }
         super.onStop()
     }
 
     private fun minimize() {
-        minimizing = true
         moveTaskToBack(true) // la llamada sigue; sin permiso de ventana flotante queda en la notificación
     }
 
@@ -108,7 +96,6 @@ class InCallActivity : ComponentActivity() {
             val earpieceActive = settings.proximitySensor &&
                 calls.any { it.phase == CallPhase.Active || it.phase == CallPhase.Dialing } &&
                 audio.route == CallAudioState.ROUTE_EARPIECE
-            style = settings.incomingCallStyle
             LaunchedEffect(earpieceActive) { setProximity(earpieceActive) }
 
             VinculoTheme(darkTheme = true, palette = settings.palette.toDesign(), dynamicColor = settings.dynamicColor, amoled = settings.amoled) {

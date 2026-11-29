@@ -22,12 +22,33 @@ Restricciones reales de Android:
 - **Minimizar** en la pantalla de llamada (y salir con Inicio en los modos flotantes) deja la llamada en la cápsula.
 - **`CallRinger`**: reproduce el tono (contacto con tono propio → tono de Nexora → predeterminado de Android → alarma como último recurso) en bucle con `USAGE_NOTIFICATION_RINGTONE`, y vibra. Respeta modo silencio/vibración, «No molestar» (`EXTRA_SILENT_RINGING_REQUESTED`; en Android 13+ `NotificationManager.matchesCallFilter`), y `onSilenceRinger` (botón de volumen). Con otra llamada activa suena el aviso de llamada en espera.
 - **Tonos (`core:data/Tones`)**: lista de tonos del sistema con `RingtoneManager` (sin permisos), tonos propios copiados a `files/tonos/` (máx. 15 MB, solo audio) y escucha previa (`TonePreview`). El tono de mensaje se aplica creando un canal de notificación por tono (el sonido de un canal no se puede cambiar) y dando a SystemUI permiso de lectura solo de ese archivo mediante `FileProvider` antes de cada aviso.
-- **Subir el volumen si está bajo (29-nov, petición del titular):**
-  - Solo para llamadas, nunca para mensajes. Mientras suena, sube `STREAM_RING` al mínimo elegido (10–100 %) y lo devuelve al contestar, rechazar o silenciar.
-  - No saca al teléfono del modo silencio ni vibración, ni salta «No molestar»: esos modos los eligió el usuario.
+- **Subir el volumen si está bajo (29-nov, petición del titular, revisado tras probarlo en su Samsung):**
+  - Solo para llamadas, nunca para mensajes.
+  - Mientras suena una llamada, si el teléfono está en vibración o en silencio, lo pasa a «sonido» (`AudioManager.ringerMode`) y sube `STREAM_RING` al mínimo elegido (10–100 %).
+  - Todo vuelve a como estaba **al terminar la llamada**, no al contestar.
+  - Desde silencio Android exige el acceso a «No molestar» (`ACCESS_NOTIFICATION_POLICY`, opcional); desde vibración no hace falta.
+  - Con «No molestar» activo no se cambia nada.
+  - No se usa `TelephonyCallback`: con Nexora como app de teléfono, `InCallService` ya da el estado exacto de cada llamada (sonando, activa, terminada).
+- **Vigilancia de la presentación (29-nov, el titular vio que a veces solo salía la notificación):**
+  - Si a los 1,5 s una llamada que suena no se ve, ni en pantalla completa ni en la ventana flotante, el servicio reintenta el estilo elegido.
+  - Además cambia la notificación al aviso emergente del sistema con pantalla completa; repite el control a los 4 y a los 6,5 s.
+  - Si el fabricante bloquea abrir la actividad, siempre queda el aviso con Contestar/Rechazar.
+- **Cápsula durante la llamada:** cuando la pantalla de llamada deja de verse (Inicio, minimizar, otra app) con una llamada en curso, el servicio muestra la cápsula, sea cual sea el estilo de llamada entrante. Se puede desactivar.
+- **Sin avisos dobles:**
+  - Con la pantalla apagada se abre solo la pantalla de Nexora; la notificación queda discreta.
+  - En cuanto se ve la pantalla o la ventana flotante de Nexora, el aviso emergente del sistema se retira. Así no salen la pantalla y la notificación a la vez.
+- **Llamadas perdidas:**
+  - Receptor de `ACTION_SHOW_MISSED_CALLS_NOTIFICATION`, protegido con `MODIFY_PHONE_STATE`, que solo tiene el sistema. Con él, Telecom deja de pedir el aviso a la app de teléfono del sistema y se lo pide a Nexora.
+  - El aviso tiene «Devolver llamada» y «Mensaje».
+  - Al abrir Teléfono en Nexora se marcan como vistas (`cancelMissedCallsNotification`).
+  - **A verificar en Samsung:** One UI puede seguir mostrando su propio aviso.
+- **Registro de la última llamada:** modo, volumen y presentación, sin datos personales, en Ajustes de llamadas, para diagnosticar en el teléfono real.
   - Android no deja a las apps cambiar la fuerza de vibración del sistema. La «Vibración intensa» usa amplitud máxima y pulsos más largos.
 - **Tonos desde vídeos:** de un vídeo se extrae solo la pista de sonido sin volver a codificarla (`MediaExtractor` + `MediaMuxer`): AAC → .m4a, Opus → .ogg, Vorbis → .webm.
-- **Cronómetro (29-nov):** Samsung deja `connectTimeMillis` en 0. `CallManager` guarda el momento en que la llamada pasa a activa y lo usa como reserva.
+- **Cronómetro (29-nov):**
+  - Samsung deja `connectTimeMillis` en 0. `CallManager` guarda el momento en que la llamada pasa a activa y lo usa como reserva.
+  - Además, en la altura de pantalla del Samsung el cronómetro quedaba con altura 0: la columna de identidad no tenía sitio. Ahora la foto se adapta al espacio libre.
+  - Lo comprueba `LlamadaTest.cronometroVisibleEnPantallaDeSamsung`.
 - **Otros ajustes reales:** vibrar al sonar, sensor de proximidad, animaciones de la llamada, respuestas rápidas editables, acceso a notificaciones de Android, estado de app predeterminada y del permiso de ventana flotante, y «Mis números» (SIM 1/SIM 2).
 
 ## Consecuencias

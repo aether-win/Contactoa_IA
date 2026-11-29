@@ -159,6 +159,8 @@ fun PhoneRoute(
     }
     LifecycleResumeEffect(Unit) {
         isDialer = DialerRole.isHeld(context)
+        // Al ver Teléfono, las llamadas perdidas quedan vistas y su aviso desaparece.
+        DialerRole.clearMissedCalls(context)
         onPauseOrDispose { }
     }
 

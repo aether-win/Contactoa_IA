@@ -2,6 +2,9 @@ package app.vinculo
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -64,6 +67,23 @@ class LlamadaTest {
         listOf(InCallR.string.i_mute, InCallR.string.i_keypad, InCallR.string.i_speaker, InCallR.string.i_hold, InCallR.string.i_hang_up)
             .forEach { compose.onNodeWithText(texto(it)).assertIsDisplayed() }
         compose.waitUntil(3_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("01:0", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Tamaño de un Samsung Galaxy (≈412×891 dp): el cronómetro debe verse, no quedar sin sitio. */
+    @Test
+    fun cronometroVisibleEnPantallaDeSamsung() {
+        compose.setContent {
+            VinculoTheme(darkTheme = true) {
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.requiredSize(412.dp, 860.dp)) {
+                    InCallScreen(listOf(llamada(CallPhase.Active, System.currentTimeMillis() - 65_000)), AudioInfo(), InCallOptions(), onAddCall = {}, onMinimize = {})
+                }
+            }
+        }
+        compose.waitUntil(3_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("01:0", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        // El fallo en el Samsung: el cronómetro existía pero con altura 0 (sin sitio). El cuadro de
+        // prueba es más alto que la pantalla del emulador, así que se mide la altura, no si cabe.
+        compose.onNode(androidx.compose.ui.test.hasText("01:0", substring = true)).assertHeightIsAtLeast(16.dp)
+        compose.onNodeWithText(texto(InCallR.string.i_hang_up)).assertHeightIsAtLeast(10.dp)
     }
 
     @Test
