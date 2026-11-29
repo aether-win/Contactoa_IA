@@ -1,0 +1,160 @@
+package app.vinculo
+
+import android.Manifest
+import android.content.Intent
+import android.provider.Settings
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import app.vinculo.core.calls.CallManager
+import app.vinculo.core.calls.CallPhase
+import app.vinculo.core.calls.CallUi
+import app.vinculo.core.calls.DialerRole
+import app.vinculo.core.data.IncomingCallStyle
+import app.vinculo.core.data.SettingsRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import app.vinculo.feature.incall.R as InCallR
+
+/**
+ * Llamadas ENTRANTES reales en el emulador con los tres estilos de presentación.
+ *
+ * La llamada la genera el ordenador que ejecuta el emulador (consola «adb emu gsm call»):
+ * la prueba escribe «NEXORA_LLAMAR» en el registro y el flujo de CI, que lo vigila, la
+ * lanza. Fuera de CI no llega ninguna llamada y la prueba se omite (assume).
+ */
+@RunWith(AndroidJUnit4::class)
+class LlamadaEntranteTest {
+    @get:Rule
+    val permisos: GrantPermissionRule = GrantPermissionRule.grant(
+        Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
+        Manifest.permission.READ_CONTACTS, Manifest.permission.ANSWER_PHONE_CALLS,
+    )
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val device = UiDevice.getInstance(instrumentation)
+    private val settings = SettingsRepository(context)
+    private var estiloAntes = IncomingCallStyle.FullScreen
+    private fun texto(id: Int) = context.getString(id)
+    private fun shell(cmd: String) = instrumentation.uiAutomation.executeShellCommand(cmd).close()
+
+    @Before
+    fun preparar() = runBlocking {
+        estiloAntes = settings.settings.first().incomingCallStyle
+        shell("cmd role add-role-holder android.app.role.DIALER ${context.packageName}")
+        shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow")
+        shell("input keyevent KEYCODE_WAKEUP")
+        shell("wm dismiss-keyguard")
+        val hasta = System.currentTimeMillis() + 8_000
+        while (!DialerRole.isHeld(context) && System.currentTimeMillis() < hasta) Thread.sleep(250)
+        assumeTrue("no se pudo hacer a Nexora app de teléfono", DialerRole.isHeld(context))
+        terminarLlamadas()
+    }
+
+    @After
+    fun limpiar() = runBlocking {
+        terminarLlamadas()
+        settings.setIncomingCallStyle(estiloAntes)
+    }
+
+    private fun terminarLlamadas() {
+        Log.i("NexoraPrueba", "NEXORA_CANCELAR")
+        CallManager.hangUpAll()
+        val fin = System.currentTimeMillis() + 10_000
+        while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(250)
+        device.pressHome()
+        Thread.sleep(800)
+    }
+
+    /** Pide la llamada al flujo de CI y espera a que suene en Nexora. */
+    private fun recibirLlamada() {
+        Log.i("NexoraPrueba", "NEXORA_LLAMAR")
+        val hasta = System.currentTimeMillis() + 30_000
+        while (CallManager.calls.value.none { it.phase == CallPhase.Incoming } && System.currentTimeMillis() < hasta) Thread.sleep(200)
+        assumeTrue("no llegó ninguna llamada (solo funciona en el emulador de CI)", CallManager.calls.value.any { it.phase == CallPhase.Incoming })
+    }
+
+    /** Otra app en primer plano, como cuando el usuario está usando el teléfono. */
+    private fun abrirOtraApp() {
+        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        device.waitForIdle()
+        Thread.sleep(1_500)
+    }
+
+    private fun usarEstilo(estilo: IncomingCallStyle) = runBlocking {
+        settings.setIncomingCallStyle(estilo)
+        assertEquals(estilo, settings.settings.first().incomingCallStyle)
+    }
+
+    @Test
+    fun pantallaCompletaContestarYColgar() {
+        usarEstilo(IncomingCallStyle.FullScreen)
+        abrirOtraApp()
+        recibirLlamada()
+        // La pantalla completa de Nexora: «Responder con mensaje» solo existe ahí.
+        assertNotNull("no se abrió la pantalla completa", device.wait(Until.findObject(By.text(texto(InCallR.string.i_reply))), 10_000))
+        device.findObject(By.desc(texto(InCallR.string.i_answer)))!!.click()
+        val activa = System.currentTimeMillis() + 10_000
+        while (CallManager.calls.value.none { it.phase == CallPhase.Active } && System.currentTimeMillis() < activa) Thread.sleep(200)
+        assertTrue("la llamada no se contestó", CallManager.calls.value.any { it.phase == CallPhase.Active })
+        device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 5_000)!!.click()
+        val fin = System.currentTimeMillis() + 10_000
+        while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
+        assertTrue("la llamada no terminó", CallManager.calls.value.isEmpty())
+    }
+
+    @Test
+    fun miniVentanaNoTapaLaAppYPermiteContestarYColgar() {
+        assumeTrue(CallUi.canDrawOverlays(context))
+        usarEstilo(IncomingCallStyle.Mini)
+        abrirOtraApp()
+        recibirLlamada()
+        // Cápsula con «Llamada entrante» y sin la pantalla completa.
+        assertNotNull("no apareció la cápsula", device.wait(Until.findObject(By.text(texto(InCallR.string.i_incoming))), 10_000))
+        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
+        assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
+        assertEquals(false, CallUi.fullScreenVisible.value)
+        device.findObject(By.desc(texto(InCallR.string.i_answer)))!!.click()
+        val activa = System.currentTimeMillis() + 10_000
+        while (CallManager.calls.value.none { it.phase == CallPhase.Active } && System.currentTimeMillis() < activa) Thread.sleep(200)
+        assertTrue("no se contestó desde la cápsula", CallManager.calls.value.any { it.phase == CallPhase.Active })
+        // Sigue en la cápsula (con cronómetro y botón de colgar), no en pantalla completa.
+        device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 5_000)!!.click()
+        val fin = System.currentTimeMillis() + 10_000
+        while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
+        assertTrue("no se colgó desde la cápsula", CallManager.calls.value.isEmpty())
+    }
+
+    @Test
+    fun ventanaEmergenteRechazar() {
+        assumeTrue(CallUi.canDrawOverlays(context))
+        usarEstilo(IncomingCallStyle.Popup)
+        abrirOtraApp()
+        recibirLlamada()
+        // Tarjeta: botones con texto «Contestar» y «Rechazar», sin la pantalla completa.
+        assertNotNull("no apareció la tarjeta", device.wait(Until.findObject(By.text(texto(InCallR.string.i_decline))), 10_000))
+        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
+        assertTrue(device.hasObject(By.text(texto(InCallR.string.i_answer))))
+        device.findObject(By.text(texto(InCallR.string.i_decline)))!!.click()
+        val fin = System.currentTimeMillis() + 10_000
+        while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
+        assertTrue("no se rechazó desde la tarjeta", CallManager.calls.value.isEmpty())
+        // La ventana se cierra sola después.
+        assertTrue(device.wait(Until.gone(By.text(texto(InCallR.string.i_decline))), 6_000))
+    }
+}
