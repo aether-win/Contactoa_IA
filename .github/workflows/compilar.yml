@@ -50,6 +50,29 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      # Informativo: no impide subir el APK. El resumen se publica como lint.txt.
+      - name: Lint (análisis estático de Android)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --continue lintDebug 2>&1 | tee lint.log
+      - name: Reunir informes de Lint
+        if: always()
+        run: |
+          python3 - <<'PY' > lint.txt || true
+          import glob, xml.etree.ElementTree as ET
+          total = {}
+          for f in sorted(glob.glob('**/build/reports/lint-results-debug.xml', recursive=True)):
+              print('===', f)
+              for issue in ET.parse(f).getroot().iter('issue'):
+                  sev = issue.get('severity'); total[sev] = total.get(sev, 0) + 1
+                  loc = issue.find('location')
+                  where = (loc.get('file', '').split('Contactoa_IA/')[-1] + ':' + loc.get('line', '?')) if loc is not None else '?'
+                  print(f"{sev} [{issue.get('id')}] {where}: {issue.get('message')}")
+          print('RESUMEN', total)
+          PY
+          [ -s lint.txt ] || cp lint.log lint.txt 2>/dev/null || echo "sin informe" > lint.txt
+
       - name: Publicar el registro de compilación (para revisar errores)
         if: always()
         run: |
@@ -58,14 +81,16 @@ jobs:
           mkdir -p /tmp/reg
           cp build.log /tmp/reg/build.log || echo "sin registro" > /tmp/reg/build.log
           cp permisos.txt /tmp/reg/permisos.txt || echo "sin comprobar" > /tmp/reg/permisos.txt
+          cp lint.txt /tmp/reg/lint.txt || echo "sin lint" > /tmp/reg/lint.txt
           git fetch origin registro-compilacion || true
           git checkout --orphan registro-tmp
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp /tmp/reg/build.log build.log
           cp /tmp/reg/permisos.txt permisos.txt
+          cp /tmp/reg/lint.txt lint.txt
           echo "${{ job.status }} ${{ github.sha }}" > estado.txt
-          git add build.log permisos.txt estado.txt
+          git add build.log permisos.txt lint.txt estado.txt
           git commit -m "Registro de compilación ${{ github.sha }}"
           git push -f origin HEAD:registro-compilacion
 
@@ -101,6 +126,25 @@ jobs:
             chmod +x gradlew
             ./gradlew --no-daemon connectedDebugAndroidTest 2>&1 | tee emulador.log; exit ${PIPESTATUS[0]}
 
+      - name: Resumen de resultados (texto)
+        if: always()
+        run: |
+          python3 - <<'PY' > resultados.txt || true
+          import glob, xml.etree.ElementTree as ET
+          ok = fallos = 0
+          for f in sorted(glob.glob('**/build/outputs/androidTest-results/connected/**/*.xml', recursive=True)):
+              for case in ET.parse(f).getroot().iter('testcase'):
+                  name = case.get('classname', '') + '.' + case.get('name', '')
+                  problem = case.find('failure')
+                  if problem is None:
+                      problem = case.find('error')
+                  if problem is None:
+                      ok += 1; print('OK   ', name)
+                  else:
+                      fallos += 1; print('FALLO', name); print((problem.text or problem.get('message') or '')[:3000])
+          print(f'Resumen: {ok} correctas, {fallos} fallidas')
+          PY
+
       - name: Subir informe de pruebas
         if: always()
         uses: actions/upload-artifact@v4
@@ -116,12 +160,14 @@ jobs:
           git config user.email "vinculo-ci@users.noreply.github.com"
           mkdir -p /tmp/reg
           cp emulador.log /tmp/reg/emulador.log || echo "sin registro" > /tmp/reg/emulador.log
+          cp resultados.txt /tmp/reg/resultados.txt || echo "sin resultados" > /tmp/reg/resultados.txt
           git fetch origin registro-emulador || true
           git checkout --orphan registro-tmp
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp /tmp/reg/emulador.log emulador.log
+          cp /tmp/reg/resultados.txt resultados.txt
           echo "${{ job.status }} ${{ github.sha }} API 34" > estado.txt
-          git add emulador.log estado.txt
+          git add emulador.log resultados.txt estado.txt
           git commit -m "Registro de pruebas en emulador ${{ github.sha }}"
           git push -f origin HEAD:registro-emulador

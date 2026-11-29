@@ -1,5 +1,7 @@
 # Etapa 2 — Especificación técnica
 
+> Documento de la etapa 2, actualizado el 2026-11-28 en lo que cambió.
+
 ## 1. Plataforma
 | Elemento | Valor |
 |---|---|
@@ -37,7 +39,7 @@ Los modelos no dependen de Android: se pueden probar con JUnit en la JVM.
 - Sin permiso de Internet en el manifiesto: los datos nunca salen del dispositivo salvo que el usuario exporte o comparta.
 - Permisos solicitados en el momento de uso y con pantalla explicativa.
 - Llamadas mediante `ACTION_DIAL` (el usuario confirma en su marcador).
-- `android:allowBackup="false"` hasta definir reglas de copia (`dataExtractionRules`).
+- `android:allowBackup="false"` y `dataExtractionRules` que excluyen todos los datos propios de la copia en la nube y de la transferencia entre dispositivos (ADR-0011). Copia manual cifrada de SMS/MMS con adjuntos (ADR-0012).
 - Exportación por Storage Access Framework: la app no necesita acceso general al almacenamiento.
 - R8/minificación activada en *release*.
 
@@ -47,8 +49,9 @@ Los modelos no dependen de Android: se pueden probar con JUnit en la JVM.
 - Normalización de texto para búsqueda precalculada al cargar.
 
 ## 6. Pruebas
-- Unitarias (JVM) para modelos, normalización de búsqueda, vCard y detección de duplicados.
-- Instrumentadas (etapa posterior) para el repositorio sobre un proveedor real en emulador.
+- Unitarias (JVM) para modelos, búsqueda, duplicados, T9, vCard, PDU MMS, cifrado y contenedor de copias: `herramientas/pruebas-jvm/ejecutar.sh` o `./gradlew test`.
+- Instrumentadas y de interfaz en `app/src/androidTest` (contactos reales en el proveedor, DataStore, pantallas Compose): workflow «Compilar Vínculo» con la opción `emulador`.
+- Detalle y resultados: `docs/pruebas/01-matriz-de-pruebas.md`.
 
 ## 7. Internacionalización
 - Idioma base del proyecto: **español** (`values/strings.xml`). Inglés como traducción (`values-en`) en etapa posterior.

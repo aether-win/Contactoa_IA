@@ -20,16 +20,19 @@
 ### Opción B — GitHub Actions (lo que usa Claude en la nube)
 El entorno de Claude en la nube **no puede descargar el SDK de Android** (Google Maven bloqueado), por eso se compila en GitHub:
 1. Repositorio: `aether-win/Contactoa_IA` → pestaña **Actions** → **Compilar Vínculo** → **Run workflow** (es manual a propósito).
-2. Al terminar, el registro completo se publica en la rama **`registro-compilacion`** (archivos `build.log` y `estado.txt`). Claude lo lee con:
+2. Al terminar, el registro completo se publica en la rama **`registro-compilacion`** (`build.log`, `permisos.txt` y `estado.txt`). Claude lo lee con:
    `gh api "repos/aether-win/Contactoa_IA/contents/build.log?ref=registro-compilacion" --jq .content | base64 -d | grep -E "^e: |What went wrong" -A3`
-3. Si compila, el APK queda como artefacto **vinculo-debug-apk** en la ejecución.
-4. Lanzar desde Claude: `gh api -X POST repos/aether-win/Contactoa_IA/actions/workflows/compilar.yml/dispatches -f ref=main` (Claude pedirá permiso: dile explícitamente "compila").
+3. Si compila, el APK queda como artefacto **vinculo-debug-apk** en la ejecución. Si el APK declara `INTERNET`, la compilación falla a propósito.
+4. Lanzar desde Claude (sobre la rama de trabajo `nexora`):
+   `gh api -X POST repos/aether-win/Contactoa_IA/actions/workflows/compilar.yml/dispatches -f ref=nexora`
+   Para ejecutar también las pruebas instrumentadas en un emulador (API 34): añadir `-f 'inputs[emulador]=true'`. Su registro se publica en la rama **`registro-emulador`** y el informe HTML queda como artefacto **informe-pruebas-emulador**.
+5. El titular autorizó compilar el 28-nov-2026 («todos los permisos»). Antes de publicar, firmar o distribuir hace falta otra autorización expresa.
 
 ### Pruebas sin Android (sirve en cualquier entorno)
 `herramientas/pruebas-jvm/ejecutar.sh` compila y ejecuta las pruebas de `core/model`, `core/vcard` y `core/mmspdu` con el compilador de Kotlin incluido en Gradle.
 
 ## 2.3 Pendientes, por prioridad
-1. **Cuando el titular diga «compila»:** compilar hasta cero errores y obtener el APK de prueba (paso 2.2). Comprobar en el manifiesto fusionado que **no hay `INTERNET`** y que Lint acepta `data_extraction_rules.xml` y los vectores con degradado.
+1. ~~Compilar hasta cero errores~~ (hecho el 28-nov-2026 en la rama `nexora`: APK sin `INTERNET`). Falta: ejecutar Lint (`./gradlew lint`) y fusionar `nexora` en `main` cuando el titular lo apruebe.
 2. **Probar en teléfono real** (ideal: Samsung con dos SIM + un Pixel):
    - pedir rol SMS; enviar/recibir SMS; SMS largo; elegir SIM; informe de entrega;
    - recibir MMS con datos móviles y sin ellos (botón Descargar); enviar foto; grupo MMS;
@@ -40,11 +43,11 @@ El entorno de Claude en la nube **no puede descargar el SDK de Android** (Google
    - icono NEXORA en distintos *launchers* y como icono temático (Android 13+).
    La lista completa está en `docs/pruebas/01-matriz-de-pruebas.md` (sección 2).
 3. **Corregir lo que falle en las pruebas reales** (lo más delicado: MMS según operador, grupos MMS, cuentas de Samsung).
-4. Selección múltiple en la lista de contactos (favoritos/borrar/compartir en lote).
-5. Copia de seguridad que incluya MMS con adjuntos.
+4. ~~Selección múltiple en la lista de contactos~~ (hecho el 28-nov-2026).
+5. ~~Copia de seguridad que incluya MMS con adjuntos~~ (hecho, ADR-0012; queda quitar el límite de 64 MB escribiendo por partes).
 6. Traducción al inglés (`values-en/strings.xml` en cada módulo).
 7. Pruebas instrumentadas (repositorios sobre emulador) y de interfaz (ver matriz).
-7b. Pedir `READ_PHONE_STATE`/`READ_PHONE_NUMBERS`/notificaciones en el momento de usarlos (hoy se piden juntos al entrar en Mensajes tras obtener el rol).
+7b. ~~Permisos en contexto~~ (hecho: aviso de notificaciones en Conversaciones, SIM al elegirla en el chat, número en «Mi número»).
 8. Firma de *release* y publicación (ver `03-LIMITACIONES-Y-SOLUCIONES.md` sobre Google Play).
 9. Opcional: ser app de teléfono predeterminada (ADR-0009).
 
