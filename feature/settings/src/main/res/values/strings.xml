@@ -21,7 +21,7 @@
     <string name="st_export">Exportar contactos (vCard)</string>
     <string name="st_export_hint">Todos los contactos en un archivo .vcf</string>
     <string name="st_duplicates">Buscar duplicados</string>
-    <string name="st_duplicates_hint">Unir contactos repetidos</string>
+    <string name="st_duplicates_hint">Vincular contactos repetidos sin borrar nada</string>
     <string name="st_groups">Grupos</string>
     <string name="st_groups_hint">Familia, trabajo y otros</string>
     <string name="st_messages">Mensajes</string>
@@ -48,7 +48,9 @@
     <string name="st_back">Volver</string>
     <string name="st_dup_empty_title">Sin duplicados</string>
     <string name="st_dup_empty_message">No se encontraron contactos repetidos.</string>
-    <string name="st_merge">Unir</string>
-    <string name="st_merged">Contactos unidos</string>
+    <string name="st_merge">Vincular</string>
+    <string name="st_merged">Contactos vinculados: no se borró nada</string>
     <string name="st_dup_reason">Mismo nombre, teléfono o correo</string>
+    <string name="st_dup_explain">Son sugerencias: nada se vincula ni se borra sin que lo toques. «Vincular» muestra los registros como un solo contacto, pero conserva los originales en cada cuenta (Google, teléfono…), así que se puede deshacer separándolos desde la app de contactos del sistema. Para borrar un contacto repetido, ábrelo y elimínalo.</string>
+    <string name="st_import_sim_note">Las tarjetas SIM no aparecen como destino porque en la mayoría de teléfonos son de solo lectura. Para copiar los contactos de la SIM, expórtalos a vCard desde Ajustes e impórtalos aquí en Google o en el teléfono.</string>
 </resources>

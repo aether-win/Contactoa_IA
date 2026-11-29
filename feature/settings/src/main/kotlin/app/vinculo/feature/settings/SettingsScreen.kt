@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MergeType
+import androidx.compose.material.icons.automirrored.rounded.MergeType
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Contrast
@@ -193,7 +193,7 @@ fun SettingsRoute(
             SectionCard(stringResource(R.string.st_contacts)) {
                 Action(Icons.Rounded.Download, R.string.st_import, R.string.st_import_hint) { importPicker.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }
                 Action(Icons.Rounded.Upload, R.string.st_export, R.string.st_export_hint) { exportPicker.launch("contactos-${LocalDate.now()}.vcf") }
-                Action(Icons.Rounded.MergeType, R.string.st_duplicates, R.string.st_duplicates_hint, onOpenDuplicates)
+                Action(Icons.AutoMirrored.Rounded.MergeType, R.string.st_duplicates, R.string.st_duplicates_hint, onOpenDuplicates)
                 Action(Icons.Rounded.Groups, R.string.st_groups, R.string.st_groups_hint, onOpenGroups)
             }
         }
@@ -235,6 +235,12 @@ fun SettingsRoute(
             title = { Text(stringResource(R.string.st_import_to, p.drafts.size)) },
             text = {
                 Column {
+                    Text(
+                        stringResource(R.string.st_import_sim_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
                     p.accounts.forEach { a ->
                         ListItem(
                             modifier = Modifier.clickable {
@@ -316,6 +322,13 @@ fun DuplicatesRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item(key = "explicacion") {
+                    Text(
+                        stringResource(R.string.st_dup_explain),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 items(list, key = { g -> g.joinToString { it.id.toString() } }) { group ->
                     SectionCard(stringResource(R.string.st_dup_reason)) {
                         group.forEach { c ->

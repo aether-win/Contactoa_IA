@@ -329,7 +329,8 @@ private fun Header(contact: ContactDetail) {
 private fun QuickAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp)) {
-            Icon(icon, contentDescription = null)
+            // Accesibilidad: el botón lleva su propia etiqueta para que TalkBack no lo anuncie vacío.
+            Icon(icon, contentDescription = label)
         }
         Text(
             label,

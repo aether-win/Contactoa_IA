@@ -23,7 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.InsertDriveFile
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
@@ -110,7 +110,7 @@ fun MediaViewerScreen(uri: String, mimeType: String, name: String?, onBack: () -
                 mimeType.startsWith("video/") -> VideoPlayer(uri)
                 mimeType.startsWith("audio/") -> AudioPlayer(uri, fileName)
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Rounded.InsertDriveFile, null, tint = Color.White, modifier = Modifier.size(72.dp))
+                    Icon(Icons.AutoMirrored.Rounded.InsertDriveFile, null, tint = Color.White, modifier = Modifier.size(72.dp))
                     Text(fileName, color = Color.White)
                 }
             }

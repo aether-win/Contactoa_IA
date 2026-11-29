@@ -98,7 +98,8 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { e ->
             val text = when (e) {
-                is SettingsEvent.Exported -> context.getString(R.string.s_exported, e.count)
+                is SettingsEvent.Exported -> context.getString(R.string.s_exported, e.count) +
+                    if (e.omittedAttachments > 0) "\n" + context.getString(R.string.s_exported_omitted, e.omittedAttachments) else ""
                 is SettingsEvent.Restored -> context.getString(R.string.s_restored, e.count)
                 SettingsEvent.WrongPassword -> context.getString(R.string.s_wrong_password)
                 is SettingsEvent.Failed -> context.getString(R.string.s_failed, e.reason)

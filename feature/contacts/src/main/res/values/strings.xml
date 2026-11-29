@@ -19,4 +19,17 @@
     <string name="picker_title">Elegir contacto</string>
     <string name="picker_add_to">Añadir a un contacto</string>
     <string name="contacts_groups">Grupos</string>
+    <string name="contacts_select">Seleccionar</string>
+    <string name="contacts_selected">%1$d seleccionados</string>
+    <string name="contacts_selection_close">Salir de la selección</string>
+    <string name="contacts_select_all">Seleccionar todos</string>
+    <string name="contacts_favorite_selected">Marcar o quitar de favoritos</string>
+    <string name="contacts_share_selected">Compartir como vCard</string>
+    <string name="contacts_delete">Eliminar</string>
+    <string name="contacts_cancel">Cancelar</string>
+    <string name="contacts_delete_title">¿Eliminar %1$d contactos?</string>
+    <string name="contacts_delete_message">Se borran del teléfono y de las cuentas sincronizadas (por ejemplo, Google). No se puede deshacer. Los contactos de la SIM o de cuentas de solo lectura pueden no borrarse.</string>
+    <string name="contacts_deleted">Se eliminaron %1$d contactos</string>
+    <string name="contacts_deleted_partial">Se eliminaron %1$d contactos; %2$d no se pudieron eliminar</string>
+    <string name="contacts_write_denied">Sin permiso para modificar contactos no se puede eliminar.</string>
 </resources>

@@ -26,25 +26,40 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon --continue test :app:assembleDebug 2>&1 | tee build.log
 
+      # Promesa de NEXORA: la app no tiene permiso de Internet. Si aparece, la compilación falla.
+      - name: Comprobar permisos del APK (sin INTERNET)
+        run: |
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          "$AAPT2" dump permissions "$APK" | tee permisos.txt
+          if grep -q 'android.permission.INTERNET' permisos.txt; then
+            echo "ERROR: el APK declara android.permission.INTERNET" | tee -a permisos.txt
+            exit 1
+          fi
+
+      # Se sube antes de publicar el registro: ese paso vacía la carpeta de trabajo.
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinculo-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
       - name: Publicar el registro de compilación (para revisar errores)
         if: always()
         run: |
           git config user.name "vinculo-ci"
           git config user.email "vinculo-ci@users.noreply.github.com"
-          mkdir -p /tmp/reg && cp build.log /tmp/reg/build.log || echo "sin registro" > /tmp/reg/build.log
+          mkdir -p /tmp/reg
+          cp build.log /tmp/reg/build.log || echo "sin registro" > /tmp/reg/build.log
+          cp permisos.txt /tmp/reg/permisos.txt || echo "sin comprobar" > /tmp/reg/permisos.txt
           git fetch origin registro-compilacion || true
           git checkout --orphan registro-tmp
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp /tmp/reg/build.log build.log
+          cp /tmp/reg/permisos.txt permisos.txt
           echo "${{ job.status }} ${{ github.sha }}" > estado.txt
-          git add build.log estado.txt
+          git add build.log permisos.txt estado.txt
           git commit -m "Registro de compilación ${{ github.sha }}"
           git push -f origin HEAD:registro-compilacion
-
-      - name: Subir APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vinculo-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
