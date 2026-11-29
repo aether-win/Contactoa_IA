@@ -5,7 +5,7 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 **Repositorio:** https://github.com/aether-win/Contactoa_IA
 
 ## Estado
-**Compila sin errores** (28-nov-2026, rama `nexora`, GitHub Actions): APK de depuración guardado como artefacto, sin `INTERNET`, Lint sin errores, 94 pruebas JVM y pruebas instrumentadas/UI en emulador (ver la matriz de pruebas). **Falta probarlo en un teléfono real** con SIM y operador, y fusionar `nexora` en `main` cuando el titular lo apruebe.
+**Compila sin errores** (28-nov-2026, GitHub Actions, fusionado en `main`): APK sin `INTERNET`, Lint sin errores, 109 pruebas JVM y 11 pruebas instrumentadas/UI en emulador (incluida una llamada real). Nexora puede ser la **app de teléfono** con pantalla de llamada propia (ADR-0014). Para el teléfono se usa el APK **nexora-pruebas-apk** (optimizado, se instala encima). **Falta probarlo en un teléfono real** con SIM y operador (ver la matriz de pruebas).
 
 ## Leer en este orden
 | Archivo | Qué contiene |
@@ -24,4 +24,4 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 ## Compilar rápido
 - Android Studio: abrir esta carpeta y ejecutar `app`.
 - Terminal: `./gradlew test :app:assembleDebug`
-- GitHub: Actions → **Compilar Vínculo** → Run workflow (manual; rama `nexora`; opción `emulador` para las pruebas instrumentadas).
+- GitHub: Actions → **Compilar Vínculo** → Run workflow (manual; rama `main`; opción `emulador` para las pruebas instrumentadas).
