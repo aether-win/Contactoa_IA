@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m_title">Mensajes</string>
+    <string name="m_search_hint">Buscar conversaciones y mensajes</string>
+    <string name="m_clear">Borrar</string>
+    <string name="m_filter_all">Todas</string>
+    <string name="m_filter_unread">No leídas</string>
+    <string name="m_filter_archived">Archivadas</string>
+    <string name="m_new">Nuevo</string>
+    <string name="m_draft">Borrador: %1$s</string>
+    <string name="m_empty_title">Sin conversaciones</string>
+    <string name="m_empty_message">Escribe a cualquiera de tus contactos con el botón Nuevo.</string>
+    <string name="m_empty_unread">Estás al día: no hay mensajes sin leer.</string>
+    <string name="m_empty_archived">No hay conversaciones archivadas.</string>
+    <string name="m_no_results">Nada coincide con «%1$s».</string>
+    <string name="m_section_conversations">Conversaciones</string>
+    <string name="m_section_messages">Mensajes</string>
+    <string name="m_pin">Fijar arriba</string>
+    <string name="m_unpin">Dejar de fijar</string>
+    <string name="m_archive">Archivar</string>
+    <string name="m_unarchive">Sacar del archivo</string>
+    <string name="m_mark_read">Marcar como leída</string>
+    <string name="m_block">Bloquear remitente</string>
+    <string name="m_unblock">Desbloquear</string>
+    <string name="m_delete_conversation">Eliminar conversación</string>
+    <string name="m_delete_conversation_title">¿Eliminar la conversación?</string>
+    <string name="m_delete_conversation_message">Se borrarán todos los mensajes con %1$s de este teléfono. No se puede deshacer.</string>
+    <string name="m_delete">Eliminar</string>
+    <string name="m_cancel">Cancelar</string>
+    <string name="m_blocked_done">%1$s bloqueado</string>
+    <string name="m_block_failed">No se pudo bloquear. Vínculo debe ser la app de mensajes predeterminada.</string>
+
+    <string name="m_back">Volver</string>
+    <string name="m_call">Llamar</string>
+    <string name="m_more">Más opciones</string>
+    <string name="m_view_contact">Ver contacto</string>
+    <string name="m_add_contact">Añadir a contactos</string>
+    <string name="m_composer_hint">Mensaje</string>
+    <string name="m_send">Enviar</string>
+    <string name="m_sim">SIM</string>
+    <string name="m_choose_sim">Enviar con</string>
+    <string name="m_copy">Copiar texto</string>
+    <string name="m_delete_message">Eliminar mensaje</string>
+    <string name="m_retry">Reintentar</string>
+    <string name="m_copied">Copiado</string>
+    <string name="m_status_sending">Enviando…</string>
+    <string name="m_status_sent">Enviado</string>
+    <string name="m_status_delivered">Entregado</string>
+    <string name="m_status_failed">No enviado · toca para reintentar</string>
+    <string name="m_send_error">No se pudo enviar: %1$s</string>
+    <string name="m_blocked_banner">Bloqueaste este número. No recibirás sus mensajes.</string>
+    <string name="m_today">Hoy</string>
+    <string name="m_yesterday">Ayer</string>
+    <string name="m_attachment">Adjunto</string>
+    <string name="m_attachment_video">Vídeo</string>
+    <string name="m_attachment_audio">Audio</string>
+    <string name="m_open_failed">No hay ninguna app para abrir este archivo</string>
+    <string name="m_counter">%1$d · %2$d SMS</string>
+
+    <string name="m_new_title">Nuevo mensaje</string>
+    <string name="m_new_hint">Nombre o número</string>
+    <string name="m_send_to">Enviar a %1$s</string>
+
+    <string name="m_gate_title">Tus mensajes, junto a tus contactos</string>
+    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que Vínculo sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: Vínculo no tiene acceso a Internet.\n\nAún en desarrollo: los MMS (fotos y grupos) llegarán en la próxima fase.</string>
+    <string name="m_gate_button">Usar Vínculo para mensajes</string>
+</resources>

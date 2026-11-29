@@ -74,7 +74,12 @@ import app.vinculo.core.model.ContactDetail
 import app.vinculo.core.model.LabeledValue
 
 @Composable
-fun DetailRoute(viewModel: DetailViewModel, onBack: () -> Unit) {
+fun DetailRoute(
+    viewModel: DetailViewModel,
+    onBack: () -> Unit,
+    /** Abre la conversación con un número dentro de Vínculo. Si es null se usa la app de SMS del sistema. */
+    onMessage: ((String) -> Unit)? = null,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     LaunchedEffect(deleted) { if (deleted) onBack() }
@@ -101,6 +106,7 @@ fun DetailRoute(viewModel: DetailViewModel, onBack: () -> Unit) {
         onBack = onBack,
         onToggleFavorite = { withWritePermission(viewModel::toggleFavorite) },
         onDelete = { withWritePermission(viewModel::delete) },
+        onMessage = onMessage,
     )
 }
 
@@ -111,6 +117,7 @@ fun DetailScreen(
     onBack: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDelete: () -> Unit,
+    onMessage: ((String) -> Unit)? = null,
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val loaded = state as? DetailUiState.Loaded
@@ -167,7 +174,7 @@ fun DetailScreen(
                         title = stringResource(R.string.detail_missing_title),
                         message = stringResource(R.string.detail_missing_message),
                     )
-                    is DetailUiState.Loaded -> ContactContent(s.contact)
+                    is DetailUiState.Loaded -> ContactContent(s.contact, onMessage)
                 }
             }
         }
@@ -192,8 +199,9 @@ fun DetailScreen(
 }
 
 @Composable
-private fun ContactContent(contact: ContactDetail) {
+private fun ContactContent(contact: ContactDetail, onMessage: ((String) -> Unit)?) {
     val context = LocalContext.current
+    val message: (String) -> Unit = { number -> onMessage?.invoke(number) ?: QuickActions.sms(context, number) }
     val firstPhone = contact.phones.firstOrNull()?.value
     val firstEmail = contact.emails.firstOrNull()?.value
 
@@ -211,7 +219,7 @@ private fun ContactContent(contact: ContactDetail) {
                     firstPhone?.let { QuickActions.dial(context, it) }
                 }
                 QuickAction(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.detail_message), firstPhone != null) {
-                    firstPhone?.let { QuickActions.sms(context, it) }
+                    firstPhone?.let(message)
                 }
                 QuickAction(Icons.Rounded.Email, stringResource(R.string.detail_email), firstEmail != null) {
                     firstEmail?.let { QuickActions.email(context, it) }
@@ -222,7 +230,7 @@ private fun ContactContent(contact: ContactDetail) {
             ValuesSection(stringResource(R.string.detail_section_phones), Icons.Rounded.Call, contact.phones,
                 onClick = { QuickActions.dial(context, it) },
                 trailing = { number ->
-                    IconButton(onClick = { QuickActions.sms(context, number) }) {
+                    IconButton(onClick = { message(number) }) {
                         Icon(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.detail_message))
                     }
                 })

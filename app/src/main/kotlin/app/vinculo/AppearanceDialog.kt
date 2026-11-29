@@ -44,6 +44,7 @@ fun AppearanceDialog(
     onThemeMode: (ThemeMode) -> Unit,
     onPalette: (Palette) -> Unit,
     onDynamicColor: (Boolean) -> Unit,
+    onAmoled: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -87,6 +88,22 @@ fun AppearanceDialog(
                             Text(paletteName(palette), style = MaterialTheme.typography.labelSmall)
                         }
                     }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.appearance_amoled), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.appearance_amoled_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = settings.amoled,
+                        onCheckedChange = onAmoled,
+                        enabled = settings.themeMode != ThemeMode.Light,
+                    )
                 }
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

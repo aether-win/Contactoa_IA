@@ -1,8 +1,7 @@
 name: Compilar Vínculo
 
+# Solo se ejecuta a mano (pestaña Acciones → Ejecutar flujo de trabajo).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

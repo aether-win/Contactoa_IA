@@ -1,5 +1,6 @@
 package app.vinculo
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -7,6 +8,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,12 +20,23 @@ import app.vinculo.core.designsystem.component.LocalPhotoProvider
 import app.vinculo.core.designsystem.component.PhotoProvider
 import app.vinculo.core.designsystem.theme.VinculoPalette
 import app.vinculo.core.designsystem.theme.VinculoTheme
+import app.vinculo.navigation.ExternalRequest
 import app.vinculo.navigation.VinculoNavHost
 
 class MainActivity : ComponentActivity() {
+    /** Petición externa pendiente (notificación, enlace sms:, compartir). */
+    private var request by mutableStateOf<ExternalRequest?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        request = ExternalRequest.from(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) request = ExternalRequest.from(intent)
         val container = (application as VinculoApp).container
 
         setContent {
@@ -41,10 +55,16 @@ class MainActivity : ComponentActivity() {
                 darkTheme = dark,
                 palette = settings.palette.toDesign(),
                 dynamicColor = settings.dynamicColor,
+                amoled = settings.amoled,
             ) {
                 CompositionLocalProvider(LocalPhotoProvider provides photoProvider) {
                     PermissionGate {
-                        VinculoNavHost(container = container, settings = settings)
+                        VinculoNavHost(
+                            container = container,
+                            settings = settings,
+                            request = request,
+                            onRequestHandled = { request = null },
+                        )
                     }
                 }
             }

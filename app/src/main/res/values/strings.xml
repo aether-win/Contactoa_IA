@@ -6,6 +6,8 @@
     <string name="permission_grant">Permitir acceso</string>
     <string name="permission_settings">Abrir ajustes</string>
     <string name="permission_denied_message">El permiso fue denegado. Puedes concederlo desde los ajustes de la aplicación.</string>
+    <string name="nav_contacts">Contactos</string>
+    <string name="nav_messages">Mensajes</string>
     <string name="appearance_title">Apariencia</string>
     <string name="appearance_theme">Tema</string>
     <string name="appearance_system">Sistema</string>
@@ -13,6 +15,8 @@
     <string name="appearance_dark">Oscuro</string>
     <string name="appearance_palette">Color</string>
     <string name="appearance_dynamic">Usar colores del fondo de pantalla</string>
+    <string name="appearance_amoled">Negro puro (AMOLED)</string>
+    <string name="appearance_amoled_hint">En modo oscuro, fondos totalmente negros</string>
     <string name="appearance_done">Listo</string>
     <string name="palette_turquesa">Turquesa</string>
     <string name="palette_indigo">Índigo</string>

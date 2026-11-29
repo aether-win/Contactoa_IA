@@ -48,6 +48,8 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":feature:contacts"))
     implementation(project(":feature:detail"))
+    implementation(project(":core:messaging"))
+    implementation(project(":feature:messaging"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

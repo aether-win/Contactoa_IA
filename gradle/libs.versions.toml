@@ -9,6 +9,8 @@ androidx-navigation = "2.9.0"
 androidx-datastore = "1.1.7"
 compose-bom = "2025.06.00"
 junit = "4.13.2"
+ksp = "2.3.12"
+room = "2.8.5"
 
 sdk-min = "26"
 sdk-target = "36"
@@ -35,6 +37,10 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 
 junit = { module = "junit:junit", version.ref = "junit" }
 
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+
 [bundles]
 compose = ["compose-ui", "compose-foundation", "compose-material3", "compose-material-icons-extended", "compose-ui-tooling-preview"]
 
@@ -43,3 +49,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

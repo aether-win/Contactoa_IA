@@ -33,6 +33,7 @@ data class ContactDetail(
     val websites: List<LabeledValue>,
     val events: List<LabeledValue>,
     val note: String?,
+    val appActions: List<AppAction> = emptyList(),
 )
 
 data class PersonName(

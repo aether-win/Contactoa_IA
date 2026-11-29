@@ -1,0 +1,39 @@
+package app.vinculo.core.messaging.sim
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.telephony.SubscriptionManager
+import androidx.core.content.ContextCompat
+import app.vinculo.core.messaging.model.SimCard
+
+/** SIMs activas del teléfono. Requiere READ_PHONE_STATE; sin él devuelve lista vacía. */
+class SimRepository(private val context: Context) {
+
+    @SuppressLint("MissingPermission")
+    fun activeSims(): List<SimCard> {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return emptyList()
+        val manager = context.getSystemService(SubscriptionManager::class.java) ?: return emptyList()
+        return try {
+            manager.activeSubscriptionInfoList.orEmpty()
+                .sortedBy { it.simSlotIndex }
+                .map {
+                    SimCard(
+                        subscriptionId = it.subscriptionId,
+                        slotIndex = it.simSlotIndex,
+                        displayName = it.displayName?.toString().orEmpty().ifBlank { "SIM ${it.simSlotIndex + 1}" },
+                        carrierName = it.carrierName?.toString().orEmpty(),
+                        color = it.iconTint,
+                    )
+                }
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+    }
+
+    /** SIM que el sistema usa por defecto para SMS (o -1 si se pregunta cada vez). */
+    fun defaultSmsSubscriptionId(): Int = SubscriptionManager.getDefaultSmsSubscriptionId()
+}

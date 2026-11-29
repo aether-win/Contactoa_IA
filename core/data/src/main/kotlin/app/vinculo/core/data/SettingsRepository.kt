@@ -19,6 +19,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
     val palette: Palette = Palette.Turquesa,
     val dynamicColor: Boolean = false,
+    /** Negro puro en modo oscuro (ahorra batería en pantallas OLED). */
+    val amoled: Boolean = false,
 )
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "ajustes")
@@ -32,16 +34,28 @@ class SettingsRepository(context: Context) {
             themeMode = p[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.System,
             palette = p[KEY_PALETTE]?.let { runCatching { Palette.valueOf(it) }.getOrNull() } ?: Palette.Turquesa,
             dynamicColor = p[KEY_DYNAMIC] ?: false,
+            amoled = p[KEY_AMOLED] ?: false,
         )
     }
 
-    suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[KEY_THEME] = mode.name }
-    suspend fun setPalette(palette: Palette) = store.edit { it[KEY_PALETTE] = palette.name }
-    suspend fun setDynamicColor(enabled: Boolean) = store.edit { it[KEY_DYNAMIC] = enabled }
+    suspend fun setThemeMode(mode: ThemeMode) {
+        store.edit { it[KEY_THEME] = mode.name }
+    }
+    suspend fun setPalette(palette: Palette) {
+        store.edit { it[KEY_PALETTE] = palette.name }
+    }
+    suspend fun setDynamicColor(enabled: Boolean) {
+        store.edit { it[KEY_DYNAMIC] = enabled }
+    }
+
+    suspend fun setAmoled(enabled: Boolean) {
+        store.edit { it[KEY_AMOLED] = enabled }
+    }
 
     private companion object {
         val KEY_THEME = stringPreferencesKey("tema")
         val KEY_PALETTE = stringPreferencesKey("paleta")
         val KEY_DYNAMIC = booleanPreferencesKey("color_dinamico")
+        val KEY_AMOLED = booleanPreferencesKey("amoled")
     }
 }

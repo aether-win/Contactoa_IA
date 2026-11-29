@@ -9,8 +9,12 @@ Copyright © 2026 Daniel. Licencia MIT (ver `LICENSE`).
 - No se copiaron, adaptaron ni tradujeron clases, métodos, *layouts*, cadenas, iconos, gráficos ni archivos de configuración de la referencia. La arquitectura (Compose, módulos, repositorio propio) es distinta a la de la referencia (vistas XML y una biblioteca común externa).
 - El código de referencia no forma parte de este repositorio y no debe añadirse.
 
+## Mensajería (referencia: Relay SMS)
+- Se estudió `relay-android` solo para extraer requisitos. Su licencia es mixta (Apache 2.0 + código propietario "All rights reserved"); ver `docs/mensajeria/01-analisis-relay.md`.
+- Ningún archivo de Relay se copió ni adaptó. La mensajería de Vínculo se escribió desde cero sobre las API públicas de Android (`Telephony`, `SmsManager`, `RoleManager`, `BlockedNumberContract`).
+
 ## Verificaciones hechas
-- Búsqueda de los términos `fossify` y `org.fossify` en el código fuente y recursos: sin coincidencias (solo aparecen en la documentación, para describir la referencia).
+- Búsqueda de los términos `fossify`, `org.fossify`, `relay` y `com.relay` en el código fuente y recursos: sin coincidencias (solo aparecen en la documentación, para describir la referencia).
 - Todas las dependencias de ejecución son Apache 2.0 (ver `THIRD_PARTY_LICENSES.md`).
 
 ## Limitaciones de esta declaración
@@ -21,3 +25,4 @@ Copyright © 2026 Daniel. Licencia MIT (ver `LICENSE`).
 | Fecha | Etapa | Descripción |
 |---|---|---|
 | 2026-11-28 | 1‑4 | Análisis funcional, especificación, arquitectura, ADR, configuración multimódulo, lista, búsqueda, favoritos, detalle y acciones rápidas |
+| 2026-11-28 | Mensajería fase 1 | Rol SMS, envío/recepción de SMS, SIM dual, estados, conversaciones, chat, borradores, archivo, fijadas, bloqueo, notificaciones con respuesta, integración con contactos, modo AMOLED |

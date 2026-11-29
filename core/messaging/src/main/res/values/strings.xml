@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_channel_name">Mensajes</string>
+    <string name="msg_channel_description">Mensajes SMS y MMS nuevos</string>
+    <string name="msg_channel_alerts">Avisos de envío</string>
+    <string name="msg_reply">Responder</string>
+    <string name="msg_reply_hint">Escribe una respuesta</string>
+    <string name="msg_mark_read">Marcar como leído</string>
+    <string name="msg_me">Yo</string>
+    <string name="msg_send_failed_title">No se pudo enviar el mensaje</string>
+    <string name="msg_send_failed_text">Para %1$s. Abre la conversación y toca el mensaje para reintentar.</string>
+    <string name="msg_mms_title">Mensaje multimedia recibido</string>
+    <string name="msg_mms_text">Vínculo aún no descarga MMS (llega en la próxima fase). Ábrelo temporalmente con otra app de mensajes.</string>
+</resources>

@@ -18,7 +18,10 @@ rootProject.name = "Vinculo"
 
 include(":app")
 include(":core:model")
+include(":core:vcard")
 include(":core:data")
 include(":core:designsystem")
+include(":core:messaging")
 include(":feature:contacts")
 include(":feature:detail")
+include(":feature:messaging")

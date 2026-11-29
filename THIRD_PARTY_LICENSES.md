@@ -1,6 +1,6 @@
 # Inventario de dependencias y licencias de terceros
 
-Estado: **0.1.0 (etapa 4)**. Revisar este archivo cada vez que se añada o actualice una dependencia.
+Estado: **0.2.0 (mensajería, fase 1)**. Revisar este archivo cada vez que se añada o actualice una dependencia.
 
 ## Dependencias que se incluyen en la APK
 
@@ -15,6 +15,7 @@ Estado: **0.1.0 (etapa 4)**. Revisar este archivo cada vez que se añada o actua
 | `androidx.compose:compose-bom` (ui, foundation, material3, material-icons-extended) | 2025.06.00 | Apache 2.0 | Interfaz e iconos |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | 1.10.2 | Apache 2.0 | Concurrencia |
 | `org.jetbrains.kotlin:kotlin-stdlib` | 2.3.10 | Apache 2.0 | Biblioteca estándar de Kotlin |
+| `androidx.room:room-runtime`, `room-ktx` (incluye `androidx.sqlite`) | 2.8.5 | Apache 2.0 | Metadatos de conversaciones (archivadas, fijadas, borradores) |
 
 Además, la APK incluye dependencias transitivas de AndroidX (annotation, collection, savedstate, etc.), todas publicadas por Google bajo Apache 2.0. Para obtener la lista exacta de una compilación: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`.
 
@@ -25,6 +26,7 @@ Además, la APK incluye dependencias transitivas de AndroidX (annotation, collec
 | Android Gradle Plugin 9.5.1 | Apache 2.0 |
 | Gradle 9.8.2 (incluye `gradle-wrapper.jar`) | Apache 2.0 |
 | Kotlin Gradle Plugin / complemento Compose 2.3.10 | Apache 2.0 |
+| KSP 2.3.12 y `androidx.room:room-compiler` 2.8.5 (generan código al compilar) | Apache 2.0 |
 | `androidx.compose.ui:ui-tooling` (solo depuración) | Apache 2.0 |
 | `junit:junit` 4.13.2 | EPL 1.0 (solo pruebas) |
 
@@ -37,10 +39,11 @@ Apache 2.0 permite redistribuir los binarios dentro de una app con otra licencia
 **Pendiente antes de publicar:** añadir una pantalla "Licencias de código abierto" en Ajustes (etapa 8) que muestre estos avisos. Hasta entonces, este archivo cumple la función de registro.
 
 ## Recursos gráficos
-- Icono de la app: diseño original de este proyecto (`app/src/main/res/drawable/ic_launcher_*.xml`).
+- Icono de la app y de notificación: diseños originales de este proyecto (`ic_launcher_*.xml`, `ic_stat_message.xml`).
 - Iconos de interfaz: Material Icons de Google, Apache 2.0 (vía `material-icons-extended`).
 - No se usan tipografías externas (se usa la del sistema).
 
 ## Lo que NO se usa
 - Ningún artefacto `org.fossify:*` ni otro código GPL/LGPL/AGPL.
+- Ningún archivo, diseño, texto, icono (Ionicons/Twemoji) ni biblioteca de Relay SMS (ver ADR-0007).
 - Ninguna biblioteca de análisis, publicidad ni red.
