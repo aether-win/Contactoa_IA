@@ -24,7 +24,7 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew --no-daemon --continue test :app:assembleDebug 2>&1 | tee build.log
+          ./gradlew --no-daemon --continue test :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee build.log
 
       # Promesa de NEXORA: la app no tiene permiso de Internet. Si aparece, la compilación falla.
       - name: Comprobar permisos del APK (sin INTERNET)

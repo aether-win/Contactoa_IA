@@ -13,6 +13,7 @@ android {
         targetSdk = libs.versions.sdk.target.get().toInt()
         versionName = providers.gradleProperty("VINCULO_VERSION_NAME").get()
         versionCode = providers.gradleProperty("VINCULO_VERSION_CODE").get().toInt()
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -64,4 +65,14 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     debugImplementation(libs.compose.ui.tooling)
+
+    // Pruebas instrumentadas y de interfaz (solo se usan al probar; no van en el APK).
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.kotlinx.coroutines.android)
+    debugImplementation(platform(libs.compose.bom))
+    debugImplementation(libs.compose.ui.test.manifest)
 }

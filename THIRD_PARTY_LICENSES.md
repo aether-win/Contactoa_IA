@@ -32,6 +32,17 @@ Además, la APK incluye dependencias transitivas de AndroidX (annotation, collec
 | KSP 2.3.12 y `androidx.room:room-compiler` 2.8.5 (generan código al compilar) | Apache 2.0 |
 | `androidx.compose.ui:ui-tooling` (solo depuración) | Apache 2.0 |
 | `junit:junit` 4.13.2 | EPL 1.0 (solo pruebas) |
+| `androidx.test:runner` 1.6.2, `androidx.test:rules` 1.6.1, `androidx.test.ext:junit` 1.2.1 | Apache 2.0 (solo pruebas instrumentadas) |
+| `androidx.compose.ui:ui-test-junit4` y `ui-test-manifest` (vía compose-bom 2025.06.00) | Apache 2.0 (solo pruebas; `ui-test-manifest` va solo en la APK de depuración) |
+
+### Acciones de GitHub usadas en CI (no forman parte de la app)
+> Licencias tomadas de lo que publican esos proyectos; **no se pudieron comprobar en la sesión del 2026-11-28** (sin acceso a esos repositorios). Verificarlas en su archivo LICENSE antes de cualquier distribución.
+
+| Acción | Licencia |
+|---|---|
+| `actions/checkout@v4`, `actions/setup-java@v4`, `actions/upload-artifact@v4` | MIT |
+| `gradle/actions/setup-gradle@v4` | MIT |
+| `reactivecircus/android-emulator-runner@v2` (solo el workflow «Pruebas en emulador») | Apache 2.0 |
 
 ## Compatibilidad con la licencia MIT del proyecto
 
@@ -39,10 +50,10 @@ Apache 2.0 permite redistribuir los binarios dentro de una app con otra licencia
 1. Se incluya una copia de la licencia Apache 2.0 y los avisos (NOTICE) de cada biblioteca.
 2. No se use el nombre de los autores para promocionar el producto.
 
-**Pendiente antes de publicar:** añadir una pantalla "Licencias de código abierto" en Ajustes (etapa 8) que muestre estos avisos. Hasta entonces, este archivo cumple la función de registro.
+La pantalla «Licencias de código abierto» de Ajustes (`st_licenses_text`) lista las bibliotecas incluidas. **Pendiente antes de publicar:** incluir el texto completo de los avisos NOTICE de cada biblioteca.
 
 ## Recursos gráficos
-- Icono de la app y de notificación: diseños originales de este proyecto (`ic_launcher_*.xml`, `ic_stat_message.xml`).
+- Icono de NEXORA (adaptativo, monocromo) y de notificación: diseños originales de este proyecto, vectores escritos a mano (`ic_launcher_*.xml`, `ic_stat_message.xml`; ver ADR-0010).
 - Iconos de interfaz: Material Icons de Google, Apache 2.0 (vía `material-icons-extended`).
 - No se usan tipografías externas (se usa la del sistema).
 
