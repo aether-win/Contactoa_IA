@@ -2,6 +2,7 @@ package app.vinculo
 
 import android.Manifest
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -79,8 +80,10 @@ class LlamadaTest {
             }
         }
         compose.waitUntil(3_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("01:0", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNode(androidx.compose.ui.test.hasText("01:0", substring = true)).assertIsDisplayed()
-        compose.onNodeWithText(texto(InCallR.string.i_hang_up)).assertIsDisplayed()
+        // El fallo en el Samsung: el cronómetro existía pero con altura 0 (sin sitio). El cuadro de
+        // prueba es más alto que la pantalla del emulador, así que se mide la altura, no si cabe.
+        compose.onNode(androidx.compose.ui.test.hasText("01:0", substring = true)).assertHeightIsAtLeast(16.dp)
+        compose.onNodeWithText(texto(InCallR.string.i_hang_up)).assertHeightIsAtLeast(10.dp)
     }
 
     @Test
