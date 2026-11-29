@@ -46,25 +46,21 @@ import app.vinculo.feature.incall.R as InCallR
  * la prueba escribe «NEXORA_LLAMAR» en el registro y el flujo de CI, que lo vigila, la
  * lanza. Fuera de CI no llega ninguna llamada y la prueba se omite (assume).
  */
-@RunWith(AndroidJUnit4::class)
-class LlamadaEntranteTest {
-    @get:Rule
-    val compose = createComposeRule()
-
+abstract class LlamadaEntranteBase {
     @get:Rule
     val permisos: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
         Manifest.permission.READ_CONTACTS, Manifest.permission.ANSWER_PHONE_CALLS,
     )
 
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val context = instrumentation.targetContext
-    private val device = UiDevice.getInstance(instrumentation)
-    private val settings = SettingsRepository(context)
+    protected val instrumentation = InstrumentationRegistry.getInstrumentation()
+    protected val context = instrumentation.targetContext
+    protected val device = UiDevice.getInstance(instrumentation)
+    protected val settings = SettingsRepository(context)
     private var estiloAntes = IncomingCallStyle.FullScreen
     private var proximidadAntes = true
-    private fun texto(id: Int) = context.getString(id)
-    private fun shell(cmd: String) = instrumentation.uiAutomation.executeShellCommand(cmd).close()
+    protected fun texto(id: Int) = context.getString(id)
+    protected fun shell(cmd: String) = instrumentation.uiAutomation.executeShellCommand(cmd).close()
 
     @Before
     fun preparar() = runBlocking {
@@ -89,7 +85,7 @@ class LlamadaEntranteTest {
         settings.setProximitySensor(proximidadAntes)
     }
 
-    private fun terminarLlamadas() {
+    protected fun terminarLlamadas() {
         Log.i("NexoraPrueba", "NEXORA_CANCELAR")
         CallManager.hangUpAll()
         val fin = System.currentTimeMillis() + 10_000
@@ -102,7 +98,7 @@ class LlamadaEntranteTest {
     }
 
     /** Pide la llamada al flujo de CI y espera a que suene en Nexora. */
-    private fun recibirLlamada() {
+    protected fun recibirLlamada() {
         Log.i("NexoraPrueba", "NEXORA_LLAMAR")
         val hasta = System.currentTimeMillis() + 30_000
         while (CallManager.calls.value.none { it.phase == CallPhase.Incoming } && System.currentTimeMillis() < hasta) Thread.sleep(200)
@@ -110,22 +106,53 @@ class LlamadaEntranteTest {
     }
 
     /** Ventanas visibles para accesibilidad (diagnóstico si falla). */
-    private fun ventanas(): String = runCatching {
+    protected fun ventanas(): String = runCatching {
         instrumentation.uiAutomation.windows.joinToString { w -> "${w.type}:${w.root?.packageName}:${w.title}" }
     }.getOrDefault("?")
 
     /** Otra app en primer plano, como cuando el usuario está usando el teléfono. */
-    private fun abrirOtraApp() {
+    protected fun abrirOtraApp() {
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         device.waitForIdle()
         Thread.sleep(1_500)
     }
 
-    private fun usarEstilo(estilo: IncomingCallStyle) = runBlocking {
+    protected fun usarEstilo(estilo: IncomingCallStyle) = runBlocking {
         settings.setIncomingCallStyle(estilo)
         assertEquals(estilo, settings.settings.first().incomingCallStyle)
     }
 
+    /**
+     * La ventana flotante es real (se comprueba con su estado: abierta, sin pantalla completa
+     * y con Ajustes de Android delante). UiAutomator no lista en el emulador las ventanas que
+     * una app dibuja sobre otras, así que sus botones se pulsan en el mismo componente que
+     * dibuja la ventana, con la llamada real.
+     */
+    protected fun comprobarVentanaFlotante() {
+        val hasta = System.currentTimeMillis() + 6_000
+        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
+        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
+        Thread.sleep(1_000)
+        assertEquals("se abrió la pantalla completa [${CallUi.traceText()}]", false, CallUi.fullScreenVisible.value)
+        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
+        assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
+        val medida = System.currentTimeMillis() + 5_000
+        while (!CallUi.traceText().contains("mostrada=") && System.currentTimeMillis() < medida) Thread.sleep(200)
+        assertTrue("la ventana no tiene tamaño [${CallUi.traceText()}]", CallUi.traceText().contains("mostrada=true"))
+    }
+
+    protected fun esperarFase(fase: CallPhase?, mensaje: String) {
+        val hasta = System.currentTimeMillis() + 10_000
+        val listo = { if (fase == null) CallManager.calls.value.isEmpty() else CallManager.calls.value.any { it.phase == fase } }
+        while (!listo() && System.currentTimeMillis() < hasta) Thread.sleep(200)
+        assertTrue(mensaje, listo())
+    }
+
+}
+
+/** Pantalla completa con una llamada entrante real (sin regla de Compose: solo UiAutomator). */
+@RunWith(AndroidJUnit4::class)
+class LlamadaEntranteTest : LlamadaEntranteBase() {
     @Test
     fun pantallaCompletaContestarYColgar() {
         usarEstilo(IncomingCallStyle.FullScreen)
@@ -141,38 +168,24 @@ class LlamadaEntranteTest {
         assertTrue("la llamada no se contestó", CallManager.calls.value.any { it.phase == CallPhase.Active })
         device.wakeUp()
         val colgar = device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 8_000)
-        assertNotNull("no aparece el botón Colgar (pantalla encendida=${device.isScreenOn}) [${CallUi.traceText()}]", colgar)
+        assertNotNull(
+            "no aparece el botón Colgar (pantalla encendida=${device.isScreenOn}) [${CallUi.traceText()}] " +
+                "en pantalla: " + device.findObjects(By.pkg(context.packageName)).mapNotNull { it.text ?: it.contentDescription }.take(30),
+            colgar,
+        )
         colgar!!.click()
         val fin = System.currentTimeMillis() + 10_000
         while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
         assertTrue("la llamada no terminó", CallManager.calls.value.isEmpty())
     }
 
-    /**
-     * La ventana flotante es real (se comprueba con su estado: abierta, sin pantalla completa
-     * y con Ajustes de Android delante). UiAutomator no lista en el emulador las ventanas que
-     * una app dibuja sobre otras, así que sus botones se pulsan en el mismo componente que
-     * dibuja la ventana, con la llamada real.
-     */
-    private fun comprobarVentanaFlotante() {
-        val hasta = System.currentTimeMillis() + 6_000
-        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
-        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
-        Thread.sleep(1_000)
-        assertEquals("se abrió la pantalla completa [${CallUi.traceText()}]", false, CallUi.fullScreenVisible.value)
-        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
-        assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
-        val medida = System.currentTimeMillis() + 5_000
-        while (!CallUi.traceText().contains("mostrada=") && System.currentTimeMillis() < medida) Thread.sleep(200)
-        assertTrue("la ventana no tiene tamaño [${CallUi.traceText()}]", CallUi.traceText().contains("mostrada=true"))
-    }
+}
 
-    private fun esperarFase(fase: CallPhase?, mensaje: String) {
-        val hasta = System.currentTimeMillis() + 10_000
-        val listo = { if (fase == null) CallManager.calls.value.isEmpty() else CallManager.calls.value.any { it.phase == fase } }
-        while (!listo() && System.currentTimeMillis() < hasta) Thread.sleep(200)
-        assertTrue(mensaje, listo())
-    }
+/** Ventana emergente pequeña y mini ventana con llamadas entrantes reales. */
+@RunWith(AndroidJUnit4::class)
+class VentanaFlotanteTest : LlamadaEntranteBase() {
+    @get:Rule
+    val compose = createComposeRule()
 
     @Test
     fun miniVentanaNoTapaLaAppYPermiteContestarYColgar() {

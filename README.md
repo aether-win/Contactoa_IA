@@ -9,7 +9,7 @@ Contactos, teléfono y mensajes SMS/MMS en una sola app Android, nativa, moderna
 - Licencia **MIT** (ver `LICENSE`, `THIRD_PARTY_LICENSES.md` y `AUTORIA.md`).
 
 ## Estado
-**Compila sin errores** en GitHub Actions (rama `nexora`): APK de depuración sin permiso `INTERNET`, 94 pruebas JVM y pruebas instrumentadas/UI en emulador. **Falta probarlo en un teléfono real** con SIM y operador. Ver `docs/pruebas/01-matriz-de-pruebas.md` y `docs/04-hoja-de-ruta.md`.
+**Compila sin errores** en GitHub Actions (rama `main`): APK sin permiso `INTERNET`, 122 pruebas JVM y 22 pruebas instrumentadas/UI en emulador (incluidas llamadas entrantes y salientes reales). **Falta probarlo en un teléfono real** con SIM y operador. Ver `docs/pruebas/01-matriz-de-pruebas.md` y `docs/04-hoja-de-ruta.md`.
 
 ## Qué hace
 **Teléfono** · marcador con búsqueda T9, cursor y pegar número; registro de llamadas agrupado; **app de teléfono predeterminada opcional** con pantalla de llamada propia (contestar, rechazar con mensaje, silencio, altavoz/Bluetooth, espera, cambiar/unir, teclado, SIM, mensaje durante la llamada, minimizar). **Visualización de llamadas entrantes** en tres modos: pantalla completa, ventana emergente pequeña o mini ventana (cápsula) sobre otras apps (ADR-0015). Tono de llamada propio (de Android o desde un archivo, con escucha previa), vibración, sensor de proximidad, respuestas rápidas editables y **Mis números** (SIM 1 y SIM 2).
