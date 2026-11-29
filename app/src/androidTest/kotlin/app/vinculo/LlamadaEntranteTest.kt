@@ -128,11 +128,15 @@ class LlamadaEntranteTest {
         recibirLlamada()
         // La pantalla completa de Nexora: «Responder con mensaje» solo existe ahí.
         assertNotNull("no se abrió la pantalla completa", device.wait(Until.findObject(By.text(texto(InCallR.string.i_reply))), 10_000))
-        device.findObject(By.desc(texto(InCallR.string.i_answer)))!!.click()
+        val contestar = device.wait(Until.findObject(By.desc(texto(InCallR.string.i_answer))), 5_000)
+        assertNotNull("no aparece el botón Contestar", contestar)
+        contestar!!.click()
         val activa = System.currentTimeMillis() + 10_000
         while (CallManager.calls.value.none { it.phase == CallPhase.Active } && System.currentTimeMillis() < activa) Thread.sleep(200)
         assertTrue("la llamada no se contestó", CallManager.calls.value.any { it.phase == CallPhase.Active })
-        device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 5_000)!!.click()
+        val colgar = device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 5_000)
+        assertNotNull("no aparece el botón Colgar", colgar)
+        colgar!!.click()
         val fin = System.currentTimeMillis() + 10_000
         while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
         assertTrue("la llamada no terminó", CallManager.calls.value.isEmpty())
@@ -152,6 +156,8 @@ class LlamadaEntranteTest {
         assertEquals("se abrió la pantalla completa [${CallUi.traceText()}]", false, CallUi.fullScreenVisible.value)
         assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
         assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
+        val medida = System.currentTimeMillis() + 5_000
+        while (!CallUi.traceText().contains("mostrada=") && System.currentTimeMillis() < medida) Thread.sleep(200)
         assertTrue("la ventana no tiene tamaño [${CallUi.traceText()}]", CallUi.traceText().contains("mostrada=true"))
     }
 
