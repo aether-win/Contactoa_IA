@@ -62,6 +62,7 @@ class SoundsViewModel(
     fun setRingBoost(on: Boolean) = viewModelScope.launch { settings.setRingVolumeBoost(on) }
     fun setRingLevel(percent: Int) = viewModelScope.launch { settings.setRingVolumeLevel(percent) }
     fun setStrongVibration(on: Boolean) = viewModelScope.launch { settings.setStrongVibration(on) }
+    fun setOngoingCapsule(on: Boolean) = viewModelScope.launch { settings.setOngoingCapsule(on) }
     fun setProximity(on: Boolean) = viewModelScope.launch { settings.setProximitySensor(on) }
     fun setAnimations(on: Boolean) = viewModelScope.launch { settings.setCallAnimations(on) }
     fun setQuickReplies(list: List<String>) = viewModelScope.launch { settings.setCallQuickReplies(list) }

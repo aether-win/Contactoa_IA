@@ -204,6 +204,7 @@ fun CallSettingsRoute(
             }
             item {
                 SectionCard(stringResource(R.string.cs_during)) {
+                    SettingSwitch(Icons.Rounded.Layers, R.string.cs_ongoing_capsule, R.string.cs_ongoing_capsule_hint, s.ongoingCapsule, viewModel::setOngoingCapsule)
                     SettingSwitch(Icons.Rounded.SensorOccupied, R.string.cs_proximity, R.string.cs_proximity_hint, s.proximitySensor, viewModel::setProximity)
                     SettingSwitch(Icons.Rounded.Animation, R.string.cs_animations, R.string.cs_animations_hint, s.callAnimations, viewModel::setAnimations)
                     SettingRow(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.cs_replies), stringResource(R.string.cs_replies_hint)) { editReplies = true }

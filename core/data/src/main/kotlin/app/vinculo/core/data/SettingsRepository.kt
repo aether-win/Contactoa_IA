@@ -63,6 +63,8 @@ data class AppSettings(
     val ringVolumeLevel: Int = 80,
     /** Vibración a la máxima intensidad al sonar una llamada. */
     val strongVibration: Boolean = false,
+    /** Durante una llamada, al salir de la pantalla de llamada, mostrar la cápsula flotante. */
+    val ongoingCapsule: Boolean = true,
     /** Apagar la pantalla al acercar el teléfono a la oreja. */
     val proximitySensor: Boolean = true,
     /** Animaciones (órbita y pulsos) en la pantalla de llamada. */
@@ -112,6 +114,7 @@ class SettingsRepository(context: Context) {
             vibrateOnRing = p[KEY_VIBRATE_RING] ?: true,
             proximitySensor = p[KEY_PROXIMITY] ?: true,
             ringVolumeBoost = p[KEY_RING_BOOST] ?: false,
+            ongoingCapsule = p[KEY_ONGOING_CAPSULE] ?: true,
             ringVolumeLevel = (p[KEY_RING_LEVEL] ?: 80).coerceIn(10, 100),
             strongVibration = p[KEY_STRONG_VIBRATION] ?: false,
             callAnimations = p[KEY_CALL_ANIM] ?: true,
@@ -154,6 +157,7 @@ class SettingsRepository(context: Context) {
     suspend fun setCallRingtone(uri: String) { store.edit { it[KEY_CALL_TONE] = uri } }
     suspend fun setMessageTone(uri: String) { store.edit { it[KEY_MSG_TONE] = uri } }
     suspend fun setVibrateOnRing(enabled: Boolean) { store.edit { it[KEY_VIBRATE_RING] = enabled } }
+    suspend fun setOngoingCapsule(enabled: Boolean) { store.edit { it[KEY_ONGOING_CAPSULE] = enabled } }
     suspend fun setRingVolumeBoost(enabled: Boolean) { store.edit { it[KEY_RING_BOOST] = enabled } }
     suspend fun setRingVolumeLevel(percent: Int) { store.edit { it[KEY_RING_LEVEL] = percent.coerceIn(10, 100) } }
     suspend fun setStrongVibration(enabled: Boolean) { store.edit { it[KEY_STRONG_VIBRATION] = enabled } }
@@ -197,6 +201,7 @@ class SettingsRepository(context: Context) {
         val KEY_CUSTOM_TONES = stringSetPreferencesKey("tonos_propios")
         val KEY_VIBRATE_RING = booleanPreferencesKey("vibrar_al_sonar")
         val KEY_PROXIMITY = booleanPreferencesKey("sensor_proximidad")
+        val KEY_ONGOING_CAPSULE = booleanPreferencesKey("capsula_en_llamada")
         val KEY_RING_BOOST = booleanPreferencesKey("subir_volumen_llamada")
         val KEY_RING_LEVEL = androidx.datastore.preferences.core.intPreferencesKey("volumen_minimo_llamada")
         val KEY_STRONG_VIBRATION = booleanPreferencesKey("vibracion_intensa")

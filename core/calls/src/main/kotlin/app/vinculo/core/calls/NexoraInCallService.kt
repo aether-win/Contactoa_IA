@@ -36,6 +36,7 @@ class NexoraInCallService : InCallService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var settings: AppSettings? = null
     private val presented = HashSet<String>()
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onCreate() {
         super.onCreate()
@@ -43,6 +44,11 @@ class NexoraInCallService : InCallService() {
         ringer = CallRinger(this)
         settingsRepository = SettingsRepository(this)
         scope.launch { settingsRepository.settings.collect { settings = it } }
+        // Al salir de la pantalla de llamada (Inicio, minimizar, otra app) con una llamada en
+        // curso, la llamada sigue visible en la cápsula flotante.
+        scope.launch {
+            CallUi.fullScreenVisible.collect { visible -> if (!visible) handler.postDelayed(::showOngoingCapsule, 800) }
+        }
         CallManager.service = this
         CallManager.onChanged = ::onCallsChanged
     }
@@ -67,6 +73,10 @@ class NexoraInCallService : InCallService() {
         // Deja de sonar en cuanto se contesta, rechaza o cuelga; al terminar todas las llamadas,
         // el volumen y el modo de sonido vuelven a como estaban.
         if (ringer.isRinging && calls.none { it.phase == CallPhase.Incoming }) ringer.stop()
+        // Llamada contestada desde la notificación o la ventana sin pantalla completa: cápsula.
+        if (calls.any { it.phase == CallPhase.Active } && !CallUi.fullScreenVisible.value && !CallUi.overlayVisible.value) {
+            handler.postDelayed(::showOngoingCapsule, 800)
+        }
         if (calls.none { it.phase != CallPhase.Ended }) {
             ringer.restore()
             CallDiagnostics.save(this)
@@ -106,6 +116,41 @@ class NexoraInCallService : InCallService() {
             else -> notifier.setIncomingQuiet(id, quiet = false)
         }
         notifier.update(CallManager.calls.value)
+        ensureVisible(id, attempt = 1)
+    }
+
+    /**
+     * Vigilancia: si pasado un momento la llamada sigue sonando y no se ve ni la pantalla
+     * completa ni la ventana flotante (el sistema o el fabricante bloqueó la apertura, el
+     * permiso se retiró…), se reintenta y además se pasa al aviso emergente del sistema con
+     * pantalla completa, para que nunca quede solo una notificación silenciosa.
+     */
+    private fun ensureVisible(id: String, attempt: Int) {
+        handler.postDelayed({
+            val info = CallManager.calls.value.firstOrNull { it.id == id }
+            if (info?.phase != CallPhase.Incoming) return@postDelayed
+            if (CallUi.fullScreenVisible.value || CallUi.overlayVisible.value) return@postDelayed
+            CallUi.trace("vigilancia: no se ve la llamada (intento $attempt), se reintenta")
+            notifier.setIncomingQuiet(id, quiet = false)
+            notifier.update(CallManager.calls.value)
+            val s = settings ?: AppSettings()
+            val overlay = CallUi.overlay
+            if (s.incomingCallStyle != IncomingCallStyle.FullScreen && overlay != null && CallUi.canDrawOverlays(this)) {
+                overlay.show(id, s.incomingCallStyle)
+            } else {
+                openCallScreen()
+            }
+            if (attempt < 3) ensureVisible(id, attempt + 1)
+        }, if (attempt == 1) 1_500L else 2_500L)
+    }
+
+    private fun showOngoingCapsule() {
+        val call = CallManager.primary(CallManager.calls.value) ?: return
+        if (call.phase == CallPhase.Incoming || call.phase == CallPhase.Ended || call.phase == CallPhase.Disconnecting) return
+        if (CallUi.fullScreenVisible.value || CallUi.overlayVisible.value) return
+        if (settings?.ongoingCapsule == false || !CallUi.canDrawOverlays(this)) return
+        CallUi.trace("cápsula de llamada en curso")
+        CallUi.overlay?.show(call.id, IncomingCallStyle.Mini)
     }
 
     override fun onCallRemoved(call: Call) {
@@ -127,6 +172,7 @@ class NexoraInCallService : InCallService() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         ringer.restore()
         CallDiagnostics.save(this)
         scope.cancel()

@@ -29,6 +29,11 @@ Restricciones reales de Android:
   - Desde silencio Android exige el acceso a «No molestar» (`ACCESS_NOTIFICATION_POLICY`, opcional); desde vibración no hace falta.
   - Con «No molestar» activo no se cambia nada.
   - No se usa `TelephonyCallback`: con Nexora como app de teléfono, `InCallService` ya da el estado exacto de cada llamada (sonando, activa, terminada).
+- **Vigilancia de la presentación (29-nov, el titular vio que a veces solo salía la notificación):**
+  - Si a los 1,5 s una llamada que suena no se ve, ni en pantalla completa ni en la ventana flotante, el servicio reintenta el estilo elegido.
+  - Además cambia la notificación al aviso emergente del sistema con pantalla completa; repite el control a los 4 y a los 6,5 s.
+  - Si el fabricante bloquea abrir la actividad, siempre queda el aviso con Contestar/Rechazar.
+- **Cápsula durante la llamada:** cuando la pantalla de llamada deja de verse (Inicio, minimizar, otra app) con una llamada en curso, el servicio muestra la cápsula, sea cual sea el estilo de llamada entrante. Se puede desactivar.
 - **Registro de la última llamada:** modo, volumen y presentación, sin datos personales, en Ajustes de llamadas, para diagnosticar en el teléfono real.
   - Android no deja a las apps cambiar la fuerza de vibración del sistema. La «Vibración intensa» usa amplitud máxima y pulsos más largos.
 - **Tonos desde vídeos:** de un vídeo se extrae solo la pista de sonido sin volver a codificarla (`MediaExtractor` + `MediaMuxer`): AAC → .m4a, Opus → .ogg, Vorbis → .webm.

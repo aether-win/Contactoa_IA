@@ -88,6 +88,8 @@
     <string name="cs_notifications">Notificaciones de llamadas</string>
     <string name="cs_notifications_hint">Ajustes de Android para los avisos de Nexora</string>
     <string name="cs_during">Durante la llamada</string>
+    <string name="cs_ongoing_capsule">Cápsula al salir de la llamada</string>
+    <string name="cs_ongoing_capsule_hint">Si vas a otra app durante una llamada, la llamada sigue arriba en una cápsula con cronómetro y botón de colgar</string>
     <string name="cs_proximity">Apagar la pantalla junto a la oreja</string>
     <string name="cs_proximity_hint">Evita tocar botones con la cara (sensor de proximidad)</string>
     <string name="cs_animations">Animaciones de la llamada</string>
