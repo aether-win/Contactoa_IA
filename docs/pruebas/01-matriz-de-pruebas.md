@@ -125,11 +125,13 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 
 **JVM:** `OtpDetectorTest` (5 grupos, 30 mensajes: los ejemplos del encargo, formatos `483 921`/`483-921`/`G-483921`/alfanumérico, varios números en el mismo mensaje, mensajes sin código, importes/fechas/teléfonos con palabra clave) y `PhoneNumbersTest` (8: Honduras por defecto y `+504 9964-3422`, formato mientras se escribe en 6 países sin cambiar dígitos, cursor, validación real, pegado con prefijo, números guardados, igualdad de formato, más de 200 países y búsqueda). Total JVM: **122 correctas, 0 fallidas**.
 
+**Resultado (ejecución de `c79fdf4`, run 46244841501):** 22 correctas, 0 fallidas, sin cierres; Lint 0 errores; APK sin `INTERNET`.
+
 | Prueba (emulador API 34) | Qué comprueba |
 |---|---|
 | `LlamadaEntranteTest.pantallaCompletaContestarYColgar` | Llamada **entrante real** (consola del emulador) con Ajustes de Android delante: se abre la pantalla completa, contestar, colgar |
-| `LlamadaEntranteTest.miniVentanaNoTapaLaAppYPermiteContestarYColgar` | Mini ventana: cápsula arriba, **sin** pantalla completa, la app de debajo sigue visible; contestar y colgar desde la cápsula |
-| `LlamadaEntranteTest.ventanaEmergenteRechazar` | Ventana emergente pequeña: tarjeta con Contestar/Rechazar sin pantalla completa; rechazar; la ventana se cierra sola |
+| `VentanaFlotanteTest.miniVentanaNoTapaLaAppYPermiteContestarYColgar` | Mini ventana: cápsula arriba, **sin** pantalla completa, la app de debajo sigue visible; contestar y colgar desde la cápsula |
+| `VentanaFlotanteTest.ventanaEmergenteRechazar` | Ventana emergente pequeña: tarjeta con Contestar/Rechazar sin pantalla completa; rechazar; la ventana se cierra sola |
 | `AjustesLlamadasTest.elegirMiniVentanaSeGuardaYSeVeSeleccionada` | Selector de 3 modos; la elección se guarda y otra pantalla la muestra elegida |
 | `AjustesLlamadasTest.tonosDelSistemaSeEscuchanYSeEligen` | Lista de tonos del sistema, elegir uno (se guarda), botón Escuchar → Detener |
 | `AjustesLlamadasTest.misNumerosMuestraLasSim` | «Mis números» muestra la SIM del emulador como «SIM 1» |
