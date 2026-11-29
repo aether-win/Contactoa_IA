@@ -11,8 +11,10 @@ import app.vinculo.core.messaging.Messaging
 import java.util.concurrent.TimeUnit
 
 /**
- * Envía un mensaje programado. WorkManager sobrevive a reinicios del teléfono; Android
- * puede retrasar unos minutos la ejecución en modo de ahorro de energía.
+ * Envía un mensaje programado. Es el respaldo de [ExactSchedule]: WorkManager sobrevive a
+ * reinicios, pero Android puede retrasarlo unos minutos en ahorro de energía. Quien llega
+ * primero (alarma exacta o este trabajador) «reclama» el mensaje borrándolo de la lista de
+ * programados antes de enviarlo, así nunca se envía dos veces.
  */
 class ScheduledSendWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -20,8 +22,9 @@ class ScheduledSendWorker(context: Context, params: WorkerParameters) : Coroutin
         val id = inputData.getLong(KEY_ID, -1)
         val messaging = Messaging.get(applicationContext)
         val item = messaging.database.scheduled().get(id) ?: return Result.success()
+        if (messaging.database.scheduled().delete(id) == 0) return Result.success() // ya lo envió la alarma
+        ExactSchedule.cancel(applicationContext, id)
         val sent = messaging.repository.send(item.threadId, item.body, item.subscriptionId)
-        messaging.database.scheduled().delete(id)
         return if (sent.isSuccess) Result.success() else Result.failure()
     }
 

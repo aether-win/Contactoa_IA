@@ -13,6 +13,17 @@
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <!-- Android 13+: avisos de mensajes nuevos (opcional). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+      Funcionamiento en segundo plano (ADR-0013). Ninguno da acceso a Internet.
+      - SCHEDULE_EXACT_ALARM: mensajes programados a la hora exacta (Android 12+ lo concede el usuario).
+      - REQUEST_IGNORE_BATTERY_OPTIMIZATIONS: pedir que Android no retrase a NEXORA por ahorro de batería.
+        Google Play lo restringe: si se publica allí y lo rechazan, quitar esta línea y el botón directo
+        (queda el acceso a la pantalla general de optimización, que no necesita permiso).
+      - RECEIVE_BOOT_COMPLETED: volver a poner las alarmas tras reiniciar.
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application>
         <!-- Componentes obligatorios para ROLE_SMS -->
@@ -62,5 +73,15 @@
         <receiver
             android:name="app.vinculo.core.messaging.receive.MmsDownloadReceiver"
             android:exported="false" />
+        <!-- Alarmas exactas de los programados; reinicio y cambio del permiso de alarmas (los envía el sistema). -->
+        <receiver
+            android:name="app.vinculo.core.messaging.scheduling.ScheduledAlarmReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

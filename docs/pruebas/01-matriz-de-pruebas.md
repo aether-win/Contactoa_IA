@@ -54,7 +54,8 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | MMS | Recibir con datos móviles; sin datos → pendiente → «Descargar»; Wi‑Fi solo (no debe prometer descarga) | Manual | Operador real con APN MMS | ❌ |
 | MMS | Enviar foto grande (compresión al límite del operador), vídeo, grupo de 3 | Manual | — | ❌ |
 | MMS | Comparar el PDU enviado con el de Google Messages si un operador rechaza | Manual | — | ❌ |
-| Programados | Programar, cerrar la app, ahorro de batería: tolerancia de minutos (no exacto) | Manual | Samsung/Xiaomi | ❌ |
+| Programados | Con «Alarmas y recordatorios» permitido: sale al minuto con la pantalla apagada; sin el permiso: posible retraso; reiniciar con programados pendientes; **nunca dos veces** | Manual | Samsung/Xiaomi, API 31+ y 26 | ❌ |
+| Segundo plano | «Sin restricciones de batería»: el estado cambia tras aceptar el diálogo; el acceso a ajustes de la app abre la pantalla correcta | Manual | Samsung, Pixel | ❌ |
 | Notificaciones | Respuesta rápida, marcar leído, sin vista previa, pantalla de bloqueo | Manual | API 33+ (permiso de notificaciones) | ❌ |
 | Copia de SMS | Exportar/restaurar con contraseña correcta/incorrecta; copia antigua `vinculo-sms-*.vbk` abre en NEXORA | Instr./Manual | — | ❌ |
 | Contactos | Leer/escribir en cuenta Google, teléfono y **SIM de solo lectura** (no ofrecerla como destino) | Instr. | Emulador + dispositivo | ❌ |

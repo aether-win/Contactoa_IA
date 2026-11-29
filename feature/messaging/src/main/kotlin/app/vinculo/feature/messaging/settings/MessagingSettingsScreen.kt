@@ -1,6 +1,17 @@
 package app.vinculo.feature.messaging.settings
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.AppSettingsAlt
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.vinculo.core.messaging.scheduling.ExactSchedule
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -76,6 +87,14 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
     var pendingUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var passwordFor by remember { mutableStateOf<PasswordFor?>(null) }
     var editingNumber by remember { mutableStateOf(false) }
+    // Estado del funcionamiento en segundo plano; se vuelve a leer al volver de los ajustes del sistema.
+    var batteryFree by remember { mutableStateOf(ignoresBatteryOptimizations(context)) }
+    var exactAlarms by remember { mutableStateOf(ExactSchedule.canUseExact(context)) }
+    LifecycleResumeEffect(Unit) {
+        batteryFree = ignoresBatteryOptimizations(context)
+        exactAlarms = ExactSchedule.canUseExact(context)
+        onPauseOrDispose { }
+    }
     var numberDraft by remember { mutableStateOf("") }
     // «Leer de la SIM»: el permiso del número se pide solo aquí, cuando el usuario lo pide.
     val numberPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -139,6 +158,27 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                             Text(settings.myNumber.ifBlank { stringResource(R.string.m_my_number_empty) } + "\n" + stringResource(R.string.m_my_number_hint))
                         },
                     )
+                }
+            }
+            item {
+                SectionCard(stringResource(R.string.s_background)) {
+                    Text(
+                        stringResource(R.string.s_background_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                    StatusRow(
+                        Icons.Rounded.BatteryChargingFull, R.string.s_battery,
+                        if (batteryFree) R.string.s_status_on else R.string.s_battery_off,
+                    ) { openBatterySettings(context, batteryFree) }
+                    StatusRow(
+                        Icons.Rounded.Alarm, R.string.s_exact,
+                        if (exactAlarms) R.string.s_status_on else R.string.s_exact_off,
+                    ) { openExactAlarmSettings(context) }
+                    StatusRow(Icons.Rounded.AppSettingsAlt, R.string.s_app_settings, R.string.s_app_settings_hint) {
+                        openAppSettings(context)
+                    }
                 }
             }
             item {
@@ -257,6 +297,44 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
             dismissButton = { TextButton(onClick = { passwordFor = null }) { Text(stringResource(R.string.m_cancel)) } },
         )
     }
+}
+
+@Composable
+private fun StatusRow(icon: ImageVector, title: Int, status: Int, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = { Icon(icon, null) },
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(status)) },
+    )
+}
+
+private fun ignoresBatteryOptimizations(context: Context): Boolean =
+    context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+
+private fun startSafely(context: Context, intent: Intent): Boolean =
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+
+/** Pide quitar NEXORA de la optimización de batería; si ya está, abre la lista general. */
+private fun openBatterySettings(context: Context, alreadyFree: Boolean) {
+    val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+    if (alreadyFree || !startSafely(context, direct)) {
+        if (!startSafely(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) openAppSettings(context)
+    }
+}
+
+/** Android 12+: pantalla «Alarmas y recordatorios» de NEXORA. Antes no hace falta permiso. */
+private fun openExactAlarmSettings(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+        if (!startSafely(context, intent)) openAppSettings(context)
+    }
+}
+
+/** Información de la app: batería del fabricante (Samsung «Sin restricciones»), permisos, etc. */
+private fun openAppSettings(context: Context) {
+    startSafely(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
 }
 
 @Composable

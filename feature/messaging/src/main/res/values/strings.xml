@@ -143,4 +143,13 @@
     <string name="q_default_3">Ahora no puedo hablar</string>
     <string name="q_default_4">Gracias 😊</string>
     <string name="q_default_5">Ok, perfecto</string>
+    <string name="s_background">Funcionamiento en segundo plano</string>
+    <string name="s_background_hint">Los SMS y MMS llegan aunque NEXORA esté cerrada: Android la despierta al recibirlos. Estos ajustes ayudan a que los mensajes programados salgan a su hora y a que el teléfono no limite la app para ahorrar batería.</string>
+    <string name="s_battery">Sin restricciones de batería</string>
+    <string name="s_battery_off">Desactivado: Android puede retrasar a NEXORA. Toca para permitirlo.</string>
+    <string name="s_exact">Programados a la hora exacta</string>
+    <string name="s_exact_off">Desactivado: pueden salir con unos minutos de retraso. Toca para permitir «Alarmas y recordatorios».</string>
+    <string name="s_status_on">Activado</string>
+    <string name="s_app_settings">Ajustes de la app en Android</string>
+    <string name="s_app_settings_hint">En Samsung y Xiaomi, revisa también «Batería» → «Sin restricciones» y desactiva «Poner en suspensión».</string>
 </resources>
