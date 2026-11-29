@@ -5,7 +5,7 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 **Repositorio:** https://github.com/aether-win/Contactoa_IA
 
 ## Estado
-Todo el código está escrito. **Falta compilar el conjunto y probarlo en un teléfono real.** Las **87 pruebas** de los módulos de lógica pura pasan (`herramientas/pruebas-jvm/ejecutar.sh`, 2026-11-28). **No compilar ni generar APK hasta que el titular diga «compila».**
+**Compila sin errores** (28-nov-2026, rama `nexora`, GitHub Actions): APK de depuración guardado como artefacto, sin `INTERNET`, Lint sin errores, 94 pruebas JVM y pruebas instrumentadas/UI en emulador (ver la matriz de pruebas). **Falta probarlo en un teléfono real** con SIM y operador, y fusionar `nexora` en `main` cuando el titular lo apruebe.
 
 ## Leer en este orden
 | Archivo | Qué contiene |
@@ -24,4 +24,4 @@ Todo el código está escrito. **Falta compilar el conjunto y probarlo en un tel
 ## Compilar rápido
 - Android Studio: abrir esta carpeta y ejecutar `app`.
 - Terminal: `./gradlew test :app:assembleDebug`
-- GitHub: Actions → **Compilar Vínculo** → Run workflow (manual).
+- GitHub: Actions → **Compilar Vínculo** → Run workflow (manual; rama `nexora`; opción `emulador` para las pruebas instrumentadas).

@@ -9,7 +9,7 @@ Contactos, teléfono y mensajes SMS/MMS en una sola app Android, nativa, moderna
 - Licencia **MIT** (ver `LICENSE`, `THIRD_PARTY_LICENSES.md` y `AUTORIA.md`).
 
 ## Estado
-Todo el código está escrito; **falta compilarlo y probarlo en un teléfono**. Pruebas JVM de lógica pura (búsqueda, duplicados, T9, vCard, PDU de MMS, cifrado de copias): **87 superadas** con `herramientas/pruebas-jvm/ejecutar.sh`. Ver `docs/pruebas/01-matriz-de-pruebas.md` y `docs/04-hoja-de-ruta.md`.
+**Compila sin errores** en GitHub Actions (rama `nexora`): APK de depuración sin permiso `INTERNET`, 94 pruebas JVM y pruebas instrumentadas/UI en emulador. **Falta probarlo en un teléfono real** con SIM y operador. Ver `docs/pruebas/01-matriz-de-pruebas.md` y `docs/04-hoja-de-ruta.md`.
 
 ## Qué hace
 **Teléfono** · marcador con búsqueda T9, registro de llamadas agrupado, llamada directa o por el marcador del sistema.

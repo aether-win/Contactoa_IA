@@ -3,13 +3,13 @@
 Leyenda de estado: **✅ ejecutada y superada** · **⏳ preparada, sin ejecutar** · **❌ falta escribirla**.
 Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulador/dispositivo) · **UI** (Compose UI Test) · **Manual** (persona con teléfono real).
 
-> Regla del titular: nada de compilar la app Android, instrumentar ni generar APK hasta que diga «compila». Por eso todo lo que no es JVM queda en ⏳/❌.
+> El titular autorizó compilar y probar el 28-nov-2026. Las compilaciones y las pruebas en emulador se ejecutan en GitHub Actions («Compilar Vínculo», rama `nexora`). Lo que requiere SIM, operador o un teléfono físico sigue en ❌.
 
 ## 1. Pruebas JVM ejecutadas
 
 **Comando:** `herramientas/pruebas-jvm/ejecutar.sh` (no compila Android ni crea APK).
 **Entorno de la última ejecución (2026-11-28):** Linux x86_64, OpenJDK 21.0.13, compilador `kotlin-compiler-embeddable-2.0.21` de Gradle 8.14.3.
-**Resultado:** `Resumen: 87 correctas, 0 fallidas, 87 en total.`
+**Resultado:** `Resumen: 94 correctas, 0 fallidas, 94 en total.` (las mismas pruebas pasan también con `./gradlew test` en GitHub Actions).
 (El proyecto declara Kotlin 2.3.10 para Gradle; el arnés usa el 2.0.21 que trae Gradle 8.14.3. Las mismas pruebas deben pasar con `./gradlew test` cuando se autorice compilar.)
 
 | Clase | Nº | Cubre |
@@ -26,7 +26,9 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | `core/mmspdu` `PduTest` | 4 | m-send-req ida y vuelta, m-notification-ind a mano, m-notifyresp-ind, direcciones |
 | `core/mmspdu` `PduLimitesTest` | 20 | Vacío, sin tipo, Content-Type antes del tipo, Value-length enorme/desbordado/mayor que lo restante, cabecera desconocida enorme, recuento de partes 2³⁵, longitudes de parte inválidas, uintvar y long-integer demasiado largos, truncado en cada byte, 3 000 entradas aleatorias y 3 000 mutaciones con semilla fija (con límite de tiempo: detecta bucles infinitos), m-retrieve-conf con asunto ISO‑8859‑1 y 3 partes (SMIL, texto Latin‑1, PNG), 5 adjuntos con nombres repetidos/acentos, informe de entrega, respuestas diferida/rechazada, charset desconocido, multipart vacío |
 
-**Total: 87** (18 anteriores + 69 nuevas).
+**Total: 94** (18 anteriores + 69 de la primera sesión NEXORA + 7 de `BackupArchiveTest`).
+
+| `core/model` `BackupArchiveTest` | 7 | Contenedor de la copia v2: ida y vuelta con adjuntos, sin adjuntos, distingue v1, truncado en cada byte, recuento/longitud imposibles, versión desconocida y bytes sobrantes, combinado con el cifrado |
 
 ### Errores reales que encontraron estas pruebas (corregidos)
 | Prueba | Fallo antes de corregir | Corrección |
@@ -42,8 +44,8 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 
 | Área | Caso | Tipo | Dispositivo / API / operador | Estado |
 |---|---|---|---|---|
-| Compilación | `./gradlew test :app:assembleDebug` sin errores; manifiesto fusionado **sin `INTERNET`** (`aapt dump permissions` o `apkanalyzer manifest permissions`) | CI | GitHub Actions «Compilar Vínculo» | ⏳ |
-| Compilación | Lint acepta `data_extraction_rules.xml` y vectores con degradado `aapt:attr` | CI | — | ⏳ |
+| Compilación | `./gradlew test :app:assembleDebug :app:assembleDebugAndroidTest` sin errores; APK guardado; **sin `INTERNET`** (`aapt2 dump permissions`, comprobado en cada ejecución) | CI | GitHub Actions «Compilar Vínculo» | ✅ |
+| Compilación | Lint (`lintDebug`): 0 errores. Avisos revisados: plurales corregidos, `fullBackupContent` añadido; el resto son versiones de bibliotecas y sugerencias de estilo | CI | — | ✅ |
 | Rol SMS | Pedir rol, aceptar, rechazar, «no volver a preguntar», quitar el rol desde Ajustes de Android | Manual | Pixel API 34/36, Samsung One UI 6+ | ❌ |
 | Permisos | Revocar SMS/Contactos/Registro de llamadas con la app abierta y en segundo plano | Manual | API 33+ | ❌ |
 | SIM | Una SIM, dos SIM (elegir), sin SIM, sin `READ_PHONE_STATE` (usa la predeterminada) | Manual | Samsung doble SIM | ❌ |
@@ -69,3 +71,22 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | Logs | `adb logcat` durante envío/recepción: ningún contenido de mensaje ni número completo | Manual | — | ❌ |
 
 **Nota:** una prueba con un *mock* del operador **no** valida un envío real; esas filas solo se marcan ✅ con un teléfono y una SIM reales.
+
+## 3. Pruebas instrumentadas y de interfaz (emulador)
+
+**Dónde:** `app/src/androidTest/kotlin/app/vinculo/`. **Cómo:** «Compilar Vínculo» con la opción `emulador` (emulador `google_apis` x86_64, API 34, en GitHub Actions). Los resultados en texto quedan en la rama `registro-emulador` (`resultados.txt`).
+
+| Prueba | Tipo | Qué comprueba | Estado |
+|---|---|---|---|
+| `ContactosInstrumentadoTest.crearLeerFavoritoExportarYEliminar` | Instr. | Contacto real en `ContactsContract`: crear (cuenta local), verlo llegar por el observador, leer el borrador, marcar favorito, exportar a vCard y releerlo, eliminar | ✅ API 34 |
+| `ContactosInstrumentadoTest.duplicadosSoloSeSugieren` | Instr. | «Mamá»/«Madre» con el mismo teléfono se sugieren como duplicados y siguen siendo dos contactos (nada se une ni se borra solo) | ✅ API 34 |
+| `AjustesInstrumentadoTest.miNumeroYPaletaSePersisten` | Instr. | DataStore: «Mi número» (sin espacios sobrantes), paleta y aviso de notificaciones descartado | ✅ API 34 |
+| `PantallasUiTest.contactosVacioMuestraMensaje` | UI | Estado vacío de la lista | ✅ API 34 |
+| `PantallasUiTest.pulsacionLargaSeleccionaYTocarAlternaEnModoSeleccion` | UI | Barra de selección, tocar alterna en lugar de abrir, pulsación larga selecciona (tema oscuro AMOLED) | ✅ API 34 |
+| `PantallasUiTest.avisoDeNotificacionesSoloSiSePide` | UI | Aviso de notificaciones: «Activar» y «Ahora no» | ✅ API 34 |
+
+**Resultado (ejecución de `bc23958`):** 6 correctas, 0 fallidas, `BUILD SUCCESSFUL`.
+
+**Hallazgo de la primera ejecución:** dos contactos con **el mismo nombre** se los une el propio Android al guardarlos (agregación del proveedor). La prueba se reescribió para el caso real (otro nombre, mismo teléfono).
+
+**No automatizable aquí:** rol SMS, envío y recepción reales, MMS con operador, SIM doble, notificaciones reales y TalkBack. Siguen en la sección 2 como pruebas manuales en teléfono.

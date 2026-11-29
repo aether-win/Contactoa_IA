@@ -122,9 +122,10 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
+          # La acción ejecuta cada línea por separado con sh: el código de salida se toma en la misma línea.
           script: |
             chmod +x gradlew
-            ./gradlew --no-daemon connectedDebugAndroidTest 2>&1 | tee emulador.log; exit ${PIPESTATUS[0]}
+            ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; tail -n 40 emulador.log; exit $r
 
       - name: Resumen de resultados (texto)
         if: always()
