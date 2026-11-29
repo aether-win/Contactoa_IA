@@ -14,5 +14,7 @@ kotlin {
 }
 
 dependencies {
+    // Expuesta a los módulos que usan PhoneNumbers (editor, llamadas).
+    api(libs.libphonenumber)
     testImplementation(libs.junit)
 }

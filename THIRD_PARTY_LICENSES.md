@@ -7,6 +7,8 @@ Estado: **0.3.0 (contactos completos, teléfono y mensajería SMS/MMS)**. Revisa
 | Artefacto | Versión | Licencia | Uso |
 |---|---|---|---|
 | `androidx.core:core-ktx` | 1.16.0 | Apache 2.0 | Utilidades de Android |
+| `com.googlecode.libphonenumber:libphonenumber` | 9.0.44 | Apache 2.0 (Google) | Países, prefijos, formato, validación y E.164 (ADR-0017) |
+| `androidx.savedstate:savedstate-ktx` | 1.3.0 | Apache 2.0 | Estado de Compose en la ventana flotante de llamada |
 | `androidx.activity:activity-compose` | 1.10.1 | Apache 2.0 | Actividad Compose y permisos |
 | `androidx.lifecycle:lifecycle-runtime-compose` | 2.9.1 | Apache 2.0 | Recolección de flujos según ciclo de vida |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | 2.9.1 | Apache 2.0 | ViewModel |

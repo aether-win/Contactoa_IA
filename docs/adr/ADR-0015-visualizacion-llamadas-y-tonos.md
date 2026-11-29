@@ -1,0 +1,33 @@
+# ADR-0015: Visualización de llamadas entrantes (3 modos) y tono propio
+
+**Estado:** aceptada; modifica ADR-0014 (`IN_CALL_SERVICE_RINGING` pasa a `true`) · **Fecha:** 2026-11-29 · **Encargo:** «PROMPT MAESTRO — expansión de llamadas, notificaciones y contactos» y mensaje del titular («cambiar el tono de llamada y de mensaje… desde un archivo… con botón de play»).
+
+## Contexto
+El titular quiere elegir, como en su Samsung, cómo aparece una llamada entrante mientras usa el teléfono: **pantalla completa**, **ventana emergente pequeña** o **mini ventana** (cápsula arriba). Las capturas de Samsung se usaron solo como referencia de función y distribución; el diseño es propio.
+
+Restricciones reales de Android:
+- Con el teléfono **bloqueado** o la pantalla apagada, la única forma fiable de mostrar la llamada es la actividad a pantalla completa (intención de pantalla completa). Así se hace siempre, con cualquier modo.
+- Una ventana que se vea **sobre otras apps sin taparlas** solo es posible con una ventana `TYPE_APPLICATION_OVERLAY`, que requiere el permiso especial «Mostrar sobre otras aplicaciones» (`SYSTEM_ALERT_WINDOW`, lo concede el usuario). La alternativa sin permiso es el aviso emergente de notificación del sistema (`CallStyle`), cuyo aspecto decide el fabricante.
+- `InCallService` está exento de las restricciones de abrir actividades en segundo plano: puede abrir la pantalla completa directamente.
+- Para usar un **tono elegido en Nexora** (también desde un archivo), Android exige que la app de teléfono declare `IN_CALL_SERVICE_RINGING = true` y lo reproduzca ella. Cambiar el tono global de Android exigiría `WRITE_SETTINGS` y afectaría a otras apps: se descarta.
+
+## Decisión
+- **Ajuste `IncomingCallStyle`** (`FullScreen` de serie, `Popup`, `Mini`) en DataStore, con selector visual propio (tres tarjetas con dibujo, nombre, descripción y radio) en *Ajustes → Ajustes de llamadas → Visualización de llamadas entrantes*.
+- **`NexoraInCallService.presentIncoming`:**
+  - bloqueado / pantalla apagada → pantalla completa + notificación con intención de pantalla completa;
+  - `FullScreen`, otra llamada en curso o la pantalla de llamada ya abierta → `InCallActivity` + notificación discreta;
+  - `Popup`/`Mini` con permiso → ventana flotante de Nexora + notificación discreta (canal silencioso, sin aviso emergente duplicado);
+  - sin permiso → aviso emergente del sistema (`NotificationCompat.CallStyle`, «Contestar» abre la pantalla y contesta).
+- **Ventana flotante (`:feature:incall`, `CallOverlayController`)**: `ComposeView` en `TYPE_APPLICATION_OVERLAY`, tamaño ajustado al contenido, `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL` (los toques de fuera van a la app de debajo). Cápsula (foto, nombre/número, rechazar, contestar) que al tocarla se abre en tarjeta (respuestas por SMS, pantalla completa, recoger). Tras contestar se queda como control de llamada (cronómetro, silencio, altavoz, colgar). Se cierra sola al terminar o al abrir la pantalla completa. `:core:calls` no conoce `:feature:incall`: la app registra la ventana en `CallUi.overlay`.
+- **Minimizar** en la pantalla de llamada (y salir con Inicio en los modos flotantes) deja la llamada en la cápsula.
+- **`CallRinger`**: reproduce el tono (contacto con tono propio → tono de Nexora → predeterminado de Android → alarma como último recurso) en bucle con `USAGE_NOTIFICATION_RINGTONE`, y vibra. Respeta modo silencio/vibración, «No molestar» (`EXTRA_SILENT_RINGING_REQUESTED`; en Android 13+ `NotificationManager.matchesCallFilter`), y `onSilenceRinger` (botón de volumen). Con otra llamada activa suena el aviso de llamada en espera.
+- **Tonos (`core:data/Tones`)**: lista de tonos del sistema con `RingtoneManager` (sin permisos), tonos propios copiados a `files/tonos/` (máx. 15 MB, solo audio) y escucha previa (`TonePreview`). El tono de mensaje se aplica creando un canal de notificación por tono (el sonido de un canal no se puede cambiar) y dando a SystemUI permiso de lectura solo de ese archivo mediante `FileProvider` antes de cada aviso.
+- **Otros ajustes reales:** vibrar al sonar, sensor de proximidad, animaciones de la llamada, respuestas rápidas editables, acceso a notificaciones de Android, estado de app predeterminada y del permiso de ventana flotante, y «Mis números» (SIM 1/SIM 2).
+
+## Consecuencias
+- Permiso nuevo: `SYSTEM_ALERT_WINDOW` (especial, opcional). Sin Internet.
+- Si el tono propio falla (archivo dañado), suena el de Android; si el sistema no tiene tono, el de alarma.
+- La pantalla de llamada se rediseñó: identidad centrada en el espacio libre, controles en una cuadrícula de 3×2 a todo el ancho dentro de un panel translúcido (más separación), botón «Mensaje» durante la llamada y «Minimizar».
+- Pruebas: `LlamadaEntranteTest` (llamadas entrantes reales del emulador en los tres modos, con otra app delante), `AjustesLlamadasTest` (selección y persistencia, tonos, Mis números), `LlamadaTest`.
+- **Accesibilidad:** en el emulador, el servicio de accesibilidad de las pruebas (UiAutomator) no lista la ventana flotante. Hay que comprobar con TalkBack en un teléfono. Si no se puede usar, quien use TalkBack debe elegir «Pantalla completa», que sí es accesible.
+- **Pendiente en teléfono real:** comportamiento con One UI (Samsung puede limitar ventanas flotantes en su modo de juego o en pantallas plegables), tono con Bluetooth, «No molestar» con excepciones.

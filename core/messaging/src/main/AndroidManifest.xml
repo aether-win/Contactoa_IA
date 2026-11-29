@@ -25,7 +25,36 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!--
+      Nombre e icono de la app de la que viene un código de verificación (solo apps con icono
+      en el lanzador; no da acceso a nada más).
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application>
+        <!--
+          Códigos de verificación de otras apps (opcional, ADR-0016). Solo se activa si el
+          usuario da a Nexora el «Acceso a notificaciones» en Ajustes de Android.
+        -->
+        <service
+            android:name="app.vinculo.core.messaging.otp.OtpNotificationListener"
+            android:exported="true"
+            android:label="@string/otp_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- Botón «Copiar código» de las notificaciones. -->
+        <receiver
+            android:name="app.vinculo.core.messaging.otp.OtpCopyReceiver"
+            android:exported="false" />
+
         <!-- Componentes obligatorios para ROLE_SMS -->
         <receiver
             android:name="app.vinculo.core.messaging.receive.SmsDeliverReceiver"

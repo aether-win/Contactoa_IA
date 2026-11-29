@@ -87,7 +87,13 @@ import app.vinculo.feature.messaging.settings.MessagingSettingsViewModel
 import app.vinculo.feature.phone.CallLogRepository
 import app.vinculo.feature.phone.PhoneRoute
 import app.vinculo.feature.phone.PhoneViewModel
+import app.vinculo.feature.settings.CallSettingsRoute
 import app.vinculo.feature.settings.DuplicatesRoute
+import app.vinculo.feature.settings.MyNumbersRoute
+import app.vinculo.feature.settings.SoundsViewModel
+import app.vinculo.feature.settings.TonePickerRoute
+import app.vinculo.core.data.ToneKind
+import android.content.Intent
 import app.vinculo.feature.settings.SettingsRoute
 import app.vinculo.feature.settings.SettingsViewModel
 import kotlinx.coroutines.flow.map
@@ -107,6 +113,10 @@ private object Routes {
     const val CHAT = "chat/{hilo}?texto={texto}"
     const val NEW_CHAT = "nuevo-mensaje?texto={texto}"
     const val MESSAGING_SETTINGS = "ajustes-mensajes"
+    const val CALL_SETTINGS = "ajustes-llamadas"
+    const val TONE = "tono/{tipo}"
+    const val MY_NUMBERS = "mis-numeros"
+    fun tone(kind: ToneKind) = "tono/" + kind.name
     const val MEDIA = "multimedia?uri={uri}&tipo={tipo}&nombre={nombre}"
 
     private fun q(name: String, value: String?) = value?.let { "$name=" + Uri.encode(it) }
@@ -301,7 +311,11 @@ fun VinculoNavHost(
                 val id = entry.long("id")
                 val prefill = Prefill(entry.string("nombre"), entry.string("tel"), entry.string("correo"))
                 val vm: EditorViewModel = viewModel(factory = viewModelFactory {
-                    initializer { EditorViewModel(container.contactsRepository, context.contentResolver, id, prefill) }
+                    initializer {
+                        EditorViewModel(container.contactsRepository, context.contentResolver, id, prefill) { number ->
+                            app.vinculo.core.data.PhoneLookup.get(context).find(number)?.let { it.contactId to it.name }
+                        }
+                    }
                 })
                 EditorRoute(
                     viewModel = vm,
@@ -398,7 +412,32 @@ fun VinculoNavHost(
                         MessagingSettingsViewModel(container.settingsRepository, messaging, container.messaging.backup, context.contentResolver)
                     }
                 })
-                MessagingSettingsRoute(vm, onBack = { nav.popBackStack() })
+                MessagingSettingsRoute(
+                    vm,
+                    onBack = { nav.popBackStack() },
+                    onOpenTone = { nav.navigate(Routes.tone(ToneKind.Message)) },
+                    onOpenOtpAccess = {
+                        runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                    },
+                )
+            }
+            composable(Routes.CALL_SETTINGS) {
+                val vm: SoundsViewModel = viewModel(factory = viewModelFactory { initializer { SoundsViewModel(container.settingsRepository, container.tones) } })
+                CallSettingsRoute(
+                    vm,
+                    onBack = { nav.popBackStack() },
+                    onOpenTone = { nav.navigate(Routes.tone(it)) },
+                    onOpenMyNumbers = { nav.navigate(Routes.MY_NUMBERS) },
+                )
+            }
+            composable(Routes.TONE, arguments = listOf(navArgument("tipo") { type = NavType.StringType })) { entry ->
+                val kind = entry.string("tipo")?.let { runCatching { ToneKind.valueOf(it) }.getOrNull() } ?: ToneKind.Call
+                val vm: SoundsViewModel = viewModel(factory = viewModelFactory { initializer { SoundsViewModel(container.settingsRepository, container.tones) } })
+                TonePickerRoute(vm, kind, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.MY_NUMBERS) {
+                val vm: SoundsViewModel = viewModel(factory = viewModelFactory { initializer { SoundsViewModel(container.settingsRepository, container.tones) } })
+                MyNumbersRoute(vm, onBack = { nav.popBackStack() })
             }
 
             // ------------------------------------------------------------ Ajustes
@@ -412,6 +451,9 @@ fun VinculoNavHost(
                     onOpenMessagingSettings = { nav.navigate(Routes.MESSAGING_SETTINGS) },
                     onOpenGroups = { nav.navigate(Routes.GROUPS) },
                     onOpenDuplicates = { nav.navigate(Routes.DUPLICATES) },
+                    onOpenCallSettings = { nav.navigate(Routes.CALL_SETTINGS) },
+                    onOpenMessageTone = { nav.navigate(Routes.tone(ToneKind.Message)) },
+                    onOpenMyNumbers = { nav.navigate(Routes.MY_NUMBERS) },
                     importUri = entry.string("importar")?.let(Uri::parse),
                 )
             }

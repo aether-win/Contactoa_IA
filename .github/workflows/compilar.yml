@@ -132,8 +132,12 @@ jobs:
           target: google_apis
           disable-animations: true
           # La acción ejecuta cada línea por separado con sh: el código de salida se toma en la misma línea.
+          # Llamadas entrantes de prueba: LlamadaEntranteTest escribe NEXORA_LLAMAR en el registro y
+          # el vigía de abajo pide al emulador (consola «adb emu») una llamada entrante real.
           script: |
             chmod +x gradlew
+            adb logcat -c
+            nohup sh -c 'adb logcat -s NexoraPrueba:I | while read -r l; do case "$l" in *NEXORA_LLAMAR*) adb emu gsm call 5551234 ;; *NEXORA_CANCELAR*) adb emu gsm cancel 5551234 ;; esac; done' > vigia.log 2>&1 < /dev/null &
             ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; adb logcat -d -b crash > cierres.txt 2>&1; adb logcat -d -s AndroidRuntime:E > errores.txt 2>&1; tail -n 40 emulador.log; exit $r
 
       - name: Resumen de resultados (texto)

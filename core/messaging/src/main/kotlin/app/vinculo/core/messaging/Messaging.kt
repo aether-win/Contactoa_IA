@@ -95,7 +95,7 @@ class Messaging private constructor(context: Context) {
         }
         // Números propios: los que expone la SIM (con permiso) y el que el usuario escribió en Ajustes.
         val manual = settings.settings.first().myNumber
-        val selfNumbers = (sims.ownNumbers() + manual).filter(String::isNotBlank).distinct()
+        val selfNumbers = (sims.ownNumbers() + manual + settings.settings.first().simNumbers.values).filter(String::isNotBlank).distinct()
         val threadId = mmsStore.persistIncoming(pdu, item.subscriptionId, selfNumbers)
         database.pendingMms().delete(transactionId)
         mmsSender.sendControlPdu(PduWriter.notifyResponse(pdu.headers.transactionId ?: transactionId), item.subscriptionId)

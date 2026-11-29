@@ -2,4 +2,6 @@
 <paths>
     <cache-path name="mms" path="mms/" />
     <cache-path name="compartir" path="compartir/" />
+    <!-- Tonos que el usuario añadió desde sus archivos (se comparten solo con la interfaz del sistema para sonar). -->
+    <files-path name="tonos" path="tonos/" />
 </paths>

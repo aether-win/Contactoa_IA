@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: la pantalla de arranque usa el mismo fondo que la app (sin destello). -->
+    <style name="Theme.Vinculo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/vinculo_background</item>
+        <item name="android:windowSplashScreenBackground">@color/vinculo_background</item>
+    </style>
+</resources>

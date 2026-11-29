@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="vinculo_background">#0A0E1F</color>
+    <!-- Negro puro (AMOLED, activado de serie): al abrir la app no hay destello de color. -->
+    <color name="vinculo_background">#000000</color>
 </resources>

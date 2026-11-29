@@ -54,6 +54,9 @@ object CallManager {
     /** Clase de la actividad de llamada (vive en :feature:incall; :core no la conoce). */
     const val IN_CALL_ACTIVITY = "app.vinculo.feature.incall.InCallActivity"
 
+    /** Extra de la pantalla de llamada: id de la llamada que hay que contestar al abrirla. */
+    const val EXTRA_ANSWER = "contestar"
+
     internal var service: InCallService? = null
     private val live = LinkedHashMap<String, Call>()
     private val ids = HashMap<Call, String>()
@@ -67,13 +70,16 @@ object CallManager {
         override fun onChildrenChanged(call: Call, children: MutableList<Call>) = publish()
     }
 
-    internal fun added(call: Call) {
+    internal fun added(call: Call): String {
         val id = "c${++counter}"
         live[id] = call
         ids[call] = id
         call.registerCallback(callback)
         publish()
+        return id
     }
+
+    internal fun rawCall(id: String): Call? = live[id]
 
     internal fun removed(call: Call) {
         call.unregisterCallback(callback)

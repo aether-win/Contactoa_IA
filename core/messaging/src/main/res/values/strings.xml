@@ -15,4 +15,14 @@
         <item quantity="one">%d mensaje nuevo</item>
         <item quantity="other">%d mensajes nuevos</item>
     </plurals>
+    <string name="otp_listener_label">Nexora · códigos de verificación</string>
+    <string name="otp_channel">Códigos de verificación</string>
+    <string name="otp_channel_description">Códigos que llegan por otras apps, con botón para copiarlos</string>
+    <string name="otp_clip_label">Código de verificación</string>
+    <string name="otp_public">Código de verificación recibido</string>
+    <string name="otp_title">Código: %1$s</string>
+    <string name="otp_copy">Copiar código</string>
+    <string name="otp_copy_code">Copiar %1$s</string>
+    <string name="otp_copied_title">Código %1$s copiado</string>
+    <string name="otp_copied_text">Ya puedes pegarlo donde lo necesites</string>
 </resources>

@@ -16,6 +16,7 @@ import app.vinculo.core.calls.CallManager
 import app.vinculo.core.calls.CallPhase
 import app.vinculo.core.calls.DialerRole
 import app.vinculo.core.designsystem.theme.VinculoTheme
+import app.vinculo.feature.incall.InCallOptions
 import app.vinculo.feature.incall.InCallScreen
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -46,7 +47,7 @@ class LlamadaTest {
 
     @Test
     fun entranteMuestraContestarYRechazar() {
-        compose.setContent { VinculoTheme(darkTheme = true) { InCallScreen(listOf(llamada(CallPhase.Incoming)), AudioInfo(), onAddCall = {}) } }
+        compose.setContent { VinculoTheme(darkTheme = true) { InCallScreen(listOf(llamada(CallPhase.Incoming)), AudioInfo(), InCallOptions(), onAddCall = {}, onMinimize = null) } }
         compose.onNodeWithText(texto(InCallR.string.i_incoming)).assertIsDisplayed()
         compose.onNodeWithText(texto(InCallR.string.i_answer)).assertIsDisplayed()
         compose.onNodeWithText(texto(InCallR.string.i_decline)).assertIsDisplayed()
@@ -57,7 +58,7 @@ class LlamadaTest {
     fun enCursoMuestraControlesYCronometro() {
         compose.setContent {
             VinculoTheme(darkTheme = true) {
-                InCallScreen(listOf(llamada(CallPhase.Active, System.currentTimeMillis() - 65_000)), AudioInfo(), onAddCall = {})
+                InCallScreen(listOf(llamada(CallPhase.Active, System.currentTimeMillis() - 65_000)), AudioInfo(), InCallOptions(), onAddCall = {}, onMinimize = null)
             }
         }
         listOf(InCallR.string.i_mute, InCallR.string.i_keypad, InCallR.string.i_speaker, InCallR.string.i_hold, InCallR.string.i_hang_up)
@@ -67,7 +68,7 @@ class LlamadaTest {
 
     @Test
     fun sinLlamadasMuestraFinalizada() {
-        compose.setContent { VinculoTheme(darkTheme = true) { InCallScreen(emptyList(), AudioInfo(), onAddCall = {}) } }
+        compose.setContent { VinculoTheme(darkTheme = true) { InCallScreen(emptyList(), AudioInfo(), InCallOptions(), onAddCall = {}, onMinimize = null) } }
         compose.onNodeWithText(texto(InCallR.string.i_ended)).assertIsDisplayed()
     }
 

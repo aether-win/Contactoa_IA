@@ -120,3 +120,33 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | SIM doble: elegir SIM al llamar | Manual | ❌ |
 | Sensor de proximidad apaga la pantalla en la oreja | Manual | ❌ |
 | Volver a la app de teléfono del sistema desde Ajustes de Android | Manual | ❌ |
+
+## 6. Visualización de llamadas, tonos, códigos y contactos internacionales (ADR-0015/16/17)
+
+**JVM:** `OtpDetectorTest` (5 grupos, 30 mensajes: los ejemplos del encargo, formatos `483 921`/`483-921`/`G-483921`/alfanumérico, varios números en el mismo mensaje, mensajes sin código, importes/fechas/teléfonos con palabra clave) y `PhoneNumbersTest` (8: Honduras por defecto y `+504 9964-3422`, formato mientras se escribe en 6 países sin cambiar dígitos, cursor, validación real, pegado con prefijo, números guardados, igualdad de formato, más de 200 países y búsqueda). Total JVM: **122 correctas, 0 fallidas**.
+
+**Resultado (ejecución de `c79fdf4`, run 46244841501):** 22 correctas, 0 fallidas, sin cierres; Lint 0 errores; APK sin `INTERNET`.
+
+| Prueba (emulador API 34) | Qué comprueba |
+|---|---|
+| `LlamadaEntranteTest.pantallaCompletaContestarYColgar` | Llamada **entrante real** (consola del emulador) con Ajustes de Android delante: se abre la pantalla completa, contestar, colgar |
+| `VentanaFlotanteTest.miniVentanaNoTapaLaAppYPermiteContestarYColgar` | Mini ventana: cápsula arriba, **sin** pantalla completa, la app de debajo sigue visible; contestar y colgar desde la cápsula |
+| `VentanaFlotanteTest.ventanaEmergenteRechazar` | Ventana emergente pequeña: tarjeta con Contestar/Rechazar sin pantalla completa; rechazar; la ventana se cierra sola |
+| `AjustesLlamadasTest.elegirMiniVentanaSeGuardaYSeVeSeleccionada` | Selector de 3 modos; la elección se guarda y otra pantalla la muestra elegida |
+| `AjustesLlamadasTest.tonosDelSistemaSeEscuchanYSeEligen` | Lista de tonos del sistema, elegir uno (se guarda), botón Escuchar → Detener |
+| `AjustesLlamadasTest.misNumerosMuestraLasSim` | «Mis números» muestra la SIM del emulador como «SIM 1» |
+| `AjustesLlamadasTest.copiarCodigoLoDejaEnElPortapapeles` | «Copiar código» deja el código en el portapapeles |
+| `NuevoContactoTest.hondurasPorDefectoFormatoYGuardadoE164` | +504 de serie, «99643422» se ve «9964-3422», «Móvil · Honduras», en la agenda queda `+50499643422` |
+| `NuevoContactoTest.buscarPaisYConservarElNumero` | Buscar «méx» → México (+52); el número se conserva y pasa a «55 1234 5678» |
+| `NuevoContactoTest.pegarConPrefijoCambiaElPais` | Pegar «+34 612 34 56 78» → España, «612 34 56 78» |
+| `NuevoContactoTest.avisaSiElNumeroYaExiste` | Número ya guardado en otro contacto → aviso antes de guardar |
+
+**Hallazgos de las pruebas (corregidos):**
+- La ventana flotante se añadía con tamaño 0, porque su contenido empezaba oculto para animarse, y Android no la mostraba. Ahora entra con animación pero con su tamaño real desde el primer fotograma.
+- Con dos llamadas seguidas, el cierre pendiente de la ventana de la llamada anterior cerraba la de la nueva. Ahora cada llamada tiene su número y un cierre viejo no afecta a la nueva.
+- El servicio podía usar un estilo de llamada desactualizado. Ahora lee los ajustes en el momento de cada llamada.
+- Si Android enlazaba el servicio de una llamada nueva antes de destruir el anterior, el viejo borraba el estado del nuevo. Ahora el servicio viejo no toca el estado.
+
+**Cómo se prueba la ventana flotante:** en el emulador, UiAutomator no lista las ventanas que una app dibuja sobre otras. La prueba comprueba la ventana real por su estado: está abierta, mide 249×52 y es visible, no hay pantalla completa y Ajustes de Android sigue delante. Después pulsa los botones en el mismo componente que dibuja la ventana, con la llamada real del emulador. Falta comprobar en un teléfono con TalkBack que la ventana se puede leer y usar.
+
+**Pendiente en teléfono real (Samsung):** los tres modos con One UI, tono propio con Bluetooth y «No molestar», notificación de SMS con «Copiar código» con un código real, códigos de otras apps (acceso a notificaciones y «ajustes restringidos»), «Mis números» con dos SIM.

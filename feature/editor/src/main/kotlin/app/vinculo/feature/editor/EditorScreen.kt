@@ -32,7 +32,12 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.background
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
+import app.vinculo.core.model.PhoneNumbers
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -83,6 +88,8 @@ fun EditorRoute(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long)
     var moreName by remember { mutableStateOf(false) }
     var photoMenu by remember { mutableStateOf(false) }
     var datePickerFor by remember { mutableStateOf<Int?>(null) }
+    var duplicate by remember { mutableStateOf<EditorEvent.Duplicate?>(null) }
+    var moreInfo by remember { mutableStateOf<Boolean?>(null) }
 
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let(viewModel::setPhoto)
@@ -103,6 +110,7 @@ fun EditorRoute(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long)
                 is EditorEvent.Saved -> onSaved(e.contactId)
                 is EditorEvent.Failed -> Toast.makeText(context, context.getString(R.string.e_failed, e.reason), Toast.LENGTH_LONG).show()
                 EditorEvent.Empty -> Toast.makeText(context, R.string.e_empty, Toast.LENGTH_SHORT).show()
+                is EditorEvent.Duplicate -> duplicate = e
             }
         }
     }
@@ -116,7 +124,7 @@ fun EditorRoute(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long)
                     if (state.saving) {
                         CircularProgressIndicator(Modifier.size(24.dp).padding(end = 8.dp), strokeWidth = 2.dp)
                     } else {
-                        TextButton(onClick = save) { Text(stringResource(R.string.e_save)) }
+                        Button(onClick = save, modifier = Modifier.padding(end = 8.dp).testTag("guardar_contacto")) { Text(stringResource(R.string.e_save)) }
                     }
                 },
             )
@@ -133,30 +141,43 @@ fun EditorRoute(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long)
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     val photo = d.effectivePhoto
                     val bitmap = remember(photo) { photo?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(112.dp).clip(CircleShape).clickable { photoMenu = true },
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
+                    val primary = MaterialTheme.colorScheme.primary
+                    val tertiary = MaterialTheme.colorScheme.tertiary
+                    Box {
+                        // Anillo en degradado de Nexora alrededor de la foto.
+                        Box(
+                            Modifier.size(128.dp).clip(CircleShape)
+                                .background(Brush.sweepGradient(listOf(primary, tertiary, primary)))
+                                .padding(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .padding(4.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .clickable { photoMenu = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
                             if (bitmap != null) {
                                 Image(bitmap, stringResource(R.string.e_photo), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             } else {
-                                Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.e_photo_pick), modifier = Modifier.size(40.dp))
+                                Icon(Icons.Rounded.AddAPhoto, stringResource(R.string.e_photo_pick), modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+                        }
+                        DropdownMenu(expanded = photoMenu, onDismissRequest = { photoMenu = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.e_photo_pick)) }, onClick = {
+                                photoMenu = false
+                                photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            })
+                            if (d.effectivePhoto != null) {
+                                DropdownMenuItem(text = { Text(stringResource(R.string.e_photo_remove)) }, onClick = { photoMenu = false; viewModel.removePhoto() })
                             }
                         }
                     }
-                    DropdownMenu(expanded = photoMenu, onDismissRequest = { photoMenu = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.e_photo_pick)) }, onClick = {
-                            photoMenu = false
-                            photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                        })
-                        if (d.effectivePhoto != null) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.e_photo_remove)) }, onClick = { photoMenu = false; viewModel.removePhoto() })
-                        }
+                    TextButton(onClick = { photoMenu = true }) {
+                        Text(stringResource(if (d.effectivePhoto != null) R.string.e_photo_change else R.string.e_photo_add))
                     }
                 }
             }
@@ -164,7 +185,7 @@ fun EditorRoute(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long)
                 item { AccountPicker(state.accounts, d.account, viewModel::setAccount) }
             }
             item {
-                SectionCard(stringResource(R.string.e_given)) {
+                SectionCard(stringResource(R.string.e_name_section)) {
                     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextInput(d.given, { viewModel.setName(given = it) }, R.string.e_given, capitalize = true)
                         TextInput(d.family, { viewModel.setName(family = it) }, R.string.e_family, capitalize = true)
@@ -180,32 +201,73 @@ fun EditorRoute(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (Long)
                                 TextInput(d.nickname, viewModel::setNickname, R.string.e_nickname, capitalize = true)
                             }
                         }
-                        TextInput(d.company, viewModel::setCompany, R.string.e_company, capitalize = true)
-                        TextInput(d.title, viewModel::setTitle, R.string.e_title, capitalize = true)
                     }
                 }
             }
-            item { FieldSection(viewModel, FieldKind.Phone, d.phones, R.string.e_phones, R.string.e_phone, R.string.e_add_phone, KeyboardType.Phone) }
+            item { PhoneSection(viewModel, d.phones) }
             item { FieldSection(viewModel, FieldKind.Email, d.emails, R.string.e_emails, R.string.e_email, R.string.e_add_email, KeyboardType.Email) }
-            item { FieldSection(viewModel, FieldKind.Address, d.addresses, R.string.e_addresses, R.string.e_address, R.string.e_add_address) }
-            item { FieldSection(viewModel, FieldKind.Website, d.websites, R.string.e_websites, R.string.e_website, R.string.e_add_website, KeyboardType.Uri) }
             item {
-                FieldSection(
-                    viewModel, FieldKind.Event, d.events, R.string.e_events, R.string.e_event, R.string.e_add_event,
-                    onPickDate = { datePickerFor = it },
-                )
+                // «Más información»: abierta si el contacto ya tiene alguno de estos datos.
+                val hasMore = d.company.isNotBlank() || d.title.isNotBlank() || d.addresses.isNotEmpty() ||
+                    d.websites.isNotEmpty() || d.events.isNotEmpty() || d.note.isNotBlank()
+                val open = moreInfo ?: hasMore
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { moreInfo = !open },
+                ) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.e_more_info), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Icon(if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                    }
+                }
             }
-            item {
-                SectionCard(stringResource(R.string.e_note)) {
-                    Box(Modifier.padding(horizontal = 16.dp)) {
-                        OutlinedTextField(
-                            value = d.note, onValueChange = viewModel::setNote, modifier = Modifier.fillMaxWidth(),
-                            minLines = 2, label = { Text(stringResource(R.string.e_note)) },
-                        )
+            if (moreInfo ?: (d.company.isNotBlank() || d.title.isNotBlank() || d.addresses.isNotEmpty() || d.websites.isNotEmpty() || d.events.isNotEmpty() || d.note.isNotBlank())) {
+                item {
+                    SectionCard(stringResource(R.string.e_work)) {
+                        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextInput(d.company, viewModel::setCompany, R.string.e_company, capitalize = true)
+                            TextInput(d.title, viewModel::setTitle, R.string.e_title, capitalize = true)
+                        }
+                    }
+                }
+                item { FieldSection(viewModel, FieldKind.Address, d.addresses, R.string.e_addresses, R.string.e_address, R.string.e_add_address) }
+                item { FieldSection(viewModel, FieldKind.Website, d.websites, R.string.e_websites, R.string.e_website, R.string.e_add_website, KeyboardType.Uri) }
+                item {
+                    FieldSection(
+                        viewModel, FieldKind.Event, d.events, R.string.e_events, R.string.e_event, R.string.e_add_event,
+                        onPickDate = { datePickerFor = it },
+                    )
+                }
+                item {
+                    SectionCard(stringResource(R.string.e_note)) {
+                        Box(Modifier.padding(horizontal = 16.dp)) {
+                            OutlinedTextField(
+                                value = d.note, onValueChange = viewModel::setNote, modifier = Modifier.fillMaxWidth(),
+                                minLines = 2, label = { Text(stringResource(R.string.e_note)) },
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+
+    duplicate?.let { dup ->
+        AlertDialog(
+            onDismissRequest = { duplicate = null },
+            title = { Text(stringResource(R.string.e_dup_title)) },
+            text = { Text(stringResource(R.string.e_dup_message, dup.name, PhoneNumbers.display(dup.number))) },
+            confirmButton = {
+                TextButton(onClick = { duplicate = null; viewModel.save(force = true) }) { Text(stringResource(R.string.e_dup_save)) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { duplicate = null }) { Text(stringResource(R.string.e_cancel)) }
+                    TextButton(onClick = { duplicate = null; onSaved(dup.contactId) }) { Text(stringResource(R.string.e_dup_open)) }
+                }
+            },
+        )
     }
 
     if (confirmDiscard) {
@@ -293,6 +355,33 @@ private fun FieldSection(
             TextButton(onClick = { viewModel.addField(kind) }) {
                 Icon(Icons.Rounded.Add, null)
                 Text(stringResource(addLabel))
+            }
+        }
+    }
+}
+
+/** Teléfonos con selector de país, formato automático y validación (libphonenumber). */
+@Composable
+private fun PhoneSection(viewModel: EditorViewModel, items: List<app.vinculo.core.model.DraftField>) {
+    SectionCard(stringResource(R.string.e_phones)) {
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            items.forEachIndexed { index, field ->
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    InternationalPhoneField(
+                        value = field.value,
+                        onValueChange = { viewModel.updateField(FieldKind.Phone, index, value = it) },
+                        label = stringResource(R.string.e_phone),
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = { viewModel.removeField(FieldKind.Phone, index) }, modifier = Modifier.padding(top = 8.dp)) {
+                        Icon(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.e_remove))
+                    }
+                }
+                LabelChooser(FieldKind.Phone, field.label) { viewModel.updateField(FieldKind.Phone, index, label = it) }
+            }
+            TextButton(onClick = { viewModel.addField(FieldKind.Phone) }) {
+                Icon(Icons.Rounded.Add, null)
+                Text(stringResource(R.string.e_add_phone))
             }
         }
     }

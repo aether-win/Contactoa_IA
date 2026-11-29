@@ -5,7 +5,19 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 **Repositorio:** https://github.com/aether-win/Contactoa_IA
 
 ## Estado
-**Compila sin errores** (28-nov-2026, GitHub Actions, fusionado en `main`): APK sin `INTERNET`, Lint sin errores, 109 pruebas JVM y 11 pruebas instrumentadas/UI en emulador (incluida una llamada real). Nexora puede ser la **app de teléfono** con pantalla de llamada propia (ADR-0014). Para el teléfono se usa el APK **nexora-pruebas-apk** (optimizado, se instala encima). **Falta probarlo en un teléfono real** con SIM y operador (ver la matriz de pruebas).
+**29-nov-2026 (rama `nexora-v2`, fusionada en `main`):**
+- Compila sin errores en GitHub Actions y el APK no tiene `INTERNET`.
+- Pruebas: 122 JVM y 22 instrumentadas/UI en el emulador.
+- Funciones nuevas:
+  - tres modos de **visualización de llamadas entrantes** (pantalla completa, ventana emergente pequeña, mini ventana), probados con llamadas entrantes reales del emulador (ADR-0015);
+  - **tono de llamada y de mensaje** del sistema o desde un archivo, con escucha previa;
+  - **códigos de verificación** con «Copiar código» (ADR-0016);
+  - **nuevo contacto internacional**: Honduras +504 por defecto, formato, validación y E.164 (ADR-0017);
+  - **Mis números** (SIM 1/SIM 2);
+  - AMOLED de serie sin destello al abrir;
+  - pantalla de llamada rediseñada.
+
+Antes (28-nov): Nexora como **app de teléfono** (ADR-0014). Para el teléfono se usa el APK **nexora-pruebas-apk**, que va optimizado y se instala encima. **Falta probarlo en un teléfono real** (ver la matriz de pruebas, secciones 2, 5 y 6).
 
 ## Leer en este orden
 | Archivo | Qué contiene |
@@ -15,7 +27,7 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 | `docs/continuar/03-LIMITACIONES-Y-SOLUCIONES.md` | Lo imposible o difícil y cómo resolverlo |
 | `docs/continuar/04-CONTINUAR-EN-OTRA-CUENTA-DE-CLAUDE.md` | Cómo llegar al repositorio desde otra cuenta y mensaje para pegar |
 | `docs/prompts-originales/` | Las instrucciones originales del titular |
-| `docs/01…04`, `docs/mensajeria/`, `docs/adr/` (ADR-0001…0011) | Análisis, especificación, arquitectura, hoja de ruta, decisiones |
+| `docs/01…04`, `docs/mensajeria/`, `docs/adr/` (ADR-0001…0017) | Análisis, especificación, arquitectura, hoja de ruta, decisiones |
 | `THIRD_PARTY_LICENSES.md`, `AUTORIA.md`, `LICENSE` | Licencias y autoría |
 | `herramientas/pruebas-jvm/ejecutar.sh` | Pruebas sin SDK de Android (descubre solas las clases `*Test`) |
 | `docs/pruebas/01-matriz-de-pruebas.md` | Qué está probado, con qué resultado, y qué falta en dispositivo |

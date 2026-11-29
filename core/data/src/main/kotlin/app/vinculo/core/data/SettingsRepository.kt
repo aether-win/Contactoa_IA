@@ -6,11 +6,25 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { System, Light, Dark }
+
+/** Cómo se presenta una llamada entrante mientras se usa el teléfono (ADR-0015). */
+enum class IncomingCallStyle {
+    /** La pantalla de llamada de Nexora ocupa toda la pantalla. */
+    FullScreen,
+    /** Tarjeta flotante en la parte superior; se puede seguir usando la app abierta. */
+    Popup,
+    /** Cápsula mínima arriba que se expande al tocarla. */
+    Mini,
+}
+
+/** Tono elegido por el usuario: [uri] (content:// o file://) y nombre visible. */
+data class CustomTone(val uri: String, val title: String)
 
 /** Paletas propias de Vínculo. */
 enum class Palette { Nocturno, Turquesa, Indigo, Coral }
@@ -19,8 +33,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
     val palette: Palette = Palette.Nocturno,
     val dynamicColor: Boolean = false,
-    /** Negro puro en modo oscuro (ahorra batería en pantallas OLED). */
-    val amoled: Boolean = false,
+    /** Negro puro en modo oscuro (ahorra batería en pantallas OLED). Activado de serie. */
+    val amoled: Boolean = true,
     /** Pedir informe de entrega al operador al enviar SMS/MMS. */
     val deliveryReports: Boolean = true,
     /** Mostrar el texto del mensaje en las notificaciones. */
@@ -36,7 +50,37 @@ data class AppSettings(
     val myNumber: String = "",
     /** El usuario descartó el aviso para activar las notificaciones de mensajes. */
     val notificationPromptDismissed: Boolean = false,
-)
+
+    // ---------------------------------------------------------------- llamadas
+    val incomingCallStyle: IncomingCallStyle = IncomingCallStyle.FullScreen,
+    /** Tono de llamada: vacío = el predeterminado de Android. */
+    val callRingtone: String = "",
+    /** Vibrar mientras suena una llamada (si el modo de sonido de Android lo permite). */
+    val vibrateOnRing: Boolean = true,
+    /** Apagar la pantalla al acercar el teléfono a la oreja. */
+    val proximitySensor: Boolean = true,
+    /** Animaciones (órbita y pulsos) en la pantalla de llamada. */
+    val callAnimations: Boolean = true,
+    /** Respuestas por SMS al rechazar; vacía = las de serie. */
+    val callQuickReplies: List<String> = emptyList(),
+
+    // ---------------------------------------------------------------- mensajes
+    /** Tono de mensaje: vacío = predeterminado de Android; [SILENT_TONE] = sin sonido. */
+    val messageTone: String = "",
+    /** Tonos añadidos desde archivos del teléfono (para llamadas y mensajes). */
+    val customTones: List<CustomTone> = emptyList(),
+    /** Detectar códigos de verificación en los SMS y ofrecer «Copiar código». */
+    val otpDetection: Boolean = true,
+    /** Detectar también códigos en notificaciones de otras apps (requiere acceso a notificaciones). */
+    val otpOtherApps: Boolean = true,
+
+    /** Números propios escritos a mano por ranura de SIM («0» = SIM 1, «1» = SIM 2). */
+    val simNumbers: Map<Int, String> = emptyMap(),
+) {
+    companion object {
+        const val SILENT_TONE = "silencio"
+    }
+}
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "ajustes")
 
@@ -49,13 +93,30 @@ class SettingsRepository(context: Context) {
             themeMode = p[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.System,
             palette = p[KEY_PALETTE]?.let { runCatching { Palette.valueOf(it) }.getOrNull() } ?: Palette.Nocturno,
             dynamicColor = p[KEY_DYNAMIC] ?: false,
-            amoled = p[KEY_AMOLED] ?: false,
+            amoled = p[KEY_AMOLED] ?: true,
             deliveryReports = p[KEY_DELIVERY] ?: true,
             notificationPreview = p[KEY_PREVIEW] ?: true,
             lockMessaging = p[KEY_LOCK] ?: false,
             directCall = p[KEY_DIRECT_CALL] ?: true,
             myNumber = p[KEY_MY_NUMBER].orEmpty(),
             notificationPromptDismissed = p[KEY_NOTIF_PROMPT] ?: false,
+            incomingCallStyle = p[KEY_CALL_STYLE]?.let { runCatching { IncomingCallStyle.valueOf(it) }.getOrNull() }
+                ?: IncomingCallStyle.FullScreen,
+            callRingtone = p[KEY_CALL_TONE].orEmpty(),
+            vibrateOnRing = p[KEY_VIBRATE_RING] ?: true,
+            proximitySensor = p[KEY_PROXIMITY] ?: true,
+            callAnimations = p[KEY_CALL_ANIM] ?: true,
+            callQuickReplies = p[KEY_QUICK_REPLIES]?.split(SEP)?.filter(String::isNotBlank).orEmpty(),
+            messageTone = p[KEY_MSG_TONE].orEmpty(),
+            customTones = p[KEY_CUSTOM_TONES].orEmpty().mapNotNull { entry ->
+                val parts = entry.split(SEP, limit = 2)
+                if (parts.size == 2) CustomTone(uri = parts[1], title = parts[0]) else null
+            }.sortedBy { it.title.lowercase() },
+            otpDetection = p[KEY_OTP] ?: true,
+            otpOtherApps = p[KEY_OTP_OTHERS] ?: true,
+            simNumbers = buildMap {
+                for (slot in 0..3) p[stringPreferencesKey("numero_sim_$slot")]?.takeIf(String::isNotBlank)?.let { put(slot, it) }
+            },
         )
     }
 
@@ -80,7 +141,54 @@ class SettingsRepository(context: Context) {
     suspend fun setMyNumber(number: String) { store.edit { it[KEY_MY_NUMBER] = number.trim() } }
     suspend fun setNotificationPromptDismissed(dismissed: Boolean) { store.edit { it[KEY_NOTIF_PROMPT] = dismissed } }
 
+    suspend fun setIncomingCallStyle(style: IncomingCallStyle) { store.edit { it[KEY_CALL_STYLE] = style.name } }
+    suspend fun setCallRingtone(uri: String) { store.edit { it[KEY_CALL_TONE] = uri } }
+    suspend fun setMessageTone(uri: String) { store.edit { it[KEY_MSG_TONE] = uri } }
+    suspend fun setVibrateOnRing(enabled: Boolean) { store.edit { it[KEY_VIBRATE_RING] = enabled } }
+    suspend fun setProximitySensor(enabled: Boolean) { store.edit { it[KEY_PROXIMITY] = enabled } }
+    suspend fun setCallAnimations(enabled: Boolean) { store.edit { it[KEY_CALL_ANIM] = enabled } }
+    suspend fun setOtpDetection(enabled: Boolean) { store.edit { it[KEY_OTP] = enabled } }
+    suspend fun setOtpOtherApps(enabled: Boolean) { store.edit { it[KEY_OTP_OTHERS] = enabled } }
+
+    suspend fun setCallQuickReplies(replies: List<String>) {
+        store.edit { it[KEY_QUICK_REPLIES] = replies.map { r -> r.replace(SEP, " ").trim() }.filter(String::isNotBlank).joinToString(SEP) }
+    }
+
+    suspend fun addCustomTone(tone: CustomTone) {
+        store.edit { p ->
+            val others = p[KEY_CUSTOM_TONES].orEmpty().filterNot { it.endsWith(SEP + tone.uri) }
+            p[KEY_CUSTOM_TONES] = others.toSet() + (tone.title.replace(SEP, " ") + SEP + tone.uri)
+        }
+    }
+
+    suspend fun removeCustomTone(uri: String) {
+        store.edit { p ->
+            p[KEY_CUSTOM_TONES] = p[KEY_CUSTOM_TONES].orEmpty().filterNot { it.endsWith(SEP + uri) }.toSet()
+            if (p[KEY_CALL_TONE] == uri) p.remove(KEY_CALL_TONE)
+            if (p[KEY_MSG_TONE] == uri) p.remove(KEY_MSG_TONE)
+        }
+    }
+
+    /** Número de la SIM de la ranura [slot] (0 = SIM 1) escrito a mano; vacío lo borra. */
+    suspend fun setSimNumber(slot: Int, number: String) {
+        store.edit { p ->
+            val key = stringPreferencesKey("numero_sim_$slot")
+            if (number.isBlank()) p.remove(key) else p[key] = number.trim()
+        }
+    }
+
     private companion object {
+        const val SEP = "\u001F"
+        val KEY_CALL_STYLE = stringPreferencesKey("llamada_entrante_estilo")
+        val KEY_CALL_TONE = stringPreferencesKey("tono_llamada")
+        val KEY_MSG_TONE = stringPreferencesKey("tono_mensaje")
+        val KEY_CUSTOM_TONES = stringSetPreferencesKey("tonos_propios")
+        val KEY_VIBRATE_RING = booleanPreferencesKey("vibrar_al_sonar")
+        val KEY_PROXIMITY = booleanPreferencesKey("sensor_proximidad")
+        val KEY_CALL_ANIM = booleanPreferencesKey("animaciones_llamada")
+        val KEY_QUICK_REPLIES = stringPreferencesKey("respuestas_rapidas_llamada")
+        val KEY_OTP = booleanPreferencesKey("detectar_codigos")
+        val KEY_OTP_OTHERS = booleanPreferencesKey("codigos_otras_apps")
         val KEY_THEME = stringPreferencesKey("tema")
         val KEY_PALETTE = stringPreferencesKey("paleta")
         val KEY_DYNAMIC = booleanPreferencesKey("color_dinamico")

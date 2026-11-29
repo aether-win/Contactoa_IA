@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+, modo oscuro: arranque en negro puro, igual que la app con AMOLED. -->
+    <style name="Theme.Vinculo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/vinculo_background</item>
+        <item name="android:windowSplashScreenBackground">@color/vinculo_background</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+</resources>

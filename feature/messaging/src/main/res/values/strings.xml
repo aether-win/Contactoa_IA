@@ -163,4 +163,14 @@
     <string name="m_copy_selected">Copiar</string>
     <string name="m_delete_messages_title">¿Eliminar los mensajes seleccionados (%1$d)?</string>
     <string name="m_delete_messages_message">Se borrarán de este teléfono. No se puede deshacer.</string>
+    <string name="s_sound_codes">Sonido y códigos</string>
+    <string name="s_tone">Tono de mensaje</string>
+    <string name="s_tone_default">Predeterminado de Android</string>
+    <string name="s_tone_silent">Sin sonido</string>
+    <string name="s_otp">Detectar códigos de verificación</string>
+    <string name="s_otp_hint">En los SMS con un código (OTP, PIN) aparece el botón «Copiar código» en la notificación</string>
+    <string name="s_otp_others">Códigos de otras apps</string>
+    <string name="s_otp_others_on">Activado: Nexora puede leer las notificaciones para encontrar códigos</string>
+    <string name="s_otp_others_off">Desactivado: toca para dar a Nexora el acceso a notificaciones</string>
+    <string name="s_otp_others_hint">Se analiza solo en el teléfono, sin Internet. Si Android dice «ajuste restringido», ve a Ajustes → Aplicaciones → Nexora → ⋮ → Permitir ajustes restringidos. Algunas versiones de Android ocultan los códigos a estas apps.</string>
 </resources>
