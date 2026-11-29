@@ -62,12 +62,16 @@ class LlamadaEntranteTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val settings = SettingsRepository(context)
     private var estiloAntes = IncomingCallStyle.FullScreen
+    private var proximidadAntes = true
     private fun texto(id: Int) = context.getString(id)
     private fun shell(cmd: String) = instrumentation.uiAutomation.executeShellCommand(cmd).close()
 
     @Before
     fun preparar() = runBlocking {
         estiloAntes = settings.settings.first().incomingCallStyle
+        proximidadAntes = settings.settings.first().proximitySensor
+        // El sensor de proximidad del emulador puede marcar «cerca» y apagar la pantalla al contestar.
+        settings.setProximitySensor(false)
         shell("cmd role add-role-holder android.app.role.DIALER ${context.packageName}")
         shell("appops set ${context.packageName} SYSTEM_ALERT_WINDOW allow")
         shell("input keyevent KEYCODE_WAKEUP")
@@ -82,6 +86,7 @@ class LlamadaEntranteTest {
     fun limpiar() = runBlocking {
         terminarLlamadas()
         settings.setIncomingCallStyle(estiloAntes)
+        settings.setProximitySensor(proximidadAntes)
     }
 
     private fun terminarLlamadas() {
@@ -134,8 +139,9 @@ class LlamadaEntranteTest {
         val activa = System.currentTimeMillis() + 10_000
         while (CallManager.calls.value.none { it.phase == CallPhase.Active } && System.currentTimeMillis() < activa) Thread.sleep(200)
         assertTrue("la llamada no se contestó", CallManager.calls.value.any { it.phase == CallPhase.Active })
-        val colgar = device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 5_000)
-        assertNotNull("no aparece el botón Colgar", colgar)
+        device.wakeUp()
+        val colgar = device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 8_000)
+        assertNotNull("no aparece el botón Colgar (pantalla encendida=${device.isScreenOn}) [${CallUi.traceText()}]", colgar)
         colgar!!.click()
         val fin = System.currentTimeMillis() + 10_000
         while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)

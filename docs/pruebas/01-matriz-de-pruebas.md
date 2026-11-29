@@ -139,6 +139,12 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | `NuevoContactoTest.pegarConPrefijoCambiaElPais` | Pegar «+34 612 34 56 78» → España, «612 34 56 78» |
 | `NuevoContactoTest.avisaSiElNumeroYaExiste` | Número ya guardado en otro contacto → aviso antes de guardar |
 
-**Hallazgo de las pruebas:** la ventana flotante se añadía pero quedaba de tamaño 0 (su contenido empezaba oculto para animarse) y Android no la mostraba. Se corrigió haciendo que entre con animación pero con su tamaño real desde el primer fotograma.
+**Hallazgos de las pruebas (corregidos):**
+- La ventana flotante se añadía con tamaño 0, porque su contenido empezaba oculto para animarse, y Android no la mostraba. Ahora entra con animación pero con su tamaño real desde el primer fotograma.
+- Con dos llamadas seguidas, el cierre pendiente de la ventana de la llamada anterior cerraba la de la nueva. Ahora cada llamada tiene su número y un cierre viejo no afecta a la nueva.
+- El servicio podía usar un estilo de llamada desactualizado. Ahora lee los ajustes en el momento de cada llamada.
+- Si Android enlazaba el servicio de una llamada nueva antes de destruir el anterior, el viejo borraba el estado del nuevo. Ahora el servicio viejo no toca el estado.
+
+**Cómo se prueba la ventana flotante:** en el emulador, UiAutomator no lista las ventanas que una app dibuja sobre otras. La prueba comprueba la ventana real por su estado: está abierta, mide 249×52 y es visible, no hay pantalla completa y Ajustes de Android sigue delante. Después pulsa los botones en el mismo componente que dibuja la ventana, con la llamada real del emulador. Falta comprobar en un teléfono con TalkBack que la ventana se puede leer y usar.
 
 **Pendiente en teléfono real (Samsung):** los tres modos con One UI, tono propio con Bluetooth y «No molestar», notificación de SMS con «Copiar código» con un código real, códigos de otras apps (acceso a notificaciones y «ajustes restringidos»), «Mis números» con dos SIM.

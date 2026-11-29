@@ -29,4 +29,5 @@ Restricciones reales de Android:
 - Si el tono propio falla (archivo dañado), suena el de Android; si el sistema no tiene tono, el de alarma.
 - La pantalla de llamada se rediseñó: identidad centrada en el espacio libre, controles en una cuadrícula de 3×2 a todo el ancho dentro de un panel translúcido (más separación), botón «Mensaje» durante la llamada y «Minimizar».
 - Pruebas: `LlamadaEntranteTest` (llamadas entrantes reales del emulador en los tres modos, con otra app delante), `AjustesLlamadasTest` (selección y persistencia, tonos, Mis números), `LlamadaTest`.
+- **Accesibilidad:** en el emulador, el servicio de accesibilidad de las pruebas (UiAutomator) no lista la ventana flotante. Hay que comprobar con TalkBack en un teléfono. Si no se puede usar, quien use TalkBack debe elegir «Pantalla completa», que sí es accesible.
 - **Pendiente en teléfono real:** comportamiento con One UI (Samsung puede limitar ventanas flotantes en su modo de juego o en pantallas plegables), tono con Bluetooth, «No molestar» con excepciones.
