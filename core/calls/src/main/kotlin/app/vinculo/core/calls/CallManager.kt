@@ -28,6 +28,8 @@ data class CallInfo(
     val simChoices: List<PhoneAccountHandle>,
     /** Motivo legible al terminar (ocupado, rechazada…), si el sistema lo da. */
     val endReason: String?,
+    /** El operador o el teléfono rechazaron poner esta llamada en espera. */
+    val holdRefused: Boolean = false,
 )
 
 /** Estado del audio de la llamada: silencio y salida (auricular, altavoz, Bluetooth, cable). */
@@ -73,7 +75,20 @@ object CallManager {
         override fun onDetailsChanged(call: Call, details: Call.Details) = publish()
         override fun onConferenceableCallsChanged(call: Call, conferenceableCalls: MutableList<Call>) = publish()
         override fun onChildrenChanged(call: Call, children: MutableList<Call>) = publish()
+
+        /** Android avisa si no se pudo poner en espera (p. ej. el operador no lo permite). */
+        override fun onConnectionEvent(call: Call, event: String, extras: android.os.Bundle?) {
+            if (event == EVENT_HOLD_FAILED || event == EVENT_SWAP_FAILED) {
+                ids[call]?.let(holdRefused::add)
+                publish()
+            }
+        }
     }
+
+    /** Connection.EVENT_CALL_HOLD_FAILED (API 28) y el de cambio de llamada de Samsung/AOSP. */
+    private const val EVENT_HOLD_FAILED = "android.telecom.event.CALL_HOLD_FAILED"
+    private const val EVENT_SWAP_FAILED = "android.telecom.event.CALL_SWITCH_FAILED"
+    private val holdRefused = HashSet<String>()
 
     internal fun added(call: Call): String {
         val id = "c${++counter}"
@@ -88,7 +103,7 @@ object CallManager {
 
     internal fun removed(call: Call) {
         call.unregisterCallback(callback)
-        ids.remove(call)?.let { live.remove(it); activeSince.remove(it) }
+        ids.remove(call)?.let { live.remove(it); activeSince.remove(it); holdRefused.remove(it) }
         publish()
     }
 
@@ -102,6 +117,7 @@ object CallManager {
         live.values.forEach { it.unregisterCallback(callback) }
         live.clear()
         activeSince.clear()
+        holdRefused.clear()
         ids.clear()
         _calls.value = emptyList()
     }
@@ -135,7 +151,9 @@ object CallManager {
             phase = phase,
             connectedAt = connectedAt(id, phase, details.connectTimeMillis),
             isConference = details.hasProperty(Call.Details.PROPERTY_CONFERENCE),
-            canHold = details.can(Call.Details.CAPABILITY_HOLD) || details.can(Call.Details.CAPABILITY_SUPPORT_HOLD),
+            // Solo CAPABILITY_HOLD dice que ahora se puede; SUPPORT_HOLD es «en teoría».
+            canHold = details.can(Call.Details.CAPABILITY_HOLD) && id !in holdRefused,
+            holdRefused = id in holdRefused,
             canMerge = details.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) || call.conferenceableCalls.isNotEmpty(),
             canSwap = details.can(Call.Details.CAPABILITY_SWAP_CONFERENCE) || live.size > 1,
             simChoices = if (phase == CallPhase.SelectSim) simChoices(call) else emptyList(),
@@ -181,9 +199,23 @@ object CallManager {
     /** Cuelga todas (por ejemplo, desde la notificación). */
     fun hangUpAll() = live.keys.toList().forEach(::hangUp)
 
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
     fun setHold(id: String, hold: Boolean) {
         val c = call(id) ?: return
-        if (hold) c.hold() else c.unhold()
+        if (hold) {
+            c.hold()
+            // Algunos fabricantes no envían el evento de fallo: si a los 3 s sigue activa, el
+            // operador no lo permitió y el botón queda bloqueado para esta llamada.
+            main.postDelayed({
+                if (live[id] === c && stateOf(c) == Call.STATE_ACTIVE) {
+                    holdRefused.add(id)
+                    publish()
+                }
+            }, 3_000)
+        } else {
+            c.unhold()
+        }
     }
 
     /** Cambia entre dos llamadas: la activa pasa a espera y la otra se reanuda. */

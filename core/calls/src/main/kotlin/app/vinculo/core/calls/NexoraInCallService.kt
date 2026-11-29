@@ -49,7 +49,7 @@ class NexoraInCallService : InCallService() {
         scope.launch {
             CallUi.fullScreenVisible.collect { visible ->
                 if (!visible) {
-                    handler.postDelayed(::showOngoingCapsule, 800)
+                    handler.postDelayed(::showOngoingCapsule, 400)
                 } else {
                     // Ya se ve la pantalla de Nexora: fuera el aviso emergente del sistema (no doble).
                     CallManager.calls.value.filter { it.phase == CallPhase.Incoming }.forEach { notifier.setIncomingQuiet(it.id, quiet = true) }

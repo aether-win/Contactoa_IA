@@ -38,4 +38,6 @@
     <string name="i_open_full">Abrir pantalla completa</string>
     <string name="i_collapse">Recoger</string>
     <string name="i_in_call">En llamada</string>
+    <string name="i_hold_refused">Tu operador no permitió poner esta llamada en espera</string>
+    <string name="i_hold_unavailable">Esta llamada no se puede poner en espera (depende del operador)</string>
 </resources>
