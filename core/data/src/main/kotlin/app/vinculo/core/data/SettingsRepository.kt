@@ -29,6 +29,13 @@ data class AppSettings(
     val lockMessaging: Boolean = false,
     /** Llamar directamente desde el marcador (requiere permiso de llamadas). */
     val directCall: Boolean = true,
+    /**
+     * Número propio escrito por el usuario, para no incluirse a sí mismo en los grupos MMS
+     * cuando el operador no lo guarda en la SIM (o sin permiso para leerlo). Vacío = no indicado.
+     */
+    val myNumber: String = "",
+    /** El usuario descartó el aviso para activar las notificaciones de mensajes. */
+    val notificationPromptDismissed: Boolean = false,
 )
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "ajustes")
@@ -47,6 +54,8 @@ class SettingsRepository(context: Context) {
             notificationPreview = p[KEY_PREVIEW] ?: true,
             lockMessaging = p[KEY_LOCK] ?: false,
             directCall = p[KEY_DIRECT_CALL] ?: true,
+            myNumber = p[KEY_MY_NUMBER].orEmpty(),
+            notificationPromptDismissed = p[KEY_NOTIF_PROMPT] ?: false,
         )
     }
 
@@ -68,6 +77,8 @@ class SettingsRepository(context: Context) {
     suspend fun setNotificationPreview(enabled: Boolean) { store.edit { it[KEY_PREVIEW] = enabled } }
     suspend fun setLockMessaging(enabled: Boolean) { store.edit { it[KEY_LOCK] = enabled } }
     suspend fun setDirectCall(enabled: Boolean) { store.edit { it[KEY_DIRECT_CALL] = enabled } }
+    suspend fun setMyNumber(number: String) { store.edit { it[KEY_MY_NUMBER] = number.trim() } }
+    suspend fun setNotificationPromptDismissed(dismissed: Boolean) { store.edit { it[KEY_NOTIF_PROMPT] = dismissed } }
 
     private companion object {
         val KEY_THEME = stringPreferencesKey("tema")
@@ -78,5 +89,7 @@ class SettingsRepository(context: Context) {
         val KEY_PREVIEW = booleanPreferencesKey("vista_previa_notificacion")
         val KEY_LOCK = booleanPreferencesKey("bloquear_mensajes")
         val KEY_DIRECT_CALL = booleanPreferencesKey("llamada_directa")
+        val KEY_MY_NUMBER = stringPreferencesKey("mi_numero")
+        val KEY_NOTIF_PROMPT = booleanPreferencesKey("aviso_notificaciones_descartado")
     }
 }

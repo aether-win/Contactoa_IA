@@ -36,6 +36,8 @@ data class ChatUiState(
     val isBlocked: Boolean = false,
     val isArchived: Boolean = false,
     val isLocked: Boolean = false,
+    /** Hay dos o más ranuras SIM pero falta el permiso para listarlas (se pide al tocar el botón). */
+    val simPermissionMissing: Boolean = false,
 ) {
     val title: String get() = participants.joinToString(", ") { it.title }
     val single: Participant? get() = participants.singleOrNull()
@@ -97,15 +99,12 @@ class ChatViewModel(
     init {
         viewModelScope.launch {
             val participants = repository.participants(threadId)
-            val sims = repository.sims()
-            val default = repository.defaultSubscriptionId()
-            val selected = sims.firstOrNull { it.subscriptionId == default }?.subscriptionId
-                ?: sims.firstOrNull()?.subscriptionId ?: -1
+            loadSims()
             val blocked = participants.singleOrNull()?.let { repository.isBlocked(it.address) } ?: false
             val locked = repository.isLocked(threadId)
             _state.update {
                 it.copy(
-                    participants = participants, sims = sims, selectedSubscriptionId = selected,
+                    participants = participants,
                     isBlocked = blocked, isLocked = locked,
                 )
             }
@@ -122,6 +121,20 @@ class ChatViewModel(
         viewModelScope.launch {
             _composer.drop(1).debounce(700).collect { repository.saveDraft(threadId, it.text) }
         }
+    }
+
+    /** Vuelve a leer las SIM (por ejemplo, después de conceder READ_PHONE_STATE). */
+    fun reloadSims() {
+        viewModelScope.launch { loadSims() }
+    }
+
+    private suspend fun loadSims() {
+        val sims = repository.sims()
+        val default = repository.defaultSubscriptionId()
+        val selected = sims.firstOrNull { it.subscriptionId == default }?.subscriptionId
+            ?: sims.firstOrNull()?.subscriptionId ?: -1
+        val missing = sims.isEmpty() && repository.simPermissionNeeded()
+        _state.update { it.copy(sims = sims, selectedSubscriptionId = selected, simPermissionMissing = missing) }
     }
 
     fun onVisible(isVisible: Boolean) {

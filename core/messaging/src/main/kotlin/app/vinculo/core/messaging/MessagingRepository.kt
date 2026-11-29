@@ -248,4 +248,7 @@ class MessagingRepository internal constructor(
 
     suspend fun sims(): List<SimCard> = withContext(Dispatchers.IO) { sims.activeSims() }
     fun defaultSubscriptionId(): Int = sims.defaultSmsSubscriptionId()
+    fun simPermissionNeeded(): Boolean = sims.needsPermissionToChoose()
+    /** Números propios que exponen las SIM (necesita READ_PHONE_NUMBERS; puede estar vacío). */
+    suspend fun ownNumbers(): List<String> = withContext(Dispatchers.IO) { sims.ownNumbers() }
 }

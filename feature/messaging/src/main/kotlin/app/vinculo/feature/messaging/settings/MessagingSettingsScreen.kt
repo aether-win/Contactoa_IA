@@ -1,5 +1,6 @@
 package app.vinculo.feature.messaging.settings
 
+import android.Manifest
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +33,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -73,6 +75,18 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
     var newBlocked by remember { mutableStateOf("") }
     var pendingUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var passwordFor by remember { mutableStateOf<PasswordFor?>(null) }
+    var editingNumber by remember { mutableStateOf(false) }
+    var numberDraft by remember { mutableStateOf("") }
+    // «Leer de la SIM»: el permiso del número se pide solo aquí, cuando el usuario lo pide.
+    val numberPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        viewModel.detectOwnNumber()
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.detectedNumber.collect { found ->
+            if (found != null) numberDraft = found
+            else Toast.makeText(context, R.string.m_my_number_not_found, Toast.LENGTH_LONG).show()
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) { pendingUri = uri; passwordFor = PasswordFor.Export }
@@ -115,6 +129,15 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                             Toast.makeText(context, R.string.m_lock_unavailable, Toast.LENGTH_LONG).show()
                         } else viewModel.setLock(on)
                     }
+                    ListItem(
+                        modifier = Modifier.clickable { numberDraft = settings.myNumber; editingNumber = true },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { Icon(Icons.Rounded.Phone, null) },
+                        headlineContent = { Text(stringResource(R.string.m_my_number)) },
+                        supportingContent = {
+                            Text(settings.myNumber.ifBlank { stringResource(R.string.m_my_number_empty) } + "\n" + stringResource(R.string.m_my_number_hint))
+                        },
+                    )
                 }
             }
             item {
@@ -167,6 +190,30 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                 }
             }
         }
+    }
+
+    if (editingNumber) {
+        AlertDialog(
+            onDismissRequest = { editingNumber = false },
+            title = { Text(stringResource(R.string.m_my_number)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.m_my_number_hint), style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        value = numberDraft, onValueChange = { numberDraft = it }, singleLine = true,
+                        label = { Text(stringResource(R.string.m_my_number)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    )
+                    TextButton(onClick = {
+                        numberPermission.launch(arrayOf(Manifest.permission.READ_PHONE_NUMBERS, Manifest.permission.READ_PHONE_STATE))
+                    }) { Text(stringResource(R.string.m_my_number_detect)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.setMyNumber(numberDraft); editingNumber = false }) { Text(stringResource(R.string.m_save)) }
+            },
+            dismissButton = { TextButton(onClick = { editingNumber = false }) { Text(stringResource(R.string.m_cancel)) } },
+        )
     }
 
     passwordFor?.let { mode ->

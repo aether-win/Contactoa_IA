@@ -9,6 +9,8 @@ import android.provider.Telephony.Mms
 import app.vinculo.core.mmspdu.MessageType
 import app.vinculo.core.mmspdu.MmsPdu
 import app.vinculo.core.mmspdu.PduPart
+// Alias: la propiedad `app` de esta clase ocultaría el paquete app.vinculo.
+import app.vinculo.core.mmspdu.Charsets as PduCharsets
 
 /**
  * Guarda MMS en el proveedor del sistema (la app predeterminada debe hacerlo ella misma)
@@ -131,7 +133,7 @@ class MmsStore(context: Context) {
             original?.contentLocation?.let { put("cl", it) }
             if (isText) {
                 put("chset", UTF8)
-                val charset = app.vinculo.core.mmspdu.Charsets.forMib(part.charset ?: UTF8)
+                val charset = PduCharsets.forMib(part.charset ?: UTF8)
                 put("text", String(part.data, charset))
             }
         }

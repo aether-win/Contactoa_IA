@@ -1,6 +1,13 @@
 package app.vinculo.feature.messaging.conversations
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +34,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.MarkChatRead
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Settings
@@ -54,6 +62,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,7 +74,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.vinculo.core.messaging.Messaging
+import kotlinx.coroutines.launch
 import app.vinculo.core.designsystem.component.ContactAvatar
 import app.vinculo.core.designsystem.component.EmptyState
 import app.vinculo.core.designsystem.component.VinculoSearchField
@@ -82,6 +96,22 @@ fun ConversationsRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    // Aviso para activar las notificaciones: se muestra en contexto, en lugar de pedir el permiso al entrar.
+    val messaging = remember { Messaging.get(context) }
+    val appSettings by messaging.settings.settings.collectAsStateWithLifecycle(initialValue = null)
+    val scope = rememberCoroutineScope()
+    var notificationsOn by remember { mutableStateOf(notificationsEnabled(context)) }
+    var askedNotifications by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        notificationsOn = notificationsEnabled(context)
+        onPauseOrDispose { }
+    }
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        notificationsOn = notificationsEnabled(context)
+    }
+    val showNotificationPrompt = !notificationsOn && appSettings?.notificationPromptDismissed == false
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             val text = when (event) {
@@ -104,7 +134,28 @@ fun ConversationsRoute(
         onDelete = { viewModel.delete(it) },
         onRetryPending = { viewModel.retryPendingMms() },
         onOpenSettings = onOpenSettings,
+        showNotificationPrompt = showNotificationPrompt,
+        onEnableNotifications = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedNotifications) {
+                askedNotifications = true
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                // Denegado antes o Android < 13: se activan desde los ajustes del sistema.
+                openNotificationSettings(context)
+            }
+        },
+        onDismissNotificationPrompt = { scope.launch { messaging.settings.setNotificationPromptDismissed(true) } },
     )
+}
+
+private fun notificationsEnabled(context: Context): Boolean =
+    NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+private fun openNotificationSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { context.startActivity(intent) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -122,6 +173,9 @@ fun ConversationsScreen(
     onDelete: (Conversation) -> Unit,
     onRetryPending: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    showNotificationPrompt: Boolean = false,
+    onEnableNotifications: () -> Unit = {},
+    onDismissNotificationPrompt: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
@@ -151,6 +205,19 @@ fun ConversationsScreen(
                                     Text(stringResource(R.string.m_pending_mms_hint), style = MaterialTheme.typography.bodySmall)
                                 }
                                 TextButton(onClick = onRetryPending) { Text(stringResource(R.string.m_download)) }
+                            }
+                        }
+                    }
+                    if (showNotificationPrompt) {
+                        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.tertiaryContainer) {
+                            Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.m_notif_prompt_title), style = MaterialTheme.typography.labelLarge)
+                                    Text(stringResource(R.string.m_notif_prompt_message), style = MaterialTheme.typography.bodySmall)
+                                }
+                                TextButton(onClick = onDismissNotificationPrompt) { Text(stringResource(R.string.m_not_now)) }
+                                TextButton(onClick = onEnableNotifications) { Text(stringResource(R.string.m_notif_prompt_enable)) }
                             }
                         }
                     }

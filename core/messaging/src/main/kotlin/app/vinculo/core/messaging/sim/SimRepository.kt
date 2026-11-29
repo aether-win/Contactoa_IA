@@ -53,6 +53,24 @@ class SimRepository(private val context: Context) {
         }
     }
 
+    /**
+     * true si el teléfono admite dos o más SIM pero falta READ_PHONE_STATE para listarlas.
+     * Contar las ranuras no necesita permisos; así el permiso se pide solo al querer elegir SIM.
+     */
+    @Suppress("DEPRECATION")
+    fun needsPermissionToChoose(): Boolean {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return false
+        val telephony = context.getSystemService(android.telephony.TelephonyManager::class.java) ?: return false
+        val slots = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            telephony.activeModemCount
+        } else {
+            telephony.phoneCount
+        }
+        return slots > 1
+    }
+
     /** SIM que el sistema usa por defecto para SMS (o -1 si se pregunta cada vez). */
     fun defaultSmsSubscriptionId(): Int = SubscriptionManager.getDefaultSmsSubscriptionId()
 }

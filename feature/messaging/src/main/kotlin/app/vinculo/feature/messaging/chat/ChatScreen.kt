@@ -1,5 +1,6 @@
 package app.vinculo.feature.messaging.chat
 
+import android.Manifest
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -167,6 +168,10 @@ fun ChatRoute(
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.addAttachments(uris.map { attachmentFor(context, it) })
     }
+    // Permiso de SIM pedido solo cuando el usuario quiere elegir con qué SIM enviar.
+    val simPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.reloadSims()
+    }
 
     ChatScreen(
         state = state,
@@ -180,6 +185,7 @@ fun ChatRoute(
         onSend = viewModel::send,
         onSchedule = viewModel::schedule,
         onSelectSim = viewModel::selectSim,
+        onRequestSimPermission = { simPermission.launch(Manifest.permission.READ_PHONE_STATE) },
         onPickMedia = {
             mediaPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
         },
@@ -223,6 +229,7 @@ fun ChatScreen(
     onSend: () -> Unit,
     onSchedule: (Long) -> Unit,
     onSelectSim: (Int) -> Unit,
+    onRequestSimPermission: () -> Unit,
     onPickMedia: () -> Unit,
     onPickFile: () -> Unit,
     onRemoveAttachment: (Attachment) -> Unit,
@@ -338,6 +345,7 @@ fun ChatScreen(
                     onSend = onSend,
                     onScheduleRequest = { if (composer.text.isNotBlank() && composer.attachments.isEmpty()) pickingDate = true },
                     onSelectSim = onSelectSim,
+                    onRequestSimPermission = onRequestSimPermission,
                     onPickMedia = onPickMedia,
                     onPickFile = onPickFile,
                     onRemoveAttachment = onRemoveAttachment,
@@ -410,7 +418,17 @@ fun ChatScreen(
         AlertDialog(
             onDismissRequest = { pickedDate = null },
             title = { Text(stringResource(R.string.m_schedule_title)) },
-            text = { TimePicker(state = timeState) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TimePicker(state = timeState)
+                    // Android puede retrasar unos minutos el envío con el ahorro de batería: se avisa.
+                    Text(
+                        stringResource(R.string.m_schedule_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     val at = date.atTime(timeState.hour, timeState.minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -540,14 +558,28 @@ private fun Composer(
     onSend: () -> Unit,
     onScheduleRequest: () -> Unit,
     onSelectSim: (Int) -> Unit,
+    onRequestSimPermission: () -> Unit,
     onPickMedia: () -> Unit,
     onPickFile: () -> Unit,
     onRemoveAttachment: (Attachment) -> Unit,
     onQuickReply: (String) -> Unit,
 ) {
     var simMenu by remember { mutableStateOf(false) }
+    var simExplain by remember { mutableStateOf(false) }
     var attachMenu by remember { mutableStateOf(false) }
     var showReplies by remember { mutableStateOf(false) }
+    if (simExplain) {
+        AlertDialog(
+            onDismissRequest = { simExplain = false },
+            icon = { Icon(Icons.Rounded.SimCard, contentDescription = null) },
+            title = { Text(stringResource(R.string.m_sim_permission_title)) },
+            text = { Text(stringResource(R.string.m_sim_permission_message)) },
+            confirmButton = {
+                TextButton(onClick = { simExplain = false; onRequestSimPermission() }) { Text(stringResource(R.string.m_allow)) }
+            },
+            dismissButton = { TextButton(onClick = { simExplain = false }) { Text(stringResource(R.string.m_not_now)) } },
+        )
+    }
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
             AnimatedVisibility(visible = showReplies && quickReplies.isNotEmpty()) {
@@ -625,6 +657,14 @@ private fun Composer(
                                         )
                                     }
                                 }
+                            }
+                        }
+                    } else if (state.simPermissionMissing) {
+                        {
+                            // Teléfono con dos SIM sin permiso para listarlas: se explica y se pide al tocar.
+                            TextButton(onClick = { simExplain = true }) {
+                                Icon(Icons.Rounded.SimCard, contentDescription = stringResource(R.string.m_choose_sim), modifier = Modifier.size(18.dp))
+                                Text(" ?")
                             }
                         }
                     } else null,

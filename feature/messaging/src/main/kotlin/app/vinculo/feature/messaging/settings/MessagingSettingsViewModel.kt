@@ -54,6 +54,13 @@ class MessagingSettingsViewModel(
     fun setDeliveryReports(v: Boolean) = viewModelScope.launch { settings.setDeliveryReports(v) }
     fun setPreview(v: Boolean) = viewModelScope.launch { settings.setNotificationPreview(v) }
     fun setLock(v: Boolean) = viewModelScope.launch { settings.setLockMessaging(v) }
+    fun setMyNumber(v: String) = viewModelScope.launch { settings.setMyNumber(v) }
+
+    private val _detectedNumber = MutableSharedFlow<String?>(extraBufferCapacity = 1)
+    /** Resultado de «Leer de la SIM»: el número, o null si la SIM no lo tiene guardado. */
+    val detectedNumber: SharedFlow<String?> = _detectedNumber
+
+    fun detectOwnNumber() = viewModelScope.launch { _detectedNumber.emit(messaging.ownNumbers().firstOrNull()) }
 
     fun addQuickReply(text: String) = viewModelScope.launch { if (text.isNotBlank()) messaging.addQuickReply(text) }
     fun deleteQuickReply(item: QuickReply) = viewModelScope.launch { messaging.deleteQuickReply(item.id) }
