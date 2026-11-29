@@ -32,6 +32,8 @@ object CallUi {
         android.util.Log.i("NexoraLlamada", event)
     }
 
+    @Synchronized fun resetTrace() = events.clear()
+
     @Synchronized fun traceText(): String = events.joinToString(" | ")
 
     /** true mientras la ventana flotante (tarjeta o cápsula) está en pantalla. */

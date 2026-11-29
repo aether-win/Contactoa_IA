@@ -72,7 +72,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.vinculo.core.calls.CallDiagnostics
 import app.vinculo.core.calls.CallUi
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.BugReport
 import app.vinculo.core.calls.DialerRole
 import app.vinculo.core.data.IncomingCallStyle
 import app.vinculo.core.data.ToneKind
@@ -101,6 +105,10 @@ fun CallSettingsRoute(
     }
     val roleRequest = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { isDialer = DialerRole.isHeld(context) }
     var editReplies by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
+    val notificationManager = remember { context.getSystemService(android.app.NotificationManager::class.java) }
+    var policyAccess by remember { mutableStateOf(notificationManager?.isNotificationPolicyAccessGranted == true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { policyAccess = notificationManager?.isNotificationPolicyAccessGranted == true }
 
     NexoraScreen(
         title = stringResource(R.string.cs_title),
@@ -162,6 +170,11 @@ fun CallSettingsRoute(
                         onOpenTone(ToneKind.Call)
                     }
                     SettingSwitch(Icons.AutoMirrored.Rounded.VolumeUp, R.string.cs_boost, R.string.cs_boost_hint, s.ringVolumeBoost, viewModel::setRingBoost)
+                    if (s.ringVolumeBoost && !policyAccess) {
+                        NoticeBox(stringResource(R.string.cs_boost_silent), stringResource(R.string.cs_overlay_allow), Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                            runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                        }
+                    }
                     if (s.ringVolumeBoost) {
                         var level by remember(s.ringVolumeLevel) { mutableFloatStateOf(s.ringVolumeLevel.toFloat()) }
                         Column(Modifier.padding(start = 72.dp, end = 24.dp, bottom = 8.dp)) {
@@ -194,6 +207,7 @@ fun CallSettingsRoute(
                     SettingSwitch(Icons.Rounded.SensorOccupied, R.string.cs_proximity, R.string.cs_proximity_hint, s.proximitySensor, viewModel::setProximity)
                     SettingSwitch(Icons.Rounded.Animation, R.string.cs_animations, R.string.cs_animations_hint, s.callAnimations, viewModel::setAnimations)
                     SettingRow(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.cs_replies), stringResource(R.string.cs_replies_hint)) { editReplies = true }
+                    SettingRow(Icons.Rounded.BugReport, stringResource(R.string.cs_log), stringResource(R.string.cs_log_hint)) { showLog = true }
                 }
             }
             item {
@@ -220,6 +234,28 @@ fun CallSettingsRoute(
                 }
             }
         }
+    }
+
+    if (showLog) {
+        val log = remember { CallDiagnostics.last(context).ifBlank { CallUi.traceText() } }
+        AlertDialog(
+            onDismissRequest = { showLog = false },
+            title = { Text(stringResource(R.string.cs_log)) },
+            text = {
+                Text(
+                    log.ifBlank { stringResource(R.string.cs_log_empty) }.replace(" | ", "\n"),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, log)
+                    runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                }) { Text(stringResource(R.string.cs_log_share)) }
+            },
+            dismissButton = { TextButton(onClick = { showLog = false }) { Text(stringResource(R.string.st_close)) } },
+        )
     }
 
     if (editReplies) {

@@ -74,7 +74,12 @@
     <string name="cs_ring_section">Tono y vibración</string>
     <string name="cs_ringtone">Tono de llamada</string>
     <string name="cs_boost">Subir el volumen si está bajo</string>
-    <string name="cs_boost_hint">Solo para llamadas. Mientras suena, sube el tono al mínimo elegido y luego lo deja como estaba. No cambia el modo silencio ni vibración</string>
+    <string name="cs_boost_hint">Solo para llamadas, nunca para mensajes. Si el teléfono está en vibración, en silencio o con el volumen bajo, mientras suena la llamada lo pone a sonar con el volumen elegido. Al terminar la llamada todo vuelve a como estaba. Con «No molestar» activado no se cambia nada</string>
+    <string name="cs_boost_silent">Para que también funcione con el teléfono en silencio, Android pide permitir a Nexora el acceso a «No molestar». En vibración funciona sin este permiso.</string>
+    <string name="cs_log">Registro de la última llamada</string>
+    <string name="cs_log_hint">Modo de sonido, volumen y cómo se mostró (sin números ni nombres). Útil si algo no funciona</string>
+    <string name="cs_log_empty">Todavía no hay ninguna llamada registrada.</string>
+    <string name="cs_log_share">Compartir</string>
     <string name="cs_boost_level">Volumen mínimo: %1$d %%</string>
     <string name="cs_strong_vibration">Vibración intensa</string>
     <string name="cs_strong_vibration_hint">Vibra con más fuerza y pulsos más largos (si tu teléfono lo permite)</string>

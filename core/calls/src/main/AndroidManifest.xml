@@ -20,6 +20,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!--
+      ACCESS_NOTIFICATION_POLICY: «Subir el volumen si está bajo» saca al teléfono del modo
+      silencio solo mientras suena una llamada (y lo devuelve después). Android solo lo permite
+      si el usuario concede el acceso a «No molestar» en sus ajustes. Opcional.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <application>
         <!--

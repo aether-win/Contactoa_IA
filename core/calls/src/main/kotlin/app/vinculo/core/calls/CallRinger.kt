@@ -38,8 +38,10 @@ internal class CallRinger(context: Context) {
     private var vibrator: Vibrator? = null
     private var waitingTone: ToneGenerator? = null
     private var ringingId: String? = null
-    /** Volumen del tono antes de subirlo (para devolverlo); null si no se tocó. */
+    /** Volumen del tono antes de subirlo (para devolverlo al terminar); null si no se tocó. */
     private var savedRingVolume: Int? = null
+    /** Modo de sonido antes de pasarlo a «sonido» (vibración/silencio); null si no se tocó. */
+    private var savedRingerMode: Int? = null
 
     val isRinging: Boolean get() = ringingId != null
 
@@ -47,20 +49,36 @@ internal class CallRinger(context: Context) {
         if (ringingId == callId) return
         stop()
         ringingId = callId
-        if (silentRequested(call) || !allowedByDnd(number)) return
+        val am = audio
+        val silent = silentRequested(call)
+        val dnd = !allowedByDnd(number)
+        CallUi.trace(
+            "tono: modo=${modeName(am?.ringerMode)} volumen=${am?.getStreamVolume(AudioManager.STREAM_RING)}/" +
+                "${am?.getStreamMaxVolume(AudioManager.STREAM_RING)} subir=${settings.ringVolumeBoost} " +
+                "silencioPedido=$silent noMolestar=$dnd",
+        )
+        if (silent || dnd) return
         if (otherCallActive) {
             playCallWaiting()
             return
         }
-        val mode = audio?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
-        if (mode == AudioManager.RINGER_MODE_SILENT) return
+        // «Subir el volumen si está bajo»: también saca al teléfono de vibración o silencio solo
+        // durante esta llamada; al terminar, todo vuelve a como estaba (restore()).
+        if (settings.ringVolumeBoost) boost(settings.ringVolumeLevel)
+        val mode = am?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
         if (mode == AudioManager.RINGER_MODE_NORMAL) {
-            if (settings.ringVolumeBoost) boostVolume(settings.ringVolumeLevel)
             playTone(contactRingtone(number) ?: tones.resolve(settings.callRingtone, ToneKind.Call))
         }
-        if (settings.vibrateOnRing || mode == AudioManager.RINGER_MODE_VIBRATE) vibrate(settings.strongVibration)
+        if (mode != AudioManager.RINGER_MODE_SILENT && (settings.vibrateOnRing || mode == AudioManager.RINGER_MODE_VIBRATE)) {
+            vibrate(settings.strongVibration)
+        }
+        CallUi.trace(
+            "tono: suena=${player != null} vibra=${vibrator != null} modo=${modeName(am?.ringerMode)} " +
+                "volumen=${am?.getStreamVolume(AudioManager.STREAM_RING)}",
+        )
     }
 
+    /** Deja de sonar y vibrar (contestada, rechazada o botón de volumen). El volumen sigue subido hasta [restore]. */
     fun stop() {
         ringingId = null
         player?.let { runCatching { it.stop() }; it.release() }
@@ -69,27 +87,46 @@ internal class CallRinger(context: Context) {
         vibrator = null
         waitingTone?.release()
         waitingTone = null
-        restoreVolume()
     }
 
-    private fun boostVolume(percent: Int) {
+    private fun modeName(mode: Int?) = when (mode) {
+        AudioManager.RINGER_MODE_NORMAL -> "sonido"
+        AudioManager.RINGER_MODE_VIBRATE -> "vibración"
+        AudioManager.RINGER_MODE_SILENT -> "silencio"
+        else -> "?"
+    }
+
+    private fun boost(percent: Int) {
         val am = audio ?: return
+        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+            val before = am.ringerMode
+            // De vibración a sonido no hace falta permiso; desde silencio Android puede pedir el
+            // acceso a «No molestar» (se ofrece en Ajustes de llamadas).
+            runCatching { am.ringerMode = AudioManager.RINGER_MODE_NORMAL }
+                .onSuccess { if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && savedRingerMode == null) savedRingerMode = before }
+                .onFailure { CallUi.trace("tono: no se pudo cambiar el modo (${it.javaClass.simpleName})") }
+        }
         val max = am.getStreamMaxVolume(AudioManager.STREAM_RING)
         val current = am.getStreamVolume(AudioManager.STREAM_RING)
         val target = ((max * percent + 99) / 100).coerceIn(1, max)
         if (current >= target) return
-        // Con «No molestar» Android puede impedirlo: entonces se deja como está.
         runCatching { am.setStreamVolume(AudioManager.STREAM_RING, target, 0) }
-            .onSuccess { savedRingVolume = current }
+            .onSuccess { if (savedRingVolume == null) savedRingVolume = current }
+            .onFailure { CallUi.trace("tono: no se pudo subir el volumen (${it.javaClass.simpleName})") }
     }
 
-    private fun restoreVolume() {
-        val previous = savedRingVolume ?: return
-        savedRingVolume = null
+    /** Al terminar la llamada: volumen y modo de sonido como estaban antes. */
+    fun restore() {
+        stop()
         val am = audio ?: return
-        // Si el usuario ya está en silencio/vibración (botón de volumen), no se cambia el modo.
-        if (am.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
-        runCatching { am.setStreamVolume(AudioManager.STREAM_RING, previous.coerceAtLeast(1), 0) }
+        val changed = savedRingVolume != null || savedRingerMode != null
+        savedRingVolume?.let { previous -> runCatching { am.setStreamVolume(AudioManager.STREAM_RING, previous, 0) } }
+        savedRingerMode?.let { previous -> runCatching { am.ringerMode = previous } }
+        savedRingVolume = null
+        savedRingerMode = null
+        if (changed) {
+            CallUi.trace("tono: restaurado modo=${modeName(am.ringerMode)} volumen=${am.getStreamVolume(AudioManager.STREAM_RING)}")
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -163,8 +200,12 @@ internal class CallRinger(context: Context) {
         } else {
             VibrationEffect.createWaveform(pattern, 1)
         }
-        @Suppress("DEPRECATION")
-        v.vibrate(effect, attributes)
+        if (Build.VERSION.SDK_INT >= 33) {
+            v.vibrate(effect, android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_RINGTONE))
+        } else {
+            @Suppress("DEPRECATION")
+            v.vibrate(effect, attributes)
+        }
         vibrator = v
     }
 

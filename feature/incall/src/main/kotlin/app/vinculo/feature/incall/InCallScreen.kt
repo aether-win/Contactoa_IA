@@ -215,13 +215,17 @@ fun InCallScreen(
                     }
                 }
                 // Identidad de la llamada, centrada en el espacio libre.
+                // El tamaño de la foto se adapta al espacio libre: así el nombre, el número y el
+                // cronómetro siempre caben (antes, en pantallas como la del Samsung, el
+                // cronómetro se quedaba sin sitio y no se veía).
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
+                val orbit = (maxHeight - 210.dp).coerceIn(96.dp, if (compact) 156.dp else 216.dp)
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().padding(horizontal = 28.dp),
+                    Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
                 ) {
-                    OrbitAvatar(name = title, photo = caller.photo, phase = phase, animate = options.animations)
-                    Spacer(Modifier.height(if (compact) 12.dp else 28.dp))
+                    OrbitAvatar(name = title, photo = caller.photo, phase = phase, animate = options.animations, size = orbit)
+                    Spacer(Modifier.height(if (compact) 12.dp else 20.dp))
                     Text(
                         title,
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -252,6 +256,7 @@ fun InCallScreen(
                             }
                         }
                     }
+                }
                 }
                 AnimatedContent(
                     targetState = phase,
@@ -303,7 +308,7 @@ private fun StatusLine(call: CallInfo?, phase: CallPhase) {
  * llamada, y en una llamada entrante además «laten» ondas hacia fuera.
  */
 @Composable
-private fun OrbitAvatar(name: String, photo: String?, phase: CallPhase, animate: Boolean) {
+private fun OrbitAvatar(name: String, photo: String?, phase: CallPhase, animate: Boolean, size: Dp) {
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
     val ringing = phase == CallPhase.Incoming
@@ -316,7 +321,7 @@ private fun OrbitAvatar(name: String, photo: String?, phase: CallPhase, animate:
         turn = motion.animateFloat(0f, 360f, infiniteRepeatable(tween(if (ringing) 2_400 else 9_000, easing = LinearEasing)), label = "giro").value
         pulse = motion.animateFloat(0f, 1f, infiniteRepeatable(tween(1_600, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "pulso").value
     }
-    Box(Modifier.size(if (compact) 156.dp else 216.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = size.minDimension / 2
             if (ringing && animate) {
@@ -332,7 +337,7 @@ private fun OrbitAvatar(name: String, photo: String?, phase: CallPhase, animate:
                 drawArc(primary.copy(alpha = if (dim) 0.25f else 0.85f), 20f, 70f, false, topLeft, arc, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
             }
         }
-        ContactAvatar(name, photo, size = if (compact) 96.dp else 128.dp, modifier = Modifier.graphicsLayer { alpha = if (dim) 0.6f else 1f })
+        ContactAvatar(name, photo, size = size * 0.6f, modifier = Modifier.graphicsLayer { alpha = if (dim) 0.6f else 1f })
     }
 }
 

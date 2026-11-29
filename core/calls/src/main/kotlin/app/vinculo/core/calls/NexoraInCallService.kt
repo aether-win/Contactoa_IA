@@ -53,6 +53,7 @@ class NexoraInCallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
+        if (CallManager.calls.value.isEmpty()) CallUi.resetTrace() // registro nuevo para cada llamada
         val id = CallManager.added(call)
         val info = CallManager.calls.value.firstOrNull { it.id == id }
         if (info?.phase == CallPhase.Incoming) presentIncoming(id) else openCallScreen()
@@ -63,8 +64,13 @@ class NexoraInCallService : InCallService() {
         presented.retainAll(calls.map { it.id }.toSet())
         // Una llamada que pasó a sonar después de añadirse (raro, pero posible).
         calls.firstOrNull { it.phase == CallPhase.Incoming && it.id !in presented }?.let { presentIncoming(it.id) }
-        // Deja de sonar en cuanto se contesta, rechaza o cuelga.
+        // Deja de sonar en cuanto se contesta, rechaza o cuelga; al terminar todas las llamadas,
+        // el volumen y el modo de sonido vuelven a como estaban.
         if (ringer.isRinging && calls.none { it.phase == CallPhase.Incoming }) ringer.stop()
+        if (calls.none { it.phase != CallPhase.Ended }) {
+            ringer.restore()
+            CallDiagnostics.save(this)
+        }
         notifier.update(calls)
     }
 
@@ -121,7 +127,8 @@ class NexoraInCallService : InCallService() {
     }
 
     override fun onDestroy() {
-        ringer.stop()
+        ringer.restore()
+        CallDiagnostics.save(this)
         scope.cancel()
         // Si Android ya enlazó otro servicio para una llamada nueva, no se toca su estado.
         if (CallManager.service === this) {
