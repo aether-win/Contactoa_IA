@@ -27,6 +27,8 @@ data class ConversationsUiState(
     val filter: ConversationFilter = ConversationFilter.All,
     val conversations: List<Conversation> = emptyList(),
     val messageHits: List<MessageHit> = emptyList(),
+    /** MMS avisados que no se pudieron descargar todavía. */
+    val pendingMms: Int = 0,
 )
 
 class ConversationsViewModel(private val repository: MessagingRepository) : ViewModel() {
@@ -42,8 +44,10 @@ class ConversationsViewModel(private val repository: MessagingRepository) : View
         if (q.trim().length < 2) emptyList() else repository.searchMessages(q)
     }
 
+    private val pending = repository.observePendingMms()
+
     val state: StateFlow<ConversationsUiState> =
-        combine(repository.observeConversations(), query, filter, hits) { all, q, f, found ->
+        combine(repository.observeConversations(), query, filter, hits, pending) { all, q, f, found, waiting ->
             val byFilter = when (f) {
                 ConversationFilter.All -> all.filterNot { it.isArchived }
                 ConversationFilter.Unread -> all.filter { it.unreadCount > 0 && !it.isArchived }
@@ -60,7 +64,11 @@ class ConversationsViewModel(private val repository: MessagingRepository) : View
                 query = q,
                 filter = f,
                 conversations = visible,
-                messageHits = if (needle.isBlank()) emptyList() else found,
+                messageHits = if (needle.isBlank()) emptyList() else {
+                    val locked = all.filter { it.isLocked }.map { it.threadId }.toSet()
+                    found.filterNot { it.message.threadId in locked }
+                },
+                pendingMms = waiting.count { !it.downloading },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConversationsUiState())
 
@@ -70,6 +78,7 @@ class ConversationsViewModel(private val repository: MessagingRepository) : View
     fun togglePinned(c: Conversation) = viewModelScope.launch { repository.setPinned(c.threadId, !c.isPinned) }
     fun toggleArchived(c: Conversation) = viewModelScope.launch { repository.setArchived(c.threadId, !c.isArchived) }
     fun markRead(c: Conversation) = viewModelScope.launch { repository.markRead(c.threadId) }
+    fun retryPendingMms() = viewModelScope.launch { repository.retryPendingMms() }
     fun delete(c: Conversation) = viewModelScope.launch { repository.deleteConversation(c.threadId) }
 
     fun block(c: Conversation) = viewModelScope.launch {

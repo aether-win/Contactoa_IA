@@ -19,7 +19,9 @@ android {
 
 dependencies {
     api(project(":core:model"))
+    api(project(":core:vcard"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.exifinterface)
 }

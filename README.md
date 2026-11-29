@@ -1,17 +1,19 @@
 # Vínculo — Contactos
 
-Aplicación de contactos y mensajes SMS para Android, nativa, moderna y privada. Escrita desde cero en Kotlin con Jetpack Compose y Material Design 3.
+Contactos, teléfono y mensajes SMS/MMS en una sola app Android, nativa, moderna y privada. Escrita desde cero en Kotlin con Jetpack Compose y Material Design 3.
 
 - Sin permiso de Internet: tus contactos nunca salen del teléfono.
 - Tema claro/oscuro, tres paletas propias (Turquesa, Índigo, Coral) y colores dinámicos en Android 12+.
 - Licencia **MIT** (ver `LICENSE`, `THIRD_PARTY_LICENSES.md` y `AUTORIA.md`).
 
-## Estado (0.1.0 — etapa 4)
-Funciona: lista de contactos con cabeceras por letra e índice alfabético, búsqueda en vivo (sin tildes, por número), pestaña de favoritos en cuadrícula, detalle con teléfonos, correos, direcciones, webs, fechas, apodo y notas, acciones rápidas (llamar, SMS, correo, mapa, web, copiar), marcar favorito y eliminar con confirmación.
-Provisional: el botón **Nuevo** abre el editor del sistema hasta la etapa 5. Ver `docs/04-hoja-de-ruta.md`.
+## Estado
+Todo el código está escrito; **falta compilarlo y probarlo en un teléfono**. Pruebas unitarias JVM (búsqueda, duplicados, vCard, PDU de MMS, cifrado de copias): 18 superadas. Ver `docs/04-hoja-de-ruta.md`.
 
-## Mensajes (fase 1)
-Vínculo puede ser la app de SMS predeterminada: enviar y recibir SMS reales con la SIM elegida, estados de envío y entrega, conversaciones con fotos de la agenda, búsqueda de conversaciones y de mensajes, borradores, archivar, fijar, eliminar, bloquear remitentes (lista del sistema) y responder desde la notificación. Del perfil de un contacto se abre su conversación y desde el chat se abre su perfil (o se añade el número a la agenda). **Los MMS llegan en la fase 2.**
+## Qué hace
+**Teléfono** · marcador con búsqueda T9, registro de llamadas agrupado, llamada directa o por el marcador del sistema.
+**Contactos** · lista con índice alfabético, búsqueda, favoritos, ficha con acciones rápidas y apps de mensajería (WhatsApp, Telegram…), editor propio (varios teléfonos, correos, direcciones, webs, fechas, foto), grupos, importar/exportar vCard (formato propio), compartir contacto, detección y unión de duplicados, atiende los *intents* del sistema (ver, crear, editar, añadir a contacto, elegir contacto).
+**Mensajes** · app de SMS/MMS predeterminada: SMS y MMS reales con la SIM elegida, estados de envío y entrega, grupos MMS, fotos/vídeo/audio/archivos con visor y reproductor, borradores, programados, archivar, fijar, proteger con huella, bloquear remitentes (lista del sistema), respuestas rápidas, respuesta desde la notificación, búsqueda, copia de seguridad cifrada opcional.
+**Ajustes** · compartidos: tema claro/oscuro/AMOLED, tres paletas, colores dinámicos, licencias.
 
 ## Compilar
 Requisitos: Android Studio reciente (compatible con AGP 9.5) y JDK 17 o superior.
@@ -34,7 +36,12 @@ core/designsystem/   Tema, paletas y componentes de Vínculo
 feature/contacts/    Lista, búsqueda, favoritos
 feature/detail/      Ficha del contacto y acciones rápidas
 core/vcard/          Lector/escritor vCard propio (Kotlin puro, con pruebas)
-core/messaging/      SMS: proveedor del sistema, envío, recepción, SIM, bloqueo, notificaciones, Room
-feature/messaging/   Conversaciones, chat y nuevo mensaje
+core/mmspdu/         Formato binario de MMS propio (Kotlin puro, con pruebas)
+core/messaging/      SMS/MMS: proveedor del sistema, envío, recepción, descarga, SIM, bloqueo, notificaciones, programados, copia, Room
+feature/messaging/   Conversaciones, chat, nuevo mensaje, visor multimedia, ajustes de mensajes
+feature/editor/      Crear y editar contactos
+feature/groups/      Grupos
+feature/phone/       Marcador y registro de llamadas
+feature/settings/    Ajustes generales, importar/exportar, duplicados
 docs/                Análisis, especificación, arquitectura, ADR y hoja de ruta
 ```

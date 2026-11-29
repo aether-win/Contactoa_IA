@@ -9,6 +9,10 @@
     <string name="msg_me">Yo</string>
     <string name="msg_send_failed_title">No se pudo enviar el mensaje</string>
     <string name="msg_send_failed_text">Para %1$s. Abre la conversación y toca el mensaje para reintentar.</string>
-    <string name="msg_mms_title">Mensaje multimedia recibido</string>
-    <string name="msg_mms_text">Vínculo aún no descarga MMS (llega en la próxima fase). Ábrelo temporalmente con otra app de mensajes.</string>
+    <string name="msg_mms_title">MMS de %1$s sin descargar</string>
+    <string name="msg_mms_text">No se pudo descargar el mensaje multimedia. Activa los datos móviles y toca «Descargar» en Mensajes.</string>
+    <plurals name="msg_new_count">
+        <item quantity="one">%d mensaje nuevo</item>
+        <item quantity="other">%d mensajes nuevos</item>
+    </plurals>
 </resources>

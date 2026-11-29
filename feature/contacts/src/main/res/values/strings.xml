@@ -14,4 +14,9 @@
     <string name="favorites_empty_title">Sin favoritos</string>
     <string name="favorites_empty_message">Abre un contacto y toca la estrella para tenerlo siempre a mano.</string>
     <string name="contacts_favorite">Favorito</string>
+    <string name="picker_close">Cerrar</string>
+    <string name="picker_new">Crear contacto nuevo</string>
+    <string name="picker_title">Elegir contacto</string>
+    <string name="picker_add_to">Añadir a un contacto</string>
+    <string name="contacts_groups">Grupos</string>
 </resources>

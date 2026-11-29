@@ -23,6 +23,7 @@ data class Conversation(
     val isArchived: Boolean,
     val isPinned: Boolean,
     val draft: String?,
+    val isLocked: Boolean = false,
 ) {
     val title: String get() = participants.joinToString(", ") { it.title }.ifEmpty { "?" }
     val isGroup: Boolean get() = participants.size > 1

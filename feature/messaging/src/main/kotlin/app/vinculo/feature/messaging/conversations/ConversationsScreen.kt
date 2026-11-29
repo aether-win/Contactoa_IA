@@ -27,7 +27,9 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.MarkChatRead
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Unarchive
 import androidx.compose.material3.AlertDialog
@@ -37,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +78,7 @@ fun ConversationsRoute(
     viewModel: ConversationsViewModel,
     onOpenThread: (Long) -> Unit,
     onNewMessage: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -98,6 +102,8 @@ fun ConversationsRoute(
         onMarkRead = { viewModel.markRead(it) },
         onBlock = { viewModel.block(it) },
         onDelete = { viewModel.delete(it) },
+        onRetryPending = { viewModel.retryPendingMms() },
+        onOpenSettings = onOpenSettings,
     )
 }
 
@@ -114,6 +120,8 @@ fun ConversationsScreen(
     onMarkRead: (Conversation) -> Unit,
     onBlock: (Conversation) -> Unit,
     onDelete: (Conversation) -> Unit,
+    onRetryPending: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
@@ -131,7 +139,21 @@ fun ConversationsScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(stringResource(R.string.m_title), style = MaterialTheme.typography.headlineMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.m_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                        IconButton(onClick = onOpenSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.m_settings)) }
+                    }
+                    if (state.pendingMms > 0) {
+                        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                            Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.m_pending_mms, state.pendingMms), style = MaterialTheme.typography.labelLarge)
+                                    Text(stringResource(R.string.m_pending_mms_hint), style = MaterialTheme.typography.bodySmall)
+                                }
+                                TextButton(onClick = onRetryPending) { Text(stringResource(R.string.m_download)) }
+                            }
+                        }
+                    }
                     VinculoSearchField(
                         query = state.query,
                         onQueryChange = onQueryChange,
@@ -292,6 +314,9 @@ private fun ConversationRow(
         leadingContent = { ContactAvatar(conversation.title, if (conversation.isGroup) null else first?.photoUri, size = 52.dp) },
         headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (conversation.isLocked) {
+                    Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+                }
                 if (conversation.isPinned) {
                     Icon(
                         Icons.Rounded.PushPin, contentDescription = stringResource(R.string.m_pin),
@@ -309,7 +334,11 @@ private fun ConversationRow(
         },
         supportingContent = {
             Text(
-                if (draft != null) stringResource(R.string.m_draft, draft) else conversation.snippet,
+                when {
+                    conversation.isLocked -> stringResource(R.string.m_locked_snippet)
+                    draft != null -> stringResource(R.string.m_draft, draft)
+                    else -> conversation.snippet
+                },
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 color = when {

@@ -6,14 +6,23 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
 import app.vinculo.core.data.PhoneLookup
+import app.vinculo.core.data.SettingsRepository
 import app.vinculo.core.messaging.blocking.BlockingRepository
 import app.vinculo.core.messaging.local.ConversationMetaDao
+import app.vinculo.core.messaging.local.MessagingDatabase
+import app.vinculo.core.messaging.local.PendingMms
+import app.vinculo.core.messaging.local.QuickReply
+import app.vinculo.core.messaging.local.ScheduledMessage
 import app.vinculo.core.messaging.model.Conversation
 import app.vinculo.core.messaging.model.Message
 import app.vinculo.core.messaging.model.MessageHit
 import app.vinculo.core.messaging.model.Participant
 import app.vinculo.core.messaging.model.SimCard
 import app.vinculo.core.messaging.notifications.MessageNotifier
+import app.vinculo.core.messaging.receive.MmsDownloader
+import app.vinculo.core.messaging.scheduling.ScheduledSendWorker
+import app.vinculo.core.messaging.send.Attachment
+import app.vinculo.core.messaging.send.MmsSender
 import app.vinculo.core.messaging.send.SmsSender
 import app.vinculo.core.messaging.sim.SimRepository
 import app.vinculo.core.messaging.telephony.TelephonyStore
@@ -24,6 +33,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
@@ -38,8 +48,13 @@ class MessagingRepository internal constructor(
     private val sims: SimRepository,
     private val sender: SmsSender,
     private val notifier: MessageNotifier,
+    private val mmsSender: MmsSender,
+    private val database: MessagingDatabase,
+    private val settings: SettingsRepository,
+    private val downloader: MmsDownloader,
 ) {
-    private val resolver = context.applicationContext.contentResolver
+    private val app = context.applicationContext
+    private val resolver = app.contentResolver
 
     /** Emite al empezar y cada vez que cambian SMS/MMS o la agenda (nombres y fotos). */
     private fun changes(): Flow<Unit> = callbackFlow {
@@ -53,6 +68,8 @@ class MessagingRepository internal constructor(
         runCatching { resolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, observer) }
         awaitClose { resolver.unregisterContentObserver(observer) }
     }.conflate()
+
+    // ------------------------------------------------------------------ lectura
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeConversations(): Flow<List<Conversation>> {
@@ -70,6 +87,7 @@ class MessagingRepository internal constructor(
                     isArchived = m?.archived == true,
                     isPinned = m?.pinned == true,
                     draft = m?.draft?.takeIf(String::isNotBlank),
+                    isLocked = m?.locked == true,
                 )
             }.sortedWith(compareByDescending<Conversation> { it.isPinned }.thenByDescending { it.date })
         }.flowOn(Dispatchers.IO)
@@ -78,6 +96,12 @@ class MessagingRepository internal constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observeMessages(threadId: Long): Flow<List<Message>> =
         changes().mapLatest { store.messages(threadId) }.flowOn(Dispatchers.IO)
+
+    fun observePendingMms(): Flow<List<PendingMms>> = database.pendingMms().observeAll()
+
+    fun observeScheduled(threadId: Long): Flow<List<ScheduledMessage>> = database.scheduled().observeForThread(threadId)
+
+    fun observeQuickReplies(): Flow<List<QuickReply>> = database.quickReplies().observeAll()
 
     suspend fun participants(threadId: Long): List<Participant> = withContext(Dispatchers.IO) {
         store.addressesOf(threadId).map { participant(it) }
@@ -98,18 +122,79 @@ class MessagingRepository internal constructor(
 
     suspend fun threadIdFor(address: String): Long = withContext(Dispatchers.IO) { store.threadIdFor(setOf(address)) }
 
-    suspend fun send(threadId: Long, body: String, subscriptionId: Int): Result<Long> {
+    suspend fun threadIdFor(addresses: Set<String>): Long = withContext(Dispatchers.IO) { store.threadIdFor(addresses) }
+
+    // ------------------------------------------------------------------ envío
+
+    /** Envía al hilo. SMS si es 1 a 1 y sin adjuntos; MMS si hay adjuntos o es un grupo. */
+    suspend fun send(
+        threadId: Long,
+        body: String,
+        subscriptionId: Int,
+        attachments: List<Attachment> = emptyList(),
+    ): Result<Long> {
         val addresses = withContext(Dispatchers.IO) { store.addressesOf(threadId) }
-        val result = sender.send(addresses, body, subscriptionId)
+        val reports = settings.settings.first().deliveryReports
+        val result = if (attachments.isEmpty() && addresses.size <= 1) {
+            sender.send(addresses, body, subscriptionId, reports)
+        } else {
+            mmsSender.send(addresses, body, attachments, subscriptionId, reports)
+        }
         if (result.isSuccess) saveDraft(threadId, null)
         return result
     }
 
-    /** Reintenta un SMS fallido: se borra el intento anterior y se envía de nuevo. */
+    /** Reintenta un mensaje fallido: se envía de nuevo y se borra el intento anterior. */
     suspend fun retry(message: Message, subscriptionId: Int): Result<Long> {
-        withContext(Dispatchers.IO) { store.deleteMessage(message) }
-        return sender.send(listOf(message.address), message.body, subscriptionId)
+        val reports = settings.settings.first().deliveryReports
+        return if (message.isMms) {
+            val result = mmsSender.resend(message.id, subscriptionId, reports)
+            if (result.isSuccess) withContext(Dispatchers.IO) { store.deleteMessage(message) }
+            result
+        } else {
+            withContext(Dispatchers.IO) { store.deleteMessage(message) }
+            sender.send(listOf(message.address), message.body, subscriptionId, reports)
+        }
     }
+
+    suspend fun retryPendingMms() {
+        database.pendingMms().all().filterNot { it.downloading }.forEach { downloader.download(it) }
+    }
+
+    fun maxMmsSize(subscriptionId: Int): Int = mmsSender.maxMessageSize(subscriptionId)
+
+    // ------------------------------------------------------------------ programados
+
+    suspend fun schedule(threadId: Long, body: String, sendAt: Long, subscriptionId: Int): Long {
+        val id = database.scheduled().insert(
+            ScheduledMessage(threadId = threadId, body = body, sendAt = sendAt, subscriptionId = subscriptionId),
+        )
+        ScheduledSendWorker.schedule(app, id, sendAt)
+        saveDraft(threadId, null)
+        return id
+    }
+
+    suspend fun cancelScheduled(id: Long) {
+        ScheduledSendWorker.cancel(app, id)
+        database.scheduled().delete(id)
+    }
+
+    // ------------------------------------------------------------------ respuestas rápidas
+
+    suspend fun addQuickReply(text: String) {
+        val dao = database.quickReplies()
+        dao.insert(QuickReply(text = text.trim(), position = dao.count()))
+    }
+
+    suspend fun deleteQuickReply(id: Long) = database.quickReplies().delete(id)
+
+    /** Respuestas iniciales la primera vez. */
+    suspend fun seedQuickReplies(defaults: List<String>) {
+        val dao = database.quickReplies()
+        if (dao.count() == 0) defaults.forEachIndexed { i, t -> dao.insert(QuickReply(text = t, position = i)) }
+    }
+
+    // ------------------------------------------------------------------ estado de conversación
 
     suspend fun markRead(threadId: Long) = withContext(Dispatchers.IO) {
         store.markThreadRead(threadId)
@@ -118,6 +203,8 @@ class MessagingRepository internal constructor(
     }
 
     suspend fun draft(threadId: Long): String? = meta.get(threadId)?.draft
+
+    suspend fun isLocked(threadId: Long): Boolean = meta.get(threadId)?.locked == true
 
     suspend fun saveDraft(threadId: Long, text: String?) {
         meta.ensure(threadId)
@@ -134,9 +221,15 @@ class MessagingRepository internal constructor(
         meta.updatePinned(threadId, pinned)
     }
 
+    suspend fun setLocked(threadId: Long, locked: Boolean) {
+        meta.ensure(threadId)
+        meta.updateLocked(threadId, locked)
+    }
+
     suspend fun deleteConversation(threadId: Long) {
         withContext(Dispatchers.IO) { store.deleteThread(threadId) }
         meta.delete(threadId)
+        notifier.cancel(threadId)
     }
 
     suspend fun deleteMessage(message: Message) = withContext(Dispatchers.IO) { store.deleteMessage(message) }
@@ -146,9 +239,12 @@ class MessagingRepository internal constructor(
         else store.search(query.trim()).map { MessageHit(it, participant(it.address)) }
     }
 
+    // ------------------------------------------------------------------ bloqueo y SIM
+
     suspend fun block(address: String): Boolean = withContext(Dispatchers.IO) { blocking.block(address) }
     suspend fun unblock(address: String): Boolean = withContext(Dispatchers.IO) { blocking.unblock(address) }
     suspend fun isBlocked(address: String): Boolean = withContext(Dispatchers.IO) { blocking.isBlocked(address) }
+    suspend fun blockedNumbers(): List<String> = withContext(Dispatchers.IO) { blocking.blockedNumbers() }
 
     suspend fun sims(): List<SimCard> = withContext(Dispatchers.IO) { sims.activeSims() }
     fun defaultSubscriptionId(): Int = sims.defaultSmsSubscriptionId()

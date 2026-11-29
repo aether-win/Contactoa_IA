@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.SearchOff
@@ -70,6 +71,7 @@ fun ContactsRoute(
     onOpenContact: (Long) -> Unit,
     onCreateContact: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenGroups: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ContactsScreen(
@@ -79,6 +81,7 @@ fun ContactsRoute(
         onOpenContact = onOpenContact,
         onCreateContact = onCreateContact,
         onOpenAppearance = onOpenAppearance,
+        onOpenGroups = onOpenGroups,
     )
 }
 
@@ -90,13 +93,14 @@ fun ContactsScreen(
     onOpenContact: (Long) -> Unit,
     onCreateContact: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenGroups: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
 
     Scaffold(
         topBar = {
-            ContactsHeader(state, onQueryChange, onTabChange, onOpenAppearance)
+            ContactsHeader(state, onQueryChange, onTabChange, onOpenAppearance, onOpenGroups)
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -131,6 +135,7 @@ private fun ContactsHeader(
     onQueryChange: (String) -> Unit,
     onTabChange: (ContactsTab) -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenGroups: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(
@@ -146,6 +151,9 @@ private fun ContactsHeader(
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f),
                 )
+                IconButton(onClick = onOpenGroups) {
+                    Icon(Icons.Rounded.Groups, contentDescription = stringResource(R.string.contacts_groups))
+                }
                 IconButton(onClick = onOpenAppearance) {
                     Icon(Icons.Rounded.Palette, contentDescription = stringResource(R.string.contacts_appearance))
                 }

@@ -1,6 +1,15 @@
 package app.vinculo.core.data
 
 import android.content.ContentResolver
+import android.accounts.AccountManager
+import android.content.ContentProviderOperation
+import android.content.ContentUris
+import android.provider.ContactsContract
+import android.provider.ContactsContract.RawContacts
+import app.vinculo.core.model.AccountRef
+import app.vinculo.core.model.AppAction
+import app.vinculo.core.model.ContactDraft
+import app.vinculo.core.model.DuplicateFinder
 import android.content.ContentValues
 import android.database.ContentObserver
 import android.database.Cursor
@@ -38,6 +47,7 @@ import kotlinx.coroutines.withContext
 /** Implementación sobre el proveedor de contactos del sistema (ContactsContract). */
 class AndroidContactsRepository(
     private val resolver: ContentResolver,
+    private val accountManager: AccountManager? = null,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ContactsRepository {
 
@@ -123,7 +133,7 @@ class AndroidContactsRepository(
         val rows = DetailRows()
         resolver.query(
             Data.CONTENT_URI,
-            arrayOf(Data.MIMETYPE, Data.DATA1, Data.DATA2, Data.DATA3, Data.DATA4, Data.DATA5, Data.DATA6),
+            arrayOf(Data.MIMETYPE, Data.DATA1, Data.DATA2, Data.DATA3, Data.DATA4, Data.DATA5, Data.DATA6, Data._ID, Data.RES_PACKAGE),
             "${Data.CONTACT_ID} = ?", arrayOf(id.toString()),
             "${Data.IS_SUPER_PRIMARY} DESC, ${Data._ID} ASC",
         )?.use { c -> while (c.moveToNext()) rows.add(c) }
@@ -142,6 +152,7 @@ class AndroidContactsRepository(
             websites = rows.websites.distinctBy { it.value },
             events = rows.events.distinctBy { it.value to it.label },
             note = rows.note,
+            appActions = rows.actions.distinctBy { it.mimeType to it.label },
         )
     }
 
@@ -158,6 +169,7 @@ class AndroidContactsRepository(
         val addresses = mutableListOf<LabeledValue>()
         val websites = mutableListOf<LabeledValue>()
         val events = mutableListOf<LabeledValue>()
+        val actions = mutableListOf<AppAction>()
 
         fun add(c: Cursor) {
             val data1 = c.getString(1)?.trim().orEmpty()
@@ -181,7 +193,144 @@ class AndroidContactsRepository(
                 Note.CONTENT_ITEM_TYPE -> if (note == null && data1.isNotEmpty()) note = data1
                 OrgKind.CONTENT_ITEM_TYPE -> if (organization == null) organization =
                     Organization(company = data1.ifEmpty { null }, title = c.getString(4)?.trim()?.ifEmpty { null })
+                else -> {
+                    // Acciones que registran otras apps (WhatsApp, Telegram, Signal…): llevan un resumen en DATA3.
+                    val mime = c.getString(0).orEmpty()
+                    val text = c.getString(3) ?: c.getString(2)
+                    if (mime.startsWith("vnd.android.cursor.item/") && !text.isNullOrBlank() && mime !in STANDARD) {
+                        actions += AppAction(dataId = c.getLong(7), mimeType = mime, label = text, packageName = c.getString(8))
+                    }
+                }
             }
+        }
+    }
+
+
+    // ---------------------------------------------------------------- edición e importación
+
+    override suspend fun loadDraft(id: Long): ContactDraft? = withContext(io) {
+        safeQuery(null) { ContactWriter.loadDrafts(resolver, listOf(id), withIds = true)[id] }
+    }
+
+    override suspend fun save(draft: ContactDraft): Result<Long> = withContext(io) {
+        runCatching {
+            val results = resolver.applyBatch(ContactWriter.AUTHORITY, ArrayList(ContactWriter.operations(draft)))
+            draft.contactId ?: results.firstOrNull()?.uri?.let { ContentUris.parseId(it) }
+                ?.let { raw -> ContactWriter.contactIdOfRaw(resolver, raw) }
+                ?: error("No se pudo crear el contacto")
+        }
+    }
+
+    override suspend fun writableAccounts(): List<AccountRef> = withContext(io) {
+        val found = LinkedHashSet<AccountRef>()
+        // Cuentas del sistema con sincronización de contactos que permite escribir.
+        val contactTypes = ContentResolver.getSyncAdapterTypes()
+            .filter { it.authority == ContactsContract.AUTHORITY && it.supportsUploading() }
+            .map { it.accountType }.toSet()
+        runCatching {
+            accountManager?.accounts.orEmpty().filter { it.type in contactTypes }.forEach { found += AccountRef(it.name, it.type) }
+        }
+        // Cuentas que ya tienen contactos (incluye las propias del fabricante, p. ej. Samsung).
+        safeQuery(Unit) {
+            resolver.query(
+                RawContacts.CONTENT_URI, arrayOf(RawContacts.ACCOUNT_NAME, RawContacts.ACCOUNT_TYPE),
+                "${RawContacts.DELETED} = 0", null, null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val type = c.getString(1)
+                    if (type != null && !type.contains("sim", ignoreCase = true)) found += AccountRef(c.getString(0), type)
+                }
+            }
+        }
+        val ordered = found.sortedBy { if (it.type == "com.google") 0 else 1 }
+        ordered + AccountRef.Local
+    }
+
+    override suspend fun exportDrafts(ids: Collection<Long>?): List<ContactDraft> = withContext(io) {
+        safeQuery(emptyList()) { ContactWriter.loadDrafts(resolver, ids, withIds = false).values.toList() }
+    }
+
+    override suspend fun import(drafts: List<ContactDraft>, account: AccountRef, onProgress: (Int) -> Unit): Int =
+        withContext(io) {
+            var saved = 0
+            val batch = ArrayList<ContentProviderOperation>()
+            var pending = 0
+            fun flush() {
+                if (batch.isEmpty()) return
+                runCatching { resolver.applyBatch(ContactWriter.AUTHORITY, ArrayList(batch)) }.onSuccess { saved += pending }
+                batch.clear()
+                pending = 0
+                onProgress(saved)
+            }
+            drafts.forEach { d ->
+                val ops = ContactWriter.operations(d.copy(contactId = null, rawContactId = null, account = account), backRef = batch.size)
+                batch += ops
+                pending++
+                if (batch.size > 400) flush()
+            }
+            flush()
+            saved
+        }
+
+    override suspend fun duplicateCandidates(): List<DuplicateFinder.Candidate> = withContext(io) {
+        safeQuery(emptyList()) {
+            val phones = HashMap<Long, MutableList<String>>()
+            resolver.query(Phone.CONTENT_URI, arrayOf(Phone.CONTACT_ID, Phone.NUMBER), null, null, null)?.use { c ->
+                while (c.moveToNext()) c.getString(1)?.let { phones.getOrPut(c.getLong(0)) { mutableListOf() } += it }
+            }
+            val emails = HashMap<Long, MutableList<String>>()
+            resolver.query(Email.CONTENT_URI, arrayOf(Email.CONTACT_ID, Email.ADDRESS), null, null, null)?.use { c ->
+                while (c.moveToNext()) c.getString(1)?.let { emails.getOrPut(c.getLong(0)) { mutableListOf() } += it }
+            }
+            loadSummaries().map { DuplicateFinder.Candidate(it.id, it.displayName, phones[it.id].orEmpty(), emails[it.id].orEmpty()) }
+        }
+    }
+
+    override suspend fun merge(ids: List<Long>) = withContext(io) {
+        if (ids.size < 2) return@withContext
+        val raws = HashMap<Long, MutableList<Long>>()
+        resolver.query(
+            RawContacts.CONTENT_URI, arrayOf(RawContacts._ID, RawContacts.CONTACT_ID),
+            "${RawContacts.CONTACT_ID} IN (${ids.joinToString(",")}) AND ${RawContacts.DELETED} = 0", null, null,
+        )?.use { c -> while (c.moveToNext()) raws.getOrPut(c.getLong(1)) { mutableListOf() } += c.getLong(0) }
+        val first = raws[ids.first()].orEmpty()
+        val ops = ArrayList<ContentProviderOperation>()
+        ids.drop(1).flatMap { raws[it].orEmpty() }.forEach { other ->
+            first.forEach { mine ->
+                ops += ContentProviderOperation.newUpdate(ContactsContract.AggregationExceptions.CONTENT_URI)
+                    .withValue(ContactsContract.AggregationExceptions.TYPE, ContactsContract.AggregationExceptions.TYPE_KEEP_TOGETHER)
+                    .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID1, mine)
+                    .withValue(ContactsContract.AggregationExceptions.RAW_CONTACT_ID2, other)
+                    .build()
+            }
+        }
+        if (ops.isNotEmpty()) resolver.applyBatch(ContactWriter.AUTHORITY, ops)
+        Unit
+    }
+
+    override suspend fun resolveContactId(uri: String): Long? = withContext(io) {
+        safeQuery(null) {
+            val u = Uri.parse(uri)
+            val path = u.path.orEmpty()
+            when {
+                path.contains("raw_contacts") || path.contains("/data") ->
+                    resolver.query(u, arrayOf(RawContacts.CONTACT_ID), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) c.getLong(0) else null
+                    }
+                path.contains("/lookup/") -> Contacts.lookupContact(resolver, u)?.let(ContentUris::parseId)
+                else -> u.lastPathSegment?.toLongOrNull()
+                    ?: resolver.query(u, arrayOf(Contacts._ID), null, null, null)?.use { c -> if (c.moveToFirst()) c.getLong(0) else null }
+            }
+        }
+    }
+
+    override suspend fun dataUriFor(contactId: Long, mimeType: String): String? = withContext(io) {
+        safeQuery(null) {
+            resolver.query(
+                Data.CONTENT_URI, arrayOf(Data._ID),
+                "${Data.CONTACT_ID} = ? AND ${Data.MIMETYPE} = ?", arrayOf(contactId.toString(), mimeType),
+                "${Data.IS_SUPER_PRIMARY} DESC",
+            )?.use { c -> if (c.moveToFirst()) ContentUris.withAppendedId(Data.CONTENT_URI, c.getLong(0)).toString() else null }
         }
     }
 
@@ -206,6 +355,14 @@ class AndroidContactsRepository(
     private inline fun <T> safeQuery(fallback: T, block: () -> T): T =
         try { block() } catch (_: SecurityException) { fallback }
 }
+
+private val STANDARD = setOf(
+    "vnd.android.cursor.item/name", "vnd.android.cursor.item/phone_v2", "vnd.android.cursor.item/email_v2",
+    "vnd.android.cursor.item/postal-address_v2", "vnd.android.cursor.item/organization", "vnd.android.cursor.item/nickname",
+    "vnd.android.cursor.item/note", "vnd.android.cursor.item/website", "vnd.android.cursor.item/contact_event",
+    "vnd.android.cursor.item/photo", "vnd.android.cursor.item/group_membership", "vnd.android.cursor.item/im",
+    "vnd.android.cursor.item/relation", "vnd.android.cursor.item/sip_address", "vnd.android.cursor.item/identity",
+)
 
 private fun custom(label: String?, fallback: FieldLabel): FieldLabel =
     label?.takeIf(String::isNotBlank)?.let(FieldLabel::Custom) ?: fallback

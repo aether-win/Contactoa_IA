@@ -23,7 +23,12 @@ class SmsSender(context: Context, private val store: TelephonyStore) {
      * Envía [body] a cada dirección (SMS 1 a 1). Devuelve el id del hilo de la primera dirección.
      * @param subscriptionId SIM elegida; -1 = la predeterminada del sistema.
      */
-    suspend fun send(addresses: List<String>, body: String, subscriptionId: Int = -1): Result<Long> =
+    suspend fun send(
+        addresses: List<String>,
+        body: String,
+        subscriptionId: Int = -1,
+        deliveryReport: Boolean = true,
+    ): Result<Long> =
         withContext(Dispatchers.IO) {
             runCatching {
                 require(body.isNotBlank()) { "Mensaje vacío" }
@@ -34,13 +39,13 @@ class SmsSender(context: Context, private val store: TelephonyStore) {
                 addresses.forEach { address ->
                     val threadId = store.threadIdFor(setOf(address))
                     if (firstThread < 0) firstThread = threadId
-                    sendOne(manager, address, body, threadId, subId)
+                    sendOne(manager, address, body, threadId, subId, deliveryReport)
                 }
                 firstThread
             }
         }
 
-    private fun sendOne(manager: SmsManager, address: String, body: String, threadId: Long, subId: Int) {
+    private fun sendOne(manager: SmsManager, address: String, body: String, threadId: Long, subId: Int, deliveryReport: Boolean) {
         val parts = manager.divideMessage(body)
         // Siendo app predeterminada debemos escribir nosotros el mensaje en el proveedor.
         val rowUri: Uri? = if (SmsRole.isHeld(app)) store.insertOutgoing(address, body, threadId, subId) else null
@@ -49,7 +54,7 @@ class SmsSender(context: Context, private val store: TelephonyStore) {
         val delivered = ArrayList<PendingIntent?>(parts.size)
         parts.indices.forEach { index ->
             sent += rowUri?.let { statusIntent(SmsStatusReceiver.ACTION_SENT, it, index, parts.size, threadId, address) }
-            delivered += rowUri?.let { statusIntent(SmsStatusReceiver.ACTION_DELIVERED, it, index, parts.size, threadId, address) }
+            delivered += rowUri?.takeIf { deliveryReport }?.let { statusIntent(SmsStatusReceiver.ACTION_DELIVERED, it, index, parts.size, threadId, address) }
         }
         try {
             if (parts.size == 1) {

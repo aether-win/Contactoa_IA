@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Registro de llamadas (se pide al abrir Recientes). -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- Llamar directamente desde el marcador (opcional: sin él se usa el marcador del sistema). -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+</manifest>

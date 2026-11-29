@@ -36,6 +36,13 @@ class DetailViewModel(
         viewModelScope.launch { repository.setFavorite(contact.id, !contact.isFavorite) }
     }
 
+    /** El contacto en formato vCard, para compartirlo. */
+    suspend fun vcard(): String? {
+        val contact = (state.value as? DetailUiState.Loaded)?.contact ?: return null
+        val draft = repository.exportDrafts(listOf(contact.id)).firstOrNull() ?: return null
+        return app.vinculo.core.vcard.VCardWriter.write(listOf(draft))
+    }
+
     fun delete() {
         val contact = (state.value as? DetailUiState.Loaded)?.contact ?: return
         viewModelScope.launch {

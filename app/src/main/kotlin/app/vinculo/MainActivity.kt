@@ -2,7 +2,8 @@ package app.vinculo
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
+import app.vinculo.feature.messaging.common.MessagingSession
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -23,7 +24,10 @@ import app.vinculo.core.designsystem.theme.VinculoTheme
 import app.vinculo.navigation.ExternalRequest
 import app.vinculo.navigation.VinculoNavHost
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    /** Momento en que la app pasó a segundo plano (para volver a bloquear Mensajes). */
+    private var stoppedAt = 0L
+
     /** Petición externa pendiente (notificación, enlace sms:, compartir). */
     private var request by mutableStateOf<ExternalRequest?>(null)
 
@@ -31,6 +35,17 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         request = ExternalRequest.from(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stoppedAt = System.currentTimeMillis()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Tras más de un minuto fuera de la app, Mensajes protegidos vuelve a pedir huella/PIN.
+        if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 60_000) MessagingSession.lock()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,7 +87,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun Palette.toDesign(): VinculoPalette = when (this) {
+internal fun Palette.toDesign(): VinculoPalette = when (this) {
     Palette.Turquesa -> VinculoPalette.Turquesa
     Palette.Indigo -> VinculoPalette.Indigo
     Palette.Coral -> VinculoPalette.Coral

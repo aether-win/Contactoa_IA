@@ -21,6 +21,14 @@ data class AppSettings(
     val dynamicColor: Boolean = false,
     /** Negro puro en modo oscuro (ahorra batería en pantallas OLED). */
     val amoled: Boolean = false,
+    /** Pedir informe de entrega al operador al enviar SMS/MMS. */
+    val deliveryReports: Boolean = true,
+    /** Mostrar el texto del mensaje en las notificaciones. */
+    val notificationPreview: Boolean = true,
+    /** Pedir huella/rostro/PIN del dispositivo para abrir Mensajes. */
+    val lockMessaging: Boolean = false,
+    /** Llamar directamente desde el marcador (requiere permiso de llamadas). */
+    val directCall: Boolean = true,
 )
 
 private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "ajustes")
@@ -35,6 +43,10 @@ class SettingsRepository(context: Context) {
             palette = p[KEY_PALETTE]?.let { runCatching { Palette.valueOf(it) }.getOrNull() } ?: Palette.Turquesa,
             dynamicColor = p[KEY_DYNAMIC] ?: false,
             amoled = p[KEY_AMOLED] ?: false,
+            deliveryReports = p[KEY_DELIVERY] ?: true,
+            notificationPreview = p[KEY_PREVIEW] ?: true,
+            lockMessaging = p[KEY_LOCK] ?: false,
+            directCall = p[KEY_DIRECT_CALL] ?: true,
         )
     }
 
@@ -52,10 +64,19 @@ class SettingsRepository(context: Context) {
         store.edit { it[KEY_AMOLED] = enabled }
     }
 
+    suspend fun setDeliveryReports(enabled: Boolean) { store.edit { it[KEY_DELIVERY] = enabled } }
+    suspend fun setNotificationPreview(enabled: Boolean) { store.edit { it[KEY_PREVIEW] = enabled } }
+    suspend fun setLockMessaging(enabled: Boolean) { store.edit { it[KEY_LOCK] = enabled } }
+    suspend fun setDirectCall(enabled: Boolean) { store.edit { it[KEY_DIRECT_CALL] = enabled } }
+
     private companion object {
         val KEY_THEME = stringPreferencesKey("tema")
         val KEY_PALETTE = stringPreferencesKey("paleta")
         val KEY_DYNAMIC = booleanPreferencesKey("color_dinamico")
         val KEY_AMOLED = booleanPreferencesKey("amoled")
+        val KEY_DELIVERY = booleanPreferencesKey("informes_entrega")
+        val KEY_PREVIEW = booleanPreferencesKey("vista_previa_notificacion")
+        val KEY_LOCK = booleanPreferencesKey("bloquear_mensajes")
+        val KEY_DIRECT_CALL = booleanPreferencesKey("llamada_directa")
     }
 }

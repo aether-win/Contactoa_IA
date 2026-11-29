@@ -34,6 +34,25 @@ class SimRepository(private val context: Context) {
         }
     }
 
+    /** Números propios conocidos de las SIM (para excluirse de los grupos MMS). Puede estar vacío. */
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    fun ownNumbers(): List<String> {
+        val manager = context.getSystemService(SubscriptionManager::class.java) ?: return emptyList()
+        return try {
+            manager.activeSubscriptionInfoList.orEmpty().mapNotNull { info ->
+                val number = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                    runCatching { manager.getPhoneNumber(info.subscriptionId) }.getOrNull()
+                } else {
+                    info.number
+                }
+                number?.takeIf(String::isNotBlank)
+            }
+        } catch (_: SecurityException) {
+            emptyList()
+        }
+    }
+
     /** SIM que el sistema usa por defecto para SMS (o -1 si se pregunta cada vez). */
     fun defaultSmsSubscriptionId(): Int = SubscriptionManager.getDefaultSmsSubscriptionId()
 }

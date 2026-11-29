@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,7 +20,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.vinculo.core.designsystem.component.EmptyState
+import app.vinculo.core.messaging.Messaging
 import app.vinculo.core.messaging.role.SmsRole
+import app.vinculo.feature.messaging.common.LockGate
 
 /**
  * Muestra la mensajería solo si Vínculo es la app de SMS predeterminada.
@@ -52,11 +55,18 @@ fun MessagingGate(content: @Composable () -> Unit) {
         return
     }
 
+    val messaging = remember { Messaging.get(context) }
+    val defaults = listOf(
+        stringResource(R.string.q_default_1), stringResource(R.string.q_default_2), stringResource(R.string.q_default_3),
+        stringResource(R.string.q_default_4), stringResource(R.string.q_default_5),
+    )
     LaunchedEffect(Unit) {
+        messaging.repository.seedQuickReplies(defaults)
         if (!askedOptional) {
             askedOptional = true
             val wanted = buildList {
                 add(Manifest.permission.READ_PHONE_STATE) // elegir SIM en teléfonos con dos SIM
+                add(Manifest.permission.READ_PHONE_NUMBERS) // excluirse a uno mismo de los grupos MMS
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
             }
             val missing = wanted.filter {
@@ -65,5 +75,8 @@ fun MessagingGate(content: @Composable () -> Unit) {
             if (missing.isNotEmpty()) optionalLauncher.launch(missing.toTypedArray())
         }
     }
-    content()
+    // Protección opcional de toda la sección con huella/rostro/PIN.
+    val settings by messaging.settings.settings.collectAsState(initial = null)
+    val current = settings ?: return
+    LockGate(locked = current.lockMessaging) { content() }
 }

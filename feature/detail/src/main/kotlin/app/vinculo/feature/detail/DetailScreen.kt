@@ -27,7 +27,10 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Message
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Language
@@ -55,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +76,7 @@ import app.vinculo.core.designsystem.component.EmptyState
 import app.vinculo.core.designsystem.component.SectionCard
 import app.vinculo.core.model.ContactDetail
 import app.vinculo.core.model.LabeledValue
+import kotlinx.coroutines.launch
 
 @Composable
 fun DetailRoute(
@@ -79,8 +84,11 @@ fun DetailRoute(
     onBack: () -> Unit,
     /** Abre la conversación con un número dentro de Vínculo. Si es null se usa la app de SMS del sistema. */
     onMessage: ((String) -> Unit)? = null,
+    /** Abre el editor de Vínculo para este contacto. */
+    onEdit: ((Long) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val deleted by viewModel.deleted.collectAsStateWithLifecycle()
     LaunchedEffect(deleted) { if (deleted) onBack() }
 
@@ -107,6 +115,14 @@ fun DetailRoute(
         onToggleFavorite = { withWritePermission(viewModel::toggleFavorite) },
         onDelete = { withWritePermission(viewModel::delete) },
         onMessage = onMessage,
+        onEdit = onEdit,
+        onShare = {
+            scope.launch {
+                val text = viewModel.vcard() ?: return@launch
+                val name = (state as? DetailUiState.Loaded)?.contact?.name?.display ?: "contacto"
+                QuickActions.shareVcard(context, name, text)
+            }
+        },
     )
 }
 
@@ -118,6 +134,8 @@ fun DetailScreen(
     onToggleFavorite: () -> Unit,
     onDelete: () -> Unit,
     onMessage: ((String) -> Unit)? = null,
+    onEdit: ((Long) -> Unit)? = null,
+    onShare: () -> Unit = {},
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val loaded = state as? DetailUiState.Loaded
@@ -148,6 +166,14 @@ fun DetailScreen(
                                     tint = if (isFav) MaterialTheme.colorScheme.tertiary else Color.Unspecified,
                                 )
                             }
+                        }
+                        if (onEdit != null) {
+                            IconButton(onClick = { onEdit(loaded.contact.id) }) {
+                                Icon(Icons.Rounded.Edit, stringResource(R.string.detail_edit))
+                            }
+                        }
+                        IconButton(onClick = onShare) {
+                            Icon(Icons.Rounded.Share, stringResource(R.string.detail_share))
                         }
                         IconButton(onClick = { confirmDelete = true }) {
                             Icon(Icons.Rounded.Delete, stringResource(R.string.detail_delete))
@@ -198,6 +224,7 @@ fun DetailScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ContactContent(contact: ContactDetail, onMessage: ((String) -> Unit)?) {
     val context = LocalContext.current
@@ -251,6 +278,19 @@ private fun ContactContent(contact: ContactDetail, onMessage: ((String) -> Unit)
             ValuesSection(stringResource(R.string.detail_section_events), Icons.Rounded.Event,
                 contact.events.map { it.copy(value = formatEventDate(it.value)) },
                 onClick = {})
+        }
+        if (contact.appActions.isNotEmpty()) item {
+            SectionCard(stringResource(R.string.detail_section_apps)) {
+                contact.appActions.forEach { action ->
+                    ListItem(
+                        modifier = Modifier.combinedClickable(onClick = { QuickActions.openAppAction(context, action) }),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { Icon(Icons.Rounded.Apps, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                        headlineContent = { Text(action.label) },
+                        supportingContent = { Text(QuickActions.appName(context, action.packageName)) },
+                    )
+                }
+            }
         }
         contact.name.nickname?.let { nick ->
             item { TextSection(stringResource(R.string.detail_section_nickname), Icons.Rounded.Person, nick) }

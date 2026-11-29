@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.RECEIVE_WAP_PUSH" />
     <!-- Solo para listar las SIM y elegir con cuál enviar (opcional). -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Número propio de cada SIM, para no incluirse a uno mismo en los grupos MMS (opcional). -->
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <!-- Android 13+: avisos de mensajes nuevos (opcional). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -53,6 +55,12 @@
             android:exported="false" />
         <receiver
             android:name="app.vinculo.core.messaging.notifications.NotificationActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="app.vinculo.core.messaging.send.MmsSentReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="app.vinculo.core.messaging.receive.MmsDownloadReceiver"
             android:exported="false" />
     </application>
 </manifest>

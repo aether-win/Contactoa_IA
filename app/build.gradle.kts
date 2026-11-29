@@ -50,12 +50,17 @@ dependencies {
     implementation(project(":feature:detail"))
     implementation(project(":core:messaging"))
     implementation(project(":feature:messaging"))
+    implementation(project(":feature:editor"))
+    implementation(project(":feature:groups"))
+    implementation(project(":feature:phone"))
+    implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.biometric)
     implementation(libs.kotlinx.coroutines.android)
 
     debugImplementation(libs.compose.ui.tooling)

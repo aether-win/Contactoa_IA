@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -53,7 +52,6 @@ import app.vinculo.core.messaging.model.DeliveryStatus
 import app.vinculo.core.messaging.model.Message
 import app.vinculo.core.messaging.model.MmsPart
 import app.vinculo.feature.messaging.R
-import app.vinculo.feature.messaging.common.SystemActions
 import app.vinculo.feature.messaging.common.formatTime
 
 /** Posición del mensaje dentro de un grupo de mensajes seguidos del mismo lado. */
@@ -66,7 +64,9 @@ internal fun MessageBubble(
     group: BubbleGroup,
     onLongPress: () -> Unit,
     onRetry: () -> Unit,
+    onOpenMedia: (MmsPart) -> Unit,
     modifier: Modifier = Modifier,
+    senderName: String? = null,
 ) {
     val outgoing = !message.isIncoming
     val failed = message.status == DeliveryStatus.Failed
@@ -96,6 +96,14 @@ internal fun MessageBubble(
             .padding(top = if (group.first) 8.dp else 2.dp, start = 12.dp, end = 12.dp),
         horizontalAlignment = if (outgoing) Alignment.End else Alignment.Start,
     ) {
+        if (senderName != null && group.first && !outgoing) {
+            Text(
+                senderName,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
+            )
+        }
         Surface(
             shape = shape,
             color = container,
@@ -107,7 +115,7 @@ internal fun MessageBubble(
                 .animateContentSize(),
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                message.parts.filterNot { it.isText }.forEach { part -> Attachment(part) }
+                message.parts.filterNot { it.isText }.forEach { part -> Attachment(part, onOpenMedia) }
                 if (message.body.isNotBlank()) {
                     Text(linkified(message.body), style = MaterialTheme.typography.bodyLarge)
                 }
@@ -147,8 +155,7 @@ private fun StatusIndicator(status: DeliveryStatus) {
 }
 
 @Composable
-private fun Attachment(part: MmsPart) {
-    val context = LocalContext.current
+private fun Attachment(part: MmsPart, onOpen: (MmsPart) -> Unit) {
     if (part.isImage) {
         val provider = LocalPhotoProvider.current
         val px = with(LocalDensity.current) { 280.dp.roundToPx() }
@@ -157,7 +164,7 @@ private fun Attachment(part: MmsPart) {
             Modifier
                 .heightIn(min = 80.dp, max = 320.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .combinedClickableOpen { SystemActions.open(context, part.uri, part.contentType) },
+                .combinedClickableOpen { onOpen(part) },
         ) {
             bitmap?.let {
                 Image(it, contentDescription = part.name, contentScale = ContentScale.Fit, modifier = Modifier.widthIn(max = 280.dp))
@@ -170,7 +177,7 @@ private fun Attachment(part: MmsPart) {
             else -> Icons.Rounded.AttachFile to (part.name ?: stringResource(R.string.m_attachment))
         }
         AssistChip(
-            onClick = { SystemActions.open(context, part.uri, part.contentType) },
+            onClick = { onOpen(part) },
             label = { Text(label) },
             leadingIcon = { Icon(icon, contentDescription = null) },
         )

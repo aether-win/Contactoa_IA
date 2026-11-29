@@ -1,6 +1,6 @@
 # Inventario de dependencias y licencias de terceros
 
-Estado: **0.2.0 (mensajería, fase 1)**. Revisar este archivo cada vez que se añada o actualice una dependencia.
+Estado: **0.3.0 (contactos completos, teléfono y mensajería SMS/MMS)**. Revisar este archivo cada vez que se añada o actualice una dependencia.
 
 ## Dependencias que se incluyen en la APK
 
@@ -15,7 +15,10 @@ Estado: **0.2.0 (mensajería, fase 1)**. Revisar este archivo cada vez que se a�
 | `androidx.compose:compose-bom` (ui, foundation, material3, material-icons-extended) | 2025.06.00 | Apache 2.0 | Interfaz e iconos |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | 1.10.2 | Apache 2.0 | Concurrencia |
 | `org.jetbrains.kotlin:kotlin-stdlib` | 2.3.10 | Apache 2.0 | Biblioteca estándar de Kotlin |
-| `androidx.room:room-runtime`, `room-ktx` (incluye `androidx.sqlite`) | 2.8.5 | Apache 2.0 | Metadatos de conversaciones (archivadas, fijadas, borradores) |
+| `androidx.room:room-runtime`, `room-ktx` (incluye `androidx.sqlite`) | 2.8.5 | Apache 2.0 | Metadatos de conversaciones, MMS pendientes, programados, respuestas rápidas |
+| `androidx.work:work-runtime-ktx` | 2.10.1 | Apache 2.0 | Mensajes programados (sobrevive a reinicios) |
+| `androidx.biometric:biometric` (incluye `androidx.fragment`) | 1.1.0 | Apache 2.0 | Protección con huella/rostro/PIN |
+| `androidx.exifinterface:exifinterface` | 1.3.7 | Apache 2.0 | Orientación correcta de las fotos de contacto |
 
 Además, la APK incluye dependencias transitivas de AndroidX (annotation, collection, savedstate, etc.), todas publicadas por Google bajo Apache 2.0. Para obtener la lista exacta de una compilación: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`.
 

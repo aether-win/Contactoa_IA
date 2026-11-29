@@ -4,6 +4,9 @@
     <string name="detail_add_favorite">Añadir a favoritos</string>
     <string name="detail_remove_favorite">Quitar de favoritos</string>
     <string name="detail_delete">Eliminar</string>
+    <string name="detail_edit">Editar</string>
+    <string name="detail_share">Compartir</string>
+    <string name="detail_section_apps">Otras apps</string>
     <string name="detail_delete_title">¿Eliminar contacto?</string>
     <string name="detail_delete_message">Se eliminará «%1$s» de todas las cuentas del dispositivo. No se puede deshacer.</string>
     <string name="detail_cancel">Cancelar</string>

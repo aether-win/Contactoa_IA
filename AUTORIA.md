@@ -26,3 +26,4 @@ Copyright © 2026 Daniel. Licencia MIT (ver `LICENSE`).
 |---|---|---|
 | 2026-11-28 | 1‑4 | Análisis funcional, especificación, arquitectura, ADR, configuración multimódulo, lista, búsqueda, favoritos, detalle y acciones rápidas |
 | 2026-11-28 | Mensajería fase 1 | Rol SMS, envío/recepción de SMS, SIM dual, estados, conversaciones, chat, borradores, archivo, fijadas, bloqueo, notificaciones con respuesta, integración con contactos, modo AMOLED |
+| 2026-11-28 | Completo | MMS con PDU propio, programados, biometría, copia cifrada, editor, grupos, vCard, duplicados, intents, selector, teléfono, ajustes unificados |

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="p_title">Teléfono</string>
+    <string name="p_keypad">Teclado</string>
+    <string name="p_recents">Recientes</string>
+    <string name="p_call">Llamar</string>
+    <string name="p_delete">Borrar</string>
+    <string name="p_message">Mensaje</string>
+    <string name="p_add_contact">Añadir a contactos</string>
+    <string name="p_view_contact">Ver contacto</string>
+    <string name="p_permission_title">Tus llamadas recientes</string>
+    <string name="p_permission_message">Para mostrar el registro de llamadas, Vínculo necesita permiso para leerlo. No sale del teléfono.</string>
+    <string name="p_permission_button">Permitir</string>
+    <string name="p_empty">No hay llamadas recientes.</string>
+    <string name="p_incoming">Entrante</string>
+    <string name="p_outgoing">Saliente</string>
+    <string name="p_missed">Perdida</string>
+    <string name="p_rejected">Rechazada</string>
+    <string name="p_blocked">Bloqueada</string>
+    <string name="p_voicemail">Buzón de voz</string>
+    <string name="p_unknown">Número privado</string>
+    <string name="p_duration">%1$d:%2$02d</string>
+    <string name="p_no_app">No hay ninguna aplicación para llamar</string>
+</resources>

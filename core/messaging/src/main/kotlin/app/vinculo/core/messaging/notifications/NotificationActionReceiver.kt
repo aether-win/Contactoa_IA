@@ -20,8 +20,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                     ?.getCharSequence(MessageNotifier.KEY_REPLY)?.toString()?.trim()
                 if (text.isNullOrEmpty()) return
                 goAsyncIo {
-                    val addresses = messaging.store.addressesOf(threadId)
-                    if (addresses.isNotEmpty()) messaging.sender.send(addresses, text)
+                    // Mismo camino que el chat: SMS en 1 a 1, MMS en grupos.
+                    messaging.repository.send(threadId, text, subscriptionId = -1)
                     messaging.store.markThreadRead(threadId)
                     messaging.notifier.cancel(threadId)
                 }

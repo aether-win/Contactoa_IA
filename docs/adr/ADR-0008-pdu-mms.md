@@ -1,6 +1,6 @@
 # ADR-0008 — Codificación de MMS (PDU)
 
-**Estado:** pendiente de decisión del titular · **Fecha:** 2026-11-28
+**Estado:** aceptada — opción 1 (implementación propia), decidido por el titular el 2026-11-28 · **Fecha:** 2026-11-28
 
 ## Contexto
 Para enviar y recibir MMS, Android entrega y espera mensajes en formato binario "PDU" (WAP‑209 / OMA MMS). Hay que leer `NotificationInd`/`RetrieveConf` y escribir `SendReq`.
@@ -11,3 +11,6 @@ Para enviar y recibir MMS, Android entrega y espera mensajes en formato binario 
 
 ## Recomendación
 Opción 1, para mantener la regla de "todo el código es original". La opción 2 es válida si se prefiere rapidez; en ese caso se tomaría de AOSP, no de Relay.
+
+## Resultado
+Módulo `:core:mmspdu` (Kotlin puro): `PduReader` (m-notification-ind, m-retrieve-conf, m-send-conf…) y `PduWriter` (m-send-req con SMIL generado, m-notifyresp-ind), escrito a partir de las especificaciones públicas OMA MMS ENC y WAP-230. Pruebas en `PduTest` (ida y vuelta, notificación construida a mano, respuesta). No contiene código de AOSP ni de Relay.
