@@ -20,6 +20,14 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -190,21 +198,42 @@ fun VinculoNavHost(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (currentRoute != null && currentRoute in Routes.topLevel) {
-                NavigationBar {
+                // Barra inferior de Nexora: sin «píldora»; la pestaña elegida se resalta con
+                // color y un leve aumento del icono.
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = 0.dp,
+                ) {
                     tabs.forEach { tab ->
+                        val selected = currentRoute == tab.route
+                        val scale by animateFloatAsState(if (selected) 1.12f else 1f, label = "icono-pestaña")
                         NavigationBarItem(
-                            selected = currentRoute == tab.route,
+                            selected = selected,
                             onClick = { nav.switchTo(tab.target) },
                             icon = {
-                                if (tab.route == Routes.MESSAGES && unread > 0) {
-                                    BadgedBox(badge = { Badge { Text(if (unread > 99) "99+" else "$unread") } }) {
+                                Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
+                                    if (tab.route == Routes.MESSAGES && unread > 0) {
+                                        BadgedBox(badge = { Badge { Text(if (unread > 99) "99+" else "$unread") } }) {
+                                            Icon(tab.icon, contentDescription = null)
+                                        }
+                                    } else {
                                         Icon(tab.icon, contentDescription = null)
                                     }
-                                } else {
-                                    Icon(tab.icon, contentDescription = null)
                                 }
                             },
-                            label = { Text(stringResource(tab.label)) },
+                            label = {
+                                Text(
+                                    stringResource(tab.label),
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                )
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = Color.Transparent,
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                         )
                     }
                 }

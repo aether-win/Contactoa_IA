@@ -1,5 +1,7 @@
 package app.vinculo.feature.groups
 
+import app.vinculo.core.designsystem.component.NexoraScreen
+import androidx.compose.material3.ScaffoldDefaults
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -71,13 +73,11 @@ fun GroupsRoute(viewModel: GroupsViewModel, onBack: () -> Unit, onOpenGroup: (Lo
     val groups by viewModel.state.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.g_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.g_back)) } },
-            )
-        },
+    // Cabecera de Nexora que se pliega al desplazar (barra de sistema incluida en el contenido).
+    NexoraScreen(
+        title = stringResource(R.string.g_title),
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.g_back)) } },
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { creating = true },
@@ -142,24 +142,22 @@ fun GroupDetailRoute(
     var deleting by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(group?.title.orEmpty()) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.g_back)) } },
-                actions = {
-                    Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.g_more)) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.g_rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
-                                onClick = { menu = false; renaming = true })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.g_delete)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) },
-                                onClick = { menu = false; deleting = true })
-                        }
-                    }
-                },
-            )
+    // Cabecera de Nexora que se pliega al desplazar (barra de sistema incluida en el contenido).
+    NexoraScreen(
+        title = group?.title.orEmpty(),
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.g_back)) } },
+        actions = {
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.g_more)) }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.g_rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                        onClick = { menu = false; renaming = true })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.g_delete)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) },
+                        onClick = { menu = false; deleting = true })
+                }
+            }
         },
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
         floatingActionButton = {
             if (group?.readOnly == false) {
                 ExtendedFloatingActionButton(

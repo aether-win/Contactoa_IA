@@ -1,5 +1,7 @@
 package app.vinculo.feature.messaging.settings
 
+import app.vinculo.core.designsystem.component.NexoraScreen
+import androidx.compose.material3.ScaffoldDefaults
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -127,13 +129,11 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.s_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.m_back)) } },
-            )
-        },
+    // Cabecera de Nexora que se pliega al desplazar (barra de sistema incluida en el contenido).
+    NexoraScreen(
+        title = stringResource(R.string.s_title),
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.m_back)) } },
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
     ) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding(), bottom = 32.dp),

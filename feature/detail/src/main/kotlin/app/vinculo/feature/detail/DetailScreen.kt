@@ -1,5 +1,11 @@
 package app.vinculo.feature.detail
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import android.Manifest
 import android.content.pm.PackageManager
 import android.widget.Toast
@@ -303,21 +309,36 @@ private fun ContactContent(contact: ContactDetail, onMessage: ((String) -> Unit)
 
 @Composable
 private fun Header(contact: ContactDetail) {
+    // Entrada suave: la foto crece un poco y el nombre aparece.
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val scale by animateFloatAsState(if (shown) 1f else 0.85f, tween(380), label = "foto")
+    val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(320), label = "aparecer")
+    val ring = Brush.sweepGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.primary))
     Column(
-        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp).graphicsLayer { this.alpha = alpha },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ContactAvatar(contact.name.display, contact.photoUri, size = 120.dp)
+        // Foto con anillo en degradado (azul eléctrico → lavanda), como el icono de Nexora.
+        Box(
+            Modifier
+                .graphicsLayer { scaleX = scale; scaleY = scale }
+                .border(3.dp, ring, CircleShape)
+                .padding(6.dp),
+        ) {
+            ContactAvatar(contact.name.display, contact.photoUri, size = 136.dp)
+        }
         Text(
             contact.name.display,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 24.dp),
         )
         contact.organization?.let { org ->
             Text(
                 listOfNotNull(org.title, org.company).joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
