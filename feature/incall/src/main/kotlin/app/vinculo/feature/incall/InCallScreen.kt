@@ -21,6 +21,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -61,6 +62,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +111,9 @@ import kotlinx.coroutines.withContext
 private val Accept = Color(0xFF2EB872)
 private val Decline = Color(0xFFE5484D)
 
+/** Pantallas bajas: foto, espacios y botones más pequeños para que todo quepa sin cortarse. */
+private val LocalCompact = staticCompositionLocalOf { false }
+
 /** Nombre y foto del contacto que llama (o el número si no está guardado). */
 private data class Caller(val name: String?, val photo: String?)
 
@@ -140,11 +146,13 @@ fun InCallScreen(
     }
 
     val primary = MaterialTheme.colorScheme.primary
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF141C4F), Color(0xFF070A1C), Color(0xFF05060F)))),
     ) {
+      val compact = maxHeight < 720.dp
+      CompositionLocalProvider(LocalCompact provides compact) {
         // Halo suave detrás del avatar.
         Canvas(Modifier.fillMaxSize()) {
             drawCircle(
@@ -161,9 +169,9 @@ fun InCallScreen(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(36.dp))
+            Spacer(Modifier.height(if (compact) 12.dp else 36.dp))
             OrbitAvatar(name = title, photo = caller.photo, phase = phase)
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(if (compact) 8.dp else 24.dp))
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -210,8 +218,9 @@ fun InCallScreen(
                     else -> OngoingControls(main, other, audio, onAddCall)
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(if (compact) 12.dp else 24.dp))
         }
+      }
     }
 }
 
@@ -270,7 +279,8 @@ private fun OrbitAvatar(name: String, photo: String?, phase: CallPhase) {
     )
     val ringing = phase == CallPhase.Incoming
     val dim = phase == CallPhase.Holding || phase == CallPhase.Ended
-    Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
+    val compact = LocalCompact.current
+    Box(Modifier.size(if (compact) 150.dp else 220.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val r = size.minDimension / 2
             if (ringing) {
@@ -286,7 +296,7 @@ private fun OrbitAvatar(name: String, photo: String?, phase: CallPhase) {
                 drawArc(primary.copy(alpha = if (dim) 0.25f else 0.85f), 20f, 70f, false, topLeft, arc, style = Stroke(3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
             }
         }
-        ContactAvatar(name, photo, size = 132.dp, modifier = Modifier.graphicsLayer { alpha = if (dim) 0.6f else 1f })
+        ContactAvatar(name, photo, size = if (compact) 92.dp else 132.dp, modifier = Modifier.graphicsLayer { alpha = if (dim) 0.6f else 1f })
     }
 }
 
@@ -301,9 +311,10 @@ private fun IncomingControls(call: CallInfo) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         TextButton(onClick = { replying = true }) {
             Icon(Icons.AutoMirrored.Rounded.Message, null, tint = Color.White, modifier = Modifier.size(18.dp))
-            Text("  " + stringResource(R.string.i_reply), color = Color.White)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.i_reply), color = Color.White)
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (LocalCompact.current) 8.dp else 20.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             BigRoundButton(Icons.Rounded.CallEnd, stringResource(R.string.i_decline), Decline) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -401,7 +412,7 @@ private fun OngoingControls(call: CallInfo, other: CallInfo?, audio: AudioInfo, 
                 ControlGrid(call, other, audio, onKeypad = { keypad = true }, onAddCall = onAddCall)
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(if (LocalCompact.current) 10.dp else 20.dp))
         BigRoundButton(Icons.Rounded.CallEnd, stringResource(R.string.i_hang_up), Decline) { CallManager.hangUp(call.id) }
     }
 }
@@ -416,7 +427,8 @@ private fun ControlGrid(call: CallInfo, other: CallInfo?, audio: AudioInfo, onKe
         CallAudioState.ROUTE_SPEAKER -> Icons.AutoMirrored.Rounded.VolumeUp
         else -> Icons.Rounded.PhoneInTalk
     }
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    val gap = if (LocalCompact.current) 10.dp else 18.dp
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             ToggleButton(Icons.Rounded.MicOff, stringResource(R.string.i_mute), checked = audio.muted) { CallManager.setMuted(!audio.muted) }
             ToggleButton(Icons.Rounded.Dialpad, stringResource(R.string.i_keypad), checked = false, onClick = onKeypad)
@@ -473,7 +485,7 @@ private fun DtmfKeypad(onDigit: (Char) -> Unit, callId: String) {
                         shape = CircleShape,
                         color = Color.White.copy(alpha = 0.10f),
                         modifier = Modifier
-                            .size(68.dp)
+                            .size(if (LocalCompact.current) 54.dp else 68.dp)
                             .clip(CircleShape)
                             .pointerInput(callId, digit) {
                                 // El tono suena mientras se mantiene pulsada la tecla.
@@ -512,10 +524,11 @@ private fun ToggleButton(
         if (checked) Color(0xFF0A0E1F) else Color.White.copy(alpha = if (enabled) 1f else 0.35f),
         label = "icono",
     )
+    val size = if (LocalCompact.current) 56.dp else 68.dp
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(76.dp)) {
         Box(
             Modifier
-                .size(68.dp)
+                .size(size)
                 .clip(CircleShape)
                 .background(background)
                 .clickable(enabled = enabled, onClick = onClick)
@@ -536,7 +549,7 @@ private fun BigRoundButton(
     label: String,
     color: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 76.dp,
+    size: Dp = if (LocalCompact.current) 64.dp else 76.dp,
     onClick: () -> Unit,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {

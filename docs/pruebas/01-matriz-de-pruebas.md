@@ -103,3 +103,17 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | Mensajes: seleccionar chats | Mantener pulsado → varias → eliminar en lote con confirmación | ❌ |
 | Chat: seleccionar mensajes | Mantener pulsado → varios → copiar / eliminar | ❌ |
 | Cabecera grande | Se pliega al desplazar y vuelve al subir, en las 3 pestañas | ❌ |
+
+## 5. Pantalla de llamada (ADR-0014)
+| Caso | Tipo | Estado |
+|---|---|---|
+| Entrante: «Llamada entrante», Contestar, Rechazar, Responder con mensaje | UI (`LlamadaTest`) | ver última ejecución |
+| En curso: Silencio, Teclado, Altavoz, Espera, Colgar y cronómetro | UI (`LlamadaTest`) | ver última ejecución |
+| Sin llamadas: «Llamada finalizada» | UI (`LlamadaTest`) | ver última ejecución |
+| Llamada real saliente en el emulador: Nexora como app de teléfono → aparece su pantalla → colgar | Instr. (`LlamadaTest`) | ver última ejecución |
+| Llamada entrante con el teléfono bloqueado (pantalla completa) | Manual | ❌ |
+| Bluetooth y auriculares con cable | Manual | ❌ |
+| Llamada en espera, cambiar y unir (según operador) | Manual | ❌ |
+| SIM doble: elegir SIM al llamar | Manual | ❌ |
+| Sensor de proximidad apaga la pantalla en la oreja | Manual | ❌ |
+| Volver a la app de teléfono del sistema desde Ajustes de Android | Manual | ❌ |
