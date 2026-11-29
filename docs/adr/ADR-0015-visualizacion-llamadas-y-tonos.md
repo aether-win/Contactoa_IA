@@ -22,6 +22,12 @@ Restricciones reales de Android:
 - **Minimizar** en la pantalla de llamada (y salir con Inicio en los modos flotantes) deja la llamada en la cápsula.
 - **`CallRinger`**: reproduce el tono (contacto con tono propio → tono de Nexora → predeterminado de Android → alarma como último recurso) en bucle con `USAGE_NOTIFICATION_RINGTONE`, y vibra. Respeta modo silencio/vibración, «No molestar» (`EXTRA_SILENT_RINGING_REQUESTED`; en Android 13+ `NotificationManager.matchesCallFilter`), y `onSilenceRinger` (botón de volumen). Con otra llamada activa suena el aviso de llamada en espera.
 - **Tonos (`core:data/Tones`)**: lista de tonos del sistema con `RingtoneManager` (sin permisos), tonos propios copiados a `files/tonos/` (máx. 15 MB, solo audio) y escucha previa (`TonePreview`). El tono de mensaje se aplica creando un canal de notificación por tono (el sonido de un canal no se puede cambiar) y dando a SystemUI permiso de lectura solo de ese archivo mediante `FileProvider` antes de cada aviso.
+- **Subir el volumen si está bajo (29-nov, petición del titular):**
+  - Solo para llamadas, nunca para mensajes. Mientras suena, sube `STREAM_RING` al mínimo elegido (10–100 %) y lo devuelve al contestar, rechazar o silenciar.
+  - No saca al teléfono del modo silencio ni vibración, ni salta «No molestar»: esos modos los eligió el usuario.
+  - Android no deja a las apps cambiar la fuerza de vibración del sistema. La «Vibración intensa» usa amplitud máxima y pulsos más largos.
+- **Tonos desde vídeos:** de un vídeo se extrae solo la pista de sonido sin volver a codificarla (`MediaExtractor` + `MediaMuxer`): AAC → .m4a, Opus → .ogg, Vorbis → .webm.
+- **Cronómetro (29-nov):** Samsung deja `connectTimeMillis` en 0. `CallManager` guarda el momento en que la llamada pasa a activa y lo usa como reserva.
 - **Otros ajustes reales:** vibrar al sonar, sensor de proximidad, animaciones de la llamada, respuestas rápidas editables, acceso a notificaciones de Android, estado de app predeterminada y del permiso de ventana flotante, y «Mis números» (SIM 1/SIM 2).
 
 ## Consecuencias

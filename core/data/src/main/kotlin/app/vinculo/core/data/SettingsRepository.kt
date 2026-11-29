@@ -57,6 +57,12 @@ data class AppSettings(
     val callRingtone: String = "",
     /** Vibrar mientras suena una llamada (si el modo de sonido de Android lo permite). */
     val vibrateOnRing: Boolean = true,
+    /** Si el volumen del tono está bajo, subirlo mientras suena una llamada (y devolverlo después). */
+    val ringVolumeBoost: Boolean = false,
+    /** Volumen mínimo del tono de llamada con [ringVolumeBoost], en porcentaje (10–100). */
+    val ringVolumeLevel: Int = 80,
+    /** Vibración a la máxima intensidad al sonar una llamada. */
+    val strongVibration: Boolean = false,
     /** Apagar la pantalla al acercar el teléfono a la oreja. */
     val proximitySensor: Boolean = true,
     /** Animaciones (órbita y pulsos) en la pantalla de llamada. */
@@ -105,6 +111,9 @@ class SettingsRepository(context: Context) {
             callRingtone = p[KEY_CALL_TONE].orEmpty(),
             vibrateOnRing = p[KEY_VIBRATE_RING] ?: true,
             proximitySensor = p[KEY_PROXIMITY] ?: true,
+            ringVolumeBoost = p[KEY_RING_BOOST] ?: false,
+            ringVolumeLevel = (p[KEY_RING_LEVEL] ?: 80).coerceIn(10, 100),
+            strongVibration = p[KEY_STRONG_VIBRATION] ?: false,
             callAnimations = p[KEY_CALL_ANIM] ?: true,
             callQuickReplies = p[KEY_QUICK_REPLIES]?.split(SEP)?.filter(String::isNotBlank).orEmpty(),
             messageTone = p[KEY_MSG_TONE].orEmpty(),
@@ -145,6 +154,9 @@ class SettingsRepository(context: Context) {
     suspend fun setCallRingtone(uri: String) { store.edit { it[KEY_CALL_TONE] = uri } }
     suspend fun setMessageTone(uri: String) { store.edit { it[KEY_MSG_TONE] = uri } }
     suspend fun setVibrateOnRing(enabled: Boolean) { store.edit { it[KEY_VIBRATE_RING] = enabled } }
+    suspend fun setRingVolumeBoost(enabled: Boolean) { store.edit { it[KEY_RING_BOOST] = enabled } }
+    suspend fun setRingVolumeLevel(percent: Int) { store.edit { it[KEY_RING_LEVEL] = percent.coerceIn(10, 100) } }
+    suspend fun setStrongVibration(enabled: Boolean) { store.edit { it[KEY_STRONG_VIBRATION] = enabled } }
     suspend fun setProximitySensor(enabled: Boolean) { store.edit { it[KEY_PROXIMITY] = enabled } }
     suspend fun setCallAnimations(enabled: Boolean) { store.edit { it[KEY_CALL_ANIM] = enabled } }
     suspend fun setOtpDetection(enabled: Boolean) { store.edit { it[KEY_OTP] = enabled } }
@@ -185,6 +197,9 @@ class SettingsRepository(context: Context) {
         val KEY_CUSTOM_TONES = stringSetPreferencesKey("tonos_propios")
         val KEY_VIBRATE_RING = booleanPreferencesKey("vibrar_al_sonar")
         val KEY_PROXIMITY = booleanPreferencesKey("sensor_proximidad")
+        val KEY_RING_BOOST = booleanPreferencesKey("subir_volumen_llamada")
+        val KEY_RING_LEVEL = androidx.datastore.preferences.core.intPreferencesKey("volumen_minimo_llamada")
+        val KEY_STRONG_VIBRATION = booleanPreferencesKey("vibracion_intensa")
         val KEY_CALL_ANIM = booleanPreferencesKey("animaciones_llamada")
         val KEY_QUICK_REPLIES = stringPreferencesKey("respuestas_rapidas_llamada")
         val KEY_OTP = booleanPreferencesKey("detectar_codigos")
