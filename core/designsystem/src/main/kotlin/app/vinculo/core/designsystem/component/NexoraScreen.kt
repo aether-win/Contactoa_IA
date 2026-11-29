@@ -29,16 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Pantalla principal de Nexora: cabecera grande pensada para usar con una mano.
- * El título ocupa la parte alta (cerca de un tercio de la pantalla) y queda abajo, al
- * alcance del pulgar; al desplazar el contenido se pliega en una barra compacta.
+ * Pantalla principal de Nexora: título grande que, al desplazar el contenido, se pliega en
+ * una barra compacta. Misma altura y estilo que la cabecera de Teléfono.
  *
  * En modo selección solo cambia el texto del título ([selectionTitle]) y las acciones:
  * la cabecera mantiene su altura, así la lista no salta.
@@ -58,8 +56,9 @@ fun NexoraScreen(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
-    val expandedHeight: Dp = (screenHeight * 0.27f).coerceIn(152.dp, 280.dp)
+    // Cabecera compacta: el contenido empieza arriba, como en Teléfono. Al desplazar se pliega
+    // hasta la barra de 64 dp. (La versión alta, de un tercio de pantalla, dejaba un hueco vacío.)
+    val expandedHeight: Dp = 112.dp
     val headline = selectionTitle ?: title
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

@@ -10,3 +10,4 @@ captures/
 keystore.properties
 *.jks
 *.keystore
+!herramientas/firma-pruebas/nexora-pruebas.jks

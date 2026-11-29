@@ -1,6 +1,18 @@
 package app.vinculo.feature.phone
 
 import android.Manifest
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -170,6 +182,7 @@ fun PhoneRoute(
                     onAddToContact = { addToContact(context, viewModel.current) },
                     onMessage = { onMessage(viewModel.current) },
                     onOpenContact = onOpenContact,
+                    onMoveCursor = viewModel::moveCursor,
                 )
                 PhoneTab.Recents -> if (!hasLog) {
                     EmptyState(
@@ -260,6 +273,66 @@ private fun rememberClipboardHasText(): Boolean {
     return hasText
 }
 
+/**
+ * Número del marcador con cursor: tocar coloca el cursor en ese punto (las teclas escriben y
+ * borran ahí), mantener pulsado pega. No abre el teclado del sistema: se usa el del marcador.
+ * El tamaño de letra se reduce si el número es largo, para que siempre quepa entero.
+ */
+@Composable
+private fun EditableNumber(
+    number: String,
+    cursor: Int,
+    onMoveCursor: (Int) -> Unit,
+    onLongPress: () -> Unit,
+) {
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val cursorColor = MaterialTheme.colorScheme.primary
+    val blink = rememberInfiniteTransition(label = "cursor")
+    val cursorAlpha by blink.animateFloat(
+        initialValue = 1f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(tween(530, easing = Easing { if (it < 0.5f) 0f else 1f }), RepeatMode.Reverse),
+        label = "parpadeo",
+    )
+    val size = when {
+        number.length <= 12 -> 34.sp
+        number.length <= 15 -> 30.sp
+        number.length <= 19 -> 25.sp
+        else -> 20.sp
+    }
+    val pasteLabel = stringResource(R.string.p_paste)
+    Text(
+        number,
+        style = MaterialTheme.typography.headlineLarge.copy(fontSize = size, fontWeight = FontWeight.Medium),
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        onTextLayout = { layout = it },
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { onLongClick(label = pasteLabel) { onLongPress(); true } }
+            .pointerInput(number) {
+                detectTapGestures(
+                    onTap = { offset -> layout?.let { onMoveCursor(it.getOffsetForPosition(offset)) } },
+                    onLongPress = { onLongPress() },
+                )
+            }
+            .drawWithContent {
+                drawContent()
+                val l = layout ?: return@drawWithContent
+                if (number.isNotEmpty()) {
+                    val rect = l.getCursorRect(cursor.coerceIn(0, number.length))
+                    drawLine(
+                        color = cursorColor.copy(alpha = cursorAlpha),
+                        start = Offset(rect.left, rect.top + 4f),
+                        end = Offset(rect.left, rect.bottom - 4f),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                }
+            },
+    )
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Keypad(
@@ -274,6 +347,7 @@ private fun Keypad(
     onAddToContact: () -> Unit = {},
     onMessage: () -> Unit = {},
     onOpenContact: (Long) -> Unit = {},
+    onMoveCursor: (Int) -> Unit = {},
 ) {
     val haptics = LocalHapticFeedback.current
     val clipboardHasText = rememberClipboardHasText()
@@ -316,19 +390,11 @@ private fun Keypad(
                             leadingIcon = { Icon(Icons.Rounded.ContentPaste, null, Modifier.size(18.dp)) },
                         )
                     } else {
-                        Text(
-                            state.number,
-                            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, fontWeight = FontWeight.Medium),
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.StartEllipsis,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .combinedClickable(
-                                    onClick = {},
-                                    onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onPaste() },
-                                    onLongClickLabel = stringResource(R.string.p_paste),
-                                ),
+                        EditableNumber(
+                            number = state.number,
+                            cursor = state.cursor,
+                            onMoveCursor = onMoveCursor,
+                            onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onPaste() },
                         )
                     }
                 }

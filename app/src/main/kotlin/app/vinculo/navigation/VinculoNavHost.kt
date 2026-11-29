@@ -207,7 +207,7 @@ fun VinculoNavHost(
     ) { padding ->
         NavHost(
             navController = nav,
-            startDestination = Routes.CONTACTS,
+            startDestination = Routes.PHONE, // Teléfono es la pantalla inicial
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             // Transiciones suaves: entrada con leve escala y desvanecido; salida rápida.
             enterTransition = { fadeIn(tween(240)) + scaleIn(tween(240), initialScale = 0.96f) },

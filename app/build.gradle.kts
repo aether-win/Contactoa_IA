@@ -16,9 +16,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        // Firma fija SOLO para la variante de pruebas (ver herramientas/firma-pruebas/LEEME.md).
+        create("pruebas") {
+            storeFile = rootProject.file("herramientas/firma-pruebas/nexora-pruebas.jks")
+            storePassword = "nexora-pruebas"
+            keyAlias = "nexora"
+            keyPassword = "nexora-pruebas"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+        }
+        // APK para probar en el teléfono: sin depuración (mucho más fluido que debug), sin
+        // reducir código (R8) para no arriesgar cierres, y con firma fija para actualizar encima.
+        create("pruebas") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            applicationIdSuffix = ".pruebas"
+            signingConfig = signingConfigs.getByName("pruebas")
+            matchingFallbacks += listOf("release")
         }
         release {
             isMinifyEnabled = true

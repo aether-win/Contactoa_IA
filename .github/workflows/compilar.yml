@@ -29,18 +29,27 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew --no-daemon --continue test :app:assembleDebug :app:assembleDebugAndroidTest 2>&1 | tee build.log
+          ./gradlew --no-daemon --continue test :app:assembleDebug :app:assemblePruebas :app:assembleDebugAndroidTest 2>&1 | tee build.log
 
       # Promesa de NEXORA: la app no tiene permiso de Internet. Si aparece, la compilación falla.
       - name: Comprobar permisos del APK (sin INTERNET)
         run: |
           AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
-          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-          "$AAPT2" dump permissions "$APK" | tee permisos.txt
+          for APK in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/pruebas/*.apk; do
+            "$AAPT2" dump permissions "$APK" | tee -a permisos.txt
+          done
           if grep -q 'android.permission.INTERNET' permisos.txt; then
             echo "ERROR: el APK declara android.permission.INTERNET" | tee -a permisos.txt
             exit 1
           fi
+
+      # APK recomendado para el teléfono: optimizado y con firma fija (se actualiza encima).
+      - name: Subir APK de pruebas (optimizado)
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-pruebas-apk
+          path: app/build/outputs/apk/pruebas/*.apk
+          if-no-files-found: error
 
       # Se sube antes de publicar el registro: ese paso vacía la carpeta de trabajo.
       - name: Subir APK
