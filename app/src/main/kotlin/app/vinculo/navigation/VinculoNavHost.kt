@@ -116,6 +116,7 @@ private object Routes {
     const val CALL_SETTINGS = "ajustes-llamadas"
     const val TONE = "tono/{tipo}"
     const val MY_NUMBERS = "mis-numeros"
+    const val SERVICE_CODES = "codigos-operador"
     fun tone(kind: ToneKind) = "tono/" + kind.name
     const val MEDIA = "multimedia?uri={uri}&tipo={tipo}&nombre={nombre}"
 
@@ -268,6 +269,8 @@ fun VinculoNavHost(
                             container.contactsRepository,
                             CallLogRepository(context.contentResolver, container.messaging.lookup),
                             container.settingsRepository,
+                            sims = app.vinculo.core.data.SimCards.observe(context),
+                            codes = app.vinculo.core.data.ServiceCodeStore.get(context).codes,
                         )
                     }
                 })
@@ -277,6 +280,8 @@ fun VinculoNavHost(
                     onMessage = { openChatWith(listOf(it)) },
                     dialRequest = dialRequest,
                     onDialRequestHandled = { dialRequest = null },
+                    onManageCodes = { nav.navigate(Routes.SERVICE_CODES) },
+                    onSaveSimNumber = { slot, number -> scope.launch { container.settingsRepository.setSimNumber(slot, number) } },
                 )
             }
 

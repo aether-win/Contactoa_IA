@@ -3,6 +3,24 @@ package app.vinculo.feature.phone
 import android.Manifest
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.vinculo.core.calls.CodeRunner
+import app.vinculo.core.model.CodeKind
+import app.vinculo.core.model.MmiClassifier
+import kotlinx.coroutines.launch
 import app.vinculo.core.calls.DialerRole
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.RepeatMode
@@ -14,7 +32,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedVisibility
@@ -53,6 +70,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -125,6 +143,10 @@ fun PhoneRoute(
     onMessage: (String) -> Unit,
     dialRequest: String? = null,
     onDialRequestHandled: () -> Unit = {},
+    /** Abrir Ajustes → Códigos del operador. */
+    onManageCodes: () -> Unit = {},
+    /** Guardar el número de una SIM leído en la respuesta del operador (ranura, número). */
+    onSaveSimNumber: (Int, String) -> Unit = { _, _ -> },
 ) {
     // Otra app pidió marcar un número: se escribe en el marcador (sin llamar todavía).
     LaunchedEffect(dialRequest) {
@@ -164,7 +186,50 @@ fun PhoneRoute(
         onPauseOrDispose { }
     }
 
+    // ------------------------------------------------------------ códigos MMI/USSD
+    val codesPanel by viewModel.codesPanel.collectAsStateWithLifecycle()
+    val codeSim by viewModel.codeSim.collectAsStateWithLifecycle()
+    var codesOpen by rememberSaveable { mutableStateOf(false) }
+    var panelSlot by rememberSaveable { mutableStateOf<Int?>(null) }
+    var codeRun by remember { mutableStateOf<CodeRun?>(null) }
+    var pendingCode by remember { mutableStateOf<Pair<String, SimCodes?>?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun execute(code: String, sim: SimCodes?, systemDialog: Boolean = false) {
+        codeRun = CodeRun.Running(code, sim)
+        scope.launch {
+            val outcome = CodeRunner.run(context, code, sim?.sim, forceSystemDialog = systemDialog)
+            codeRun = CodeRun.Done(code, sim, outcome)
+        }
+    }
+    val codePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        pendingCode?.let { (code, sim) -> execute(code, sim) }
+        pendingCode = null
+    }
+    fun runChecked(code: String, sim: SimCodes?) {
+        if (!granted(context, Manifest.permission.CALL_PHONE)) {
+            pendingCode = code to sim
+            codePermission.launch(Manifest.permission.CALL_PHONE)
+        } else {
+            execute(code, sim)
+        }
+    }
+    /** Código escrito: por la SIM de su biblioteca, la única, o se pregunta si hay dos. */
+    fun sendCode(code: String) {
+        val sims = codesPanel.sims
+        val chosen = codeSim?.let { id -> sims.firstOrNull { it.sim.subscriptionId == id } } ?: sims.singleOrNull()
+        if (chosen == null && sims.size > 1 && MmiClassifier.analyze(code).kind != CodeKind.Invalid) {
+            codeRun = CodeRun.ChooseSim(code, sims)
+        } else {
+            runChecked(code, chosen)
+        }
+    }
+
     val call: (String) -> Unit = { number ->
+        if (MmiClassifier.isCode(number)) {
+            sendCode(number)
+            return@call
+        }
         // Como app de teléfono, la llamada se hace con Telecom y vuelve a la pantalla de Nexora.
         if (number.isNotBlank() && isDialer) {
             if (!granted(context, Manifest.permission.CALL_PHONE)) {
@@ -216,6 +281,23 @@ fun PhoneRoute(
             when (t) {
                 PhoneTab.Keypad -> Keypad(
                     state = dialer,
+                    codesOpen = codesOpen,
+                    onToggleCodes = { codesOpen = !codesOpen },
+                    codesPanel = {
+                        CodesPanel(
+                            state = codesPanel,
+                            selectedSlot = panelSlot,
+                            onSelectSlot = { panelSlot = it },
+                            onPick = { code, sim ->
+                                viewModel.pickCode(code, sim?.sim?.subscriptionId)
+                                codesOpen = false
+                            },
+                            onManage = { codesOpen = false; onManageCodes() },
+                            onClose = { codesOpen = false },
+                            modifier = it,
+                        )
+                    },
+                    onCloseCodes = { codesOpen = false },
                     onPress = viewModel::press,
                     onBackspace = viewModel::backspace,
                     onClear = viewModel::clear,
@@ -245,6 +327,25 @@ fun PhoneRoute(
                 }
             }
         }
+    }
+
+    codeRun?.let { run ->
+        CodeRunSheet(
+            run = run,
+            onChooseSim = { sim -> runChecked(run.code, sim) },
+            onRetry = { runChecked(run.code, (run as? CodeRun.Done)?.sim) },
+            onSystemDialog = { execute(run.code, (run as? CodeRun.Done)?.sim, systemDialog = true) },
+            onOpenSystemDialer = {
+                if (!CodeRunner.openInSystemDialer(context, run.code)) {
+                    Toast.makeText(context, R.string.cr_no_system_dialer, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onSaveNumber = { sim, number ->
+                onSaveSimNumber(sim.slot, number)
+                Toast.makeText(context, context.getString(R.string.cr_number_saved, sim.slot + 1), Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { codeRun = null },
+        )
     }
 }
 
@@ -381,10 +482,45 @@ private fun EditableNumber(
     )
 }
 
+/** Botón «Códigos»: píldora con texto si no hay número; solo el icono si lo hay. */
+@Composable
+private fun CodesButton(open: Boolean, compact: Boolean, onClick: () -> Unit) {
+    val bg by animateColorAsState(
+        if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+        label = "boton-codigos",
+    )
+    val fg by animateColorAsState(
+        if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+        label = "boton-codigos-texto",
+    )
+    Surface(
+        shape = CircleShape,
+        color = bg,
+        contentColor = fg,
+        modifier = Modifier.height(40.dp).clip(CircleShape).clickable(onClick = onClick).testTag("boton_codigos")
+            .semantics { contentDescription = "Códigos" },
+    ) {
+        Row(
+            Modifier.animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Pin, null, Modifier.size(20.dp))
+            if (!compact) {
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.cp_button), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Keypad(
     state: DialerState,
+    codesOpen: Boolean,
+    onToggleCodes: () -> Unit,
+    codesPanel: @Composable (Modifier) -> Unit,
+    onCloseCodes: () -> Unit,
     onPress: (Char) -> Unit,
     onBackspace: () -> Unit,
     onClear: () -> Unit,
@@ -400,8 +536,11 @@ private fun Keypad(
     val haptics = LocalHapticFeedback.current
     val clipboardHasText = rememberClipboardHasText()
     Column(Modifier.fillMaxSize()) {
-        // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 4.dp)) {
+        // Zona superior flexible: coincidencias y, encima, el panel «Códigos» (nunca tapa el
+        // teclado). El teclado queda siempre anclado abajo.
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        val panelMax = maxHeight
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp)) {
             itemsIndexed(state.matches, key = { _, c -> c.id }) { index, c ->
                 Column(
                     Modifier
@@ -419,12 +558,37 @@ private fun Keypad(
                 }
             }
         }
+        // Tocar fuera del panel lo cierra.
+        if (codesOpen) {
+            Box(
+                Modifier.fillMaxSize().clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onCloseCodes,
+                ),
+            )
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = codesOpen,
+            modifier = Modifier.align(Alignment.BottomStart),
+            // Se despliega desde el botón «Códigos» (abajo a la izquierda).
+            enter = fadeIn(tween(160)) + scaleIn(
+                spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                initialScale = 0.6f,
+                transformOrigin = TransformOrigin(0.08f, 1f),
+            ),
+            exit = fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 0.7f, transformOrigin = TransformOrigin(0.08f, 1f)),
+        ) {
+            codesPanel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().heightIn(max = panelMax - 8.dp))
+        }
+        }
 
         // Número: mantener pulsado para pegar. Vacío y con algo copiado: botón «Pegar».
         Row(
-            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 24.dp),
+            Modifier.fillMaxWidth().height(64.dp).padding(start = 12.dp, end = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            CodesButton(open = codesOpen, compact = state.number.isNotEmpty(), onClick = onToggleCodes)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 AnimatedContent(
                     targetState = state.number.isEmpty() && clipboardHasText,
@@ -514,6 +678,7 @@ private fun Keypad(
                                 .combinedClickable(
                                     onClick = {
                                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        if (codesOpen) onCloseCodes()
                                         onPress(digit)
                                     },
                                     onLongClick = {

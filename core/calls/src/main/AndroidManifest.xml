@@ -27,6 +27,14 @@
     -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+    <!-- Para ofrecer «Abrir en el marcador del sistema» con un código (visibilidad de paquetes). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+    </queries>
+
     <application>
         <!--
           Servicio que Android enlaza cuando Nexora es la app de teléfono predeterminada.
