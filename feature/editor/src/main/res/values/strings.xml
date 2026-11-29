@@ -14,7 +14,7 @@
     <string name="e_save_in">Guardar en</string>
     <string name="e_account_local">Solo en este teléfono</string>
     <string name="e_given">Nombre</string>
-    <string name="e_family">Apellido</string>
+    <string name="e_family">Apellidos</string>
     <string name="e_more_name">Más campos de nombre</string>
     <string name="e_prefix">Prefijo (Dr., Lic.)</string>
     <string name="e_middle">Segundo nombre</string>
@@ -53,4 +53,23 @@
     <string name="label_birthday">Cumpleaños</string>
     <string name="label_anniversary">Aniversario</string>
     <string name="label_other">Otro</string>
+    <string name="e_photo_add">Añadir foto</string>
+    <string name="e_photo_change">Cambiar foto</string>
+    <string name="e_name_section">Nombre</string>
+    <string name="e_more_info">Más información</string>
+    <string name="e_work">Trabajo</string>
+    <string name="e_country_title">País o región</string>
+    <string name="e_country_search">Buscar país, prefijo (+504) o código (HN)</string>
+    <string name="e_country_none">No hay ningún país con ese nombre o prefijo</string>
+    <string name="e_country_choose">Elegir país (ahora %1$s)</string>
+    <string name="e_phone_invalid">No es un número válido en %1$s</string>
+    <string name="e_kind_mobile">Móvil</string>
+    <string name="e_kind_fixed">Fijo</string>
+    <string name="e_kind_fixed_mobile">Fijo o móvil</string>
+    <string name="e_kind_toll_free">Gratuito</string>
+    <string name="e_kind_valid">Número válido</string>
+    <string name="e_dup_title">Este número ya está guardado</string>
+    <string name="e_dup_message">«%1$s» ya tiene el número %2$s. ¿Quieres abrir ese contacto o guardar este de todas formas?</string>
+    <string name="e_dup_save">Guardar igualmente</string>
+    <string name="e_dup_open">Abrir contacto</string>
 </resources>

@@ -10,6 +10,7 @@ import app.vinculo.core.model.AccountRef
 import app.vinculo.core.model.ContactDraft
 import app.vinculo.core.model.DraftField
 import app.vinculo.core.model.FieldLabel
+import app.vinculo.core.model.PhoneNumbers
 import app.vinculo.core.model.PhotoChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -40,6 +41,8 @@ sealed interface EditorEvent {
     data class Saved(val contactId: Long) : EditorEvent
     data class Failed(val reason: String) : EditorEvent
     data object Empty : EditorEvent
+    /** Ya hay un contacto con ese número: se pregunta antes de crear un duplicado. */
+    data class Duplicate(val name: String, val contactId: Long, val number: String) : EditorEvent
 }
 
 class EditorViewModel(
@@ -47,7 +50,12 @@ class EditorViewModel(
     private val resolver: ContentResolver,
     private val contactId: Long?,
     prefill: Prefill,
+    /** Contacto que ya tiene ese número (id y nombre), para evitar duplicados. */
+    private val findByNumber: suspend (String) -> Pair<Long, String>? = { null },
 ) : ViewModel() {
+
+    /** Números tal como estaban guardados: no se tocan si el usuario no los cambia. */
+    private var originalPhones: Set<String> = emptySet()
 
     private val _state = MutableStateFlow(EditorUiState())
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
@@ -58,6 +66,7 @@ class EditorViewModel(
     init {
         viewModelScope.launch {
             val existing = contactId?.let { repository.loadDraft(it) }
+            originalPhones = existing?.phones?.map { it.value }?.toSet().orEmpty()
             val accounts = if (existing == null) repository.writableAccounts() else emptyList()
             var draft = existing ?: ContactDraft(account = accounts.firstOrNull() ?: AccountRef.Local)
             // Lo que trae la otra app se añade sin pisar lo existente.
@@ -139,14 +148,34 @@ class EditorViewModel(
 
     fun removePhoto() = edit { it.copy(photoChange = PhotoChange.Remove) }
 
-    fun save() {
-        val draft = _state.value.draft
-        if (draft.isEmpty) {
+    /**
+     * Guarda. Los números nuevos o cambiados se guardan en E.164 (+50499643422) si son
+     * válidos; los que el usuario no tocó se quedan como estaban. Con [force] = false se
+     * comprueba antes que ningún otro contacto tenga ya ese número.
+     */
+    fun save(force: Boolean = false) {
+        val current = _state.value.draft
+        if (current.isEmpty) {
             _events.tryEmit(EditorEvent.Empty)
             return
         }
+        val draft = current.copy(
+            phones = current.phones.map { f ->
+                if (f.value in originalPhones) f else f.copy(value = PhoneNumbers.toE164(f.value) ?: f.value.trim())
+            },
+        )
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
+            if (!force) {
+                val duplicate = draft.phones.filter { it.value !in originalPhones }.firstNotNullOfOrNull { f ->
+                    findByNumber(f.value)?.takeIf { it.first != contactId }?.let { EditorEvent.Duplicate(it.second, it.first, f.value) }
+                }
+                if (duplicate != null) {
+                    _state.update { it.copy(saving = false) }
+                    _events.tryEmit(duplicate)
+                    return@launch
+                }
+            }
             val result = repository.save(draft)
             _state.update { it.copy(saving = false) }
             result.fold(

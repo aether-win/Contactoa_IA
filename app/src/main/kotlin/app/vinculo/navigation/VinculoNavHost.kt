@@ -311,7 +311,11 @@ fun VinculoNavHost(
                 val id = entry.long("id")
                 val prefill = Prefill(entry.string("nombre"), entry.string("tel"), entry.string("correo"))
                 val vm: EditorViewModel = viewModel(factory = viewModelFactory {
-                    initializer { EditorViewModel(container.contactsRepository, context.contentResolver, id, prefill) }
+                    initializer {
+                        EditorViewModel(container.contactsRepository, context.contentResolver, id, prefill) { number ->
+                            app.vinculo.core.data.PhoneLookup.get(context).find(number)?.let { it.contactId to it.name }
+                        }
+                    }
                 })
                 EditorRoute(
                     viewModel = vm,

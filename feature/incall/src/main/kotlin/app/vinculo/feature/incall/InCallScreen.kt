@@ -482,11 +482,11 @@ private fun ControlGrid(call: CallInfo, other: CallInfo?, audio: AudioInfo, onKe
         verticalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 26.dp),
     ) {
         ControlRow {
-            ToggleButton(Icons.Rounded.MicOff, stringResource(R.string.i_mute), checked = audio.muted) { CallManager.setMuted(!audio.muted) }
-            ToggleButton(Icons.Rounded.Dialpad, stringResource(R.string.i_keypad), checked = false, onClick = onKeypad)
+            ToggleButton(Icons.Rounded.MicOff, stringResource(R.string.i_mute), checked = audio.muted, modifier = Modifier.weight(1f)) { CallManager.setMuted(!audio.muted) }
+            ToggleButton(Icons.Rounded.Dialpad, stringResource(R.string.i_keypad), checked = false, modifier = Modifier.weight(1f), onClick = onKeypad)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 if (hasExternalAudio) {
-                    ToggleButton(routeIcon, stringResource(R.string.i_audio), checked = audio.route != CallAudioState.ROUTE_EARPIECE, weighted = false) { routeMenu = true }
+                    ToggleButton(routeIcon, stringResource(R.string.i_audio), checked = audio.route != CallAudioState.ROUTE_EARPIECE) { routeMenu = true }
                     DropdownMenu(expanded = routeMenu, onDismissRequest = { routeMenu = false }) {
                         listOf(
                             CallAudioState.ROUTE_EARPIECE to (R.string.i_route_earpiece to Icons.Rounded.PhoneInTalk),
@@ -504,7 +504,7 @@ private fun ControlGrid(call: CallInfo, other: CallInfo?, audio: AudioInfo, onKe
                 } else {
                     ToggleButton(
                         Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.i_speaker),
-                        checked = audio.route == CallAudioState.ROUTE_SPEAKER, weighted = false,
+                        checked = audio.route == CallAudioState.ROUTE_SPEAKER,
                     ) { CallManager.toggleSpeaker() }
                 }
             }
@@ -512,15 +512,15 @@ private fun ControlGrid(call: CallInfo, other: CallInfo?, audio: AudioInfo, onKe
         ControlRow {
             ToggleButton(
                 Icons.Rounded.Pause, stringResource(R.string.i_hold),
-                checked = call.phase == CallPhase.Holding, enabled = call.canHold,
+                checked = call.phase == CallPhase.Holding, enabled = call.canHold, modifier = Modifier.weight(1f),
             ) { CallManager.setHold(call.id, call.phase != CallPhase.Holding) }
             if (other != null) {
-                ToggleButton(Icons.Rounded.SwapCalls, stringResource(R.string.i_swap), checked = false) { CallManager.swap() }
-                ToggleButton(Icons.Rounded.CallMerge, stringResource(R.string.i_merge), checked = false, enabled = call.canMerge) { CallManager.merge() }
+                ToggleButton(Icons.Rounded.SwapCalls, stringResource(R.string.i_swap), checked = false, modifier = Modifier.weight(1f)) { CallManager.swap() }
+                ToggleButton(Icons.Rounded.CallMerge, stringResource(R.string.i_merge), checked = false, enabled = call.canMerge, modifier = Modifier.weight(1f)) { CallManager.merge() }
             } else {
-                ToggleButton(Icons.Rounded.AddIcCall, stringResource(R.string.i_add_call), checked = false, onClick = onAddCall)
+                ToggleButton(Icons.Rounded.AddIcCall, stringResource(R.string.i_add_call), checked = false, modifier = Modifier.weight(1f), onClick = onAddCall)
                 // Escribir un SMS a quien está al teléfono sin colgar (se abre el chat de Nexora).
-                ToggleButton(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.i_message), checked = false, enabled = call.number.isNotBlank()) {
+                ToggleButton(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.i_message), checked = false, enabled = call.number.isNotBlank(), modifier = Modifier.weight(1f)) {
                     runCatching {
                         context.startActivity(
                             Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", call.number, null))
@@ -575,12 +575,12 @@ private fun DtmfKeypad(onDigit: (Char) -> Unit, callId: String) {
 // ---------------------------------------------------------------------- botones
 
 @Composable
-private fun RowScope.ToggleButton(
+private fun ToggleButton(
     icon: ImageVector,
     label: String,
     checked: Boolean,
     enabled: Boolean = true,
-    weighted: Boolean = true,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val background by animateColorAsState(
@@ -594,7 +594,7 @@ private fun RowScope.ToggleButton(
     val size = if (LocalCompact.current) 56.dp else 64.dp
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = if (weighted) Modifier.weight(1f) else Modifier,
+        modifier = modifier,
     ) {
         Box(
             Modifier

@@ -111,6 +111,11 @@ object PhoneNumbers {
         return if (out.count(Char::isDigit) == clean.length) out else clean
     }
 
+    /** Número móvil de ejemplo del país (dígitos nacionales), para el texto de ayuda. */
+    fun exampleNational(region: String): String = runCatching {
+        util.getExampleNumberForType(region, PhoneNumberType.MOBILE)?.let(util::getNationalSignificantNumber)
+    }.getOrNull().orEmpty()
+
     /** Posición en el texto formateado tras [digitCount] dígitos. */
     fun formattedOffset(formatted: String, digitCount: Int): Int {
         if (digitCount <= 0) return 0
