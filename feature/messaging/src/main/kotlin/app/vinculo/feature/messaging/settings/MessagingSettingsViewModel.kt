@@ -55,6 +55,8 @@ class MessagingSettingsViewModel(
     fun setPreview(v: Boolean) = viewModelScope.launch { settings.setNotificationPreview(v) }
     fun setLock(v: Boolean) = viewModelScope.launch { settings.setLockMessaging(v) }
     fun setMyNumber(v: String) = viewModelScope.launch { settings.setMyNumber(v) }
+    fun setOtpDetection(v: Boolean) = viewModelScope.launch { settings.setOtpDetection(v) }
+    fun setOtpOtherApps(v: Boolean) = viewModelScope.launch { settings.setOtpOtherApps(v) }
 
     private val _detectedNumber = MutableSharedFlow<String?>(extraBufferCapacity = 1)
     /** Resultado de «Leer de la SIM»: el número, o null si la SIM no lo tiene guardado. */

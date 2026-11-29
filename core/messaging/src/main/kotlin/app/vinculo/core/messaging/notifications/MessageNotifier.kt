@@ -6,8 +6,21 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.StyleSpan
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.drawable.IconCompat
+import app.vinculo.core.data.AppSettings
+import app.vinculo.core.data.ToneKind
+import app.vinculo.core.data.Tones
+import app.vinculo.core.messaging.otp.OtpCodes
+import app.vinculo.core.model.OtpDetector
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
@@ -31,22 +44,66 @@ class MessageNotifier(
 ) {
     private val app = context.applicationContext
     private val manager = NotificationManagerCompat.from(app)
+    private val tones = Tones(app)
 
     init {
-        createChannels()
+        createAlertChannel()
     }
 
+    private fun createAlertChannel() {
+        app.getSystemService(NotificationManager::class.java)?.createNotificationChannel(
+            NotificationChannel(CHANNEL_ALERTS, app.getString(R.string.msg_channel_alerts), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+    }
+
+    /** Canal de mensajes con el tono predeterminado de Android. */
     private fun createChannels() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val system = app.getSystemService(NotificationManager::class.java) ?: return
         system.createNotificationChannel(
             NotificationChannel(CHANNEL_MESSAGES, app.getString(R.string.msg_channel_name), NotificationManager.IMPORTANCE_HIGH)
                 .apply { description = app.getString(R.string.msg_channel_description) },
         )
-        system.createNotificationChannel(
-            NotificationChannel(CHANNEL_ALERTS, app.getString(R.string.msg_channel_alerts), NotificationManager.IMPORTANCE_DEFAULT),
-        )
     }
+
+    /**
+     * Canal de mensajes con el tono elegido. El sonido de un canal no se puede cambiar una vez
+     * creado, así que cada tono tiene su propio canal y se borran los anteriores.
+     */
+    private fun messageChannel(s: AppSettings): String {
+        val tone = s.messageTone
+        if (tone.isBlank()) {
+            removeOtherMessageChannels(CHANNEL_MESSAGES)
+            createChannels()
+            return CHANNEL_MESSAGES
+        }
+        val id = CHANNEL_MESSAGES + "_" + Integer.toHexString(tone.hashCode())
+        val system = app.getSystemService(NotificationManager::class.java) ?: return CHANNEL_MESSAGES
+        val uri = tones.resolve(tone, ToneKind.Message)
+        if (system.getNotificationChannel(id) == null) {
+            system.createNotificationChannel(
+                NotificationChannel(id, app.getString(R.string.msg_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
+                    description = app.getString(R.string.msg_channel_description)
+                    setSound(uri, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    enableVibration(true)
+                },
+            )
+            removeOtherMessageChannels(id)
+        }
+        uri?.let(tones::grantToSystem) // el permiso de lectura del tono propio se pierde al reiniciar
+        return id
+    }
+
+    private fun removeOtherMessageChannels(keep: String) {
+        val system = app.getSystemService(NotificationManager::class.java) ?: return
+        system.notificationChannels.filter { it.id.startsWith(CHANNEL_MESSAGES) && it.id != keep }.forEach {
+            runCatching { system.deleteNotificationChannel(it.id) }
+        }
+    }
+
+    /** Foto del contacto para la notificación (Person), si tiene. */
+    private fun photoIcon(uri: String?): IconCompat? = uri?.let {
+        runCatching { app.contentResolver.openInputStream(Uri.parse(it))?.use(BitmapFactory::decodeStream) }.getOrNull()
+    }?.let(IconCompat::createWithBitmap)
 
     /** Muestra (o actualiza) la notificación del hilo con sus mensajes sin leer. */
     suspend fun notifyThread(threadId: Long) {
@@ -57,9 +114,15 @@ class MessageNotifier(
             return
         }
         // Conversación protegida o vista previa desactivada: no se muestra ni remitente ni texto.
-        val hidden = meta.get(threadId)?.locked == true || !settings.settings.first().notificationPreview
+        val current = settings.settings.first()
+        val channel = messageChannel(current)
+        val locked = meta.get(threadId)?.locked == true
+        val hidden = locked || !current.notificationPreview
+        // Código de verificación en el último mensaje (nunca en conversaciones protegidas).
+        val otp = if (current.otpDetection && !locked) OtpDetector.detect(unread.last().body) else null
+        otp?.let { OtpCodes.seenRecently(it.code) }
         if (hidden) {
-            val discreet = NotificationCompat.Builder(app, CHANNEL_MESSAGES)
+            val discreet = NotificationCompat.Builder(app, channel)
                 .setSmallIcon(R.drawable.ic_stat_message)
                 .setContentTitle(app.getString(R.string.msg_channel_name))
                 .setContentText(app.resources.getQuantityString(R.plurals.msg_new_count, unread.size, unread.size))
@@ -67,6 +130,7 @@ class MessageNotifier(
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(openThreadIntent(threadId))
+                .apply { otp?.let { addAction(copyAction(threadId, it.code, withCode = false)) } }
                 .build()
             post(threadId.toInt(), discreet)
             return
@@ -77,17 +141,24 @@ class MessageNotifier(
         val senders = HashMap<String, Person>()
         unread.forEach { message ->
             val person = senders.getOrPut(message.address) {
-                val name = lookup.findBlocking(message.address)?.name ?: message.address
-                Person.Builder().setName(name).setKey(message.address).build()
+                val match = lookup.findBlocking(message.address)
+                Person.Builder().setName(match?.name ?: message.address).setKey(message.address)
+                    .apply { photoIcon(match?.photoThumbUri)?.let(::setIcon) }
+                    .build()
             }
-            val text = message.body.ifBlank { "📎" }
+            val body = message.body.ifBlank { "📎" }
+            // El código se resalta en negrita dentro del mensaje.
+            val text: CharSequence = if (otp != null && message === unread.last() && otp.end <= body.length) {
+                SpannableString(body).apply { setSpan(StyleSpan(Typeface.BOLD), otp.start, otp.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+            } else body
             style.addMessage(text, message.date, person)
         }
         if (senders.size > 1) style.isGroupConversation = true
 
-        val notification = NotificationCompat.Builder(app, CHANNEL_MESSAGES)
+        val notification = NotificationCompat.Builder(app, channel)
             .setSmallIcon(R.drawable.ic_stat_message)
             .setStyle(style)
+            .apply { otp?.let { setSubText(app.getString(R.string.otp_title, it.code)) } }
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -96,6 +167,8 @@ class MessageNotifier(
             // Contenido oculto en la pantalla de bloqueo: solo se ve "Mensajes".
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(openThreadIntent(threadId))
+            // «Copiar código» va primero: es lo que se quiere hacer con un SMS de verificación.
+            .apply { otp?.let { addAction(copyAction(threadId, it.code, withCode = true)) } }
             .addAction(replyAction(threadId, choices))
             .addAction(markReadAction(threadId))
             .build()
@@ -172,6 +245,13 @@ class MessageNotifier(
             .addRemoteInput(input)
             .setAllowGeneratedReplies(true)
             .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY)
+            .setShowsUserInterface(false)
+            .build()
+    }
+
+    private fun copyAction(threadId: Long, code: String, withCode: Boolean): NotificationCompat.Action {
+        val label = if (withCode) app.getString(R.string.otp_copy_code, code) else app.getString(R.string.otp_copy)
+        return NotificationCompat.Action.Builder(R.drawable.ic_stat_message, label, OtpCodes.copyIntent(app, code, threadId.toInt()))
             .setShowsUserInterface(false)
             .build()
     }

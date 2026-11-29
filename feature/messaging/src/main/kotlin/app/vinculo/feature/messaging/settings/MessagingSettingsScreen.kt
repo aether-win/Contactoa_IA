@@ -10,6 +10,10 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Password
+import app.vinculo.core.messaging.otp.OtpListenerStatus
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.AppSettingsAlt
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -77,7 +81,13 @@ private enum class PasswordFor { Export, Restore }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> Unit) {
+fun MessagingSettingsRoute(
+    viewModel: MessagingSettingsViewModel,
+    onBack: () -> Unit,
+    onOpenTone: () -> Unit = {},
+    /** Ajustes de Android de «Acceso a notificaciones» (códigos de otras apps). */
+    onOpenOtpAccess: () -> Unit = {},
+) {
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     val replies by viewModel.quickReplies.collectAsStateWithLifecycle()
     val blocked by viewModel.blocked.collectAsStateWithLifecycle()
@@ -92,7 +102,12 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
     // Estado del funcionamiento en segundo plano; se vuelve a leer al volver de los ajustes del sistema.
     var batteryFree by remember { mutableStateOf(ignoresBatteryOptimizations(context)) }
     var exactAlarms by remember { mutableStateOf(ExactSchedule.canUseExact(context)) }
+    var listenerOn by remember { mutableStateOf(OtpListenerStatus.isEnabled(context)) }
+    val toneName = remember(settings.messageTone, settings.customTones) {
+        app.vinculo.core.data.Tones(context).titleOf(settings.messageTone, app.vinculo.core.data.ToneKind.Message, settings.customTones)
+    }
     LifecycleResumeEffect(Unit) {
+        listenerOn = OtpListenerStatus.isEnabled(context)
         batteryFree = ignoresBatteryOptimizations(context)
         exactAlarms = ExactSchedule.canUseExact(context)
         onPauseOrDispose { }
@@ -157,6 +172,38 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                         supportingContent = {
                             Text(settings.myNumber.ifBlank { stringResource(R.string.m_my_number_empty) } + "\n" + stringResource(R.string.m_my_number_hint))
                         },
+                    )
+                }
+            }
+            item {
+                SectionCard(stringResource(R.string.s_sound_codes)) {
+                    ListItem(
+                        modifier = Modifier.clickable(onClick = onOpenTone),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { Icon(Icons.Rounded.MusicNote, null) },
+                        headlineContent = { Text(stringResource(R.string.s_tone)) },
+                        supportingContent = {
+                            Text(
+                                when {
+                                    settings.messageTone == app.vinculo.core.data.AppSettings.SILENT_TONE -> stringResource(R.string.s_tone_silent)
+                                    toneName != null -> toneName
+                                    else -> stringResource(R.string.s_tone_default)
+                                },
+                            )
+                        },
+                    )
+                    ToggleRow(Icons.Rounded.Password, R.string.s_otp, R.string.s_otp_hint, settings.otpDetection, viewModel::setOtpDetection)
+                    ListItem(
+                        modifier = Modifier.clickable(onClick = onOpenOtpAccess),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { Icon(Icons.Rounded.Apps, null) },
+                        headlineContent = { Text(stringResource(R.string.s_otp_others)) },
+                        supportingContent = {
+                            Text(stringResource(if (listenerOn) R.string.s_otp_others_on else R.string.s_otp_others_off) + "\n" + stringResource(R.string.s_otp_others_hint))
+                        },
+                        trailingContent = if (listenerOn) {
+                            { Switch(checked = settings.otpOtherApps, onCheckedChange = viewModel::setOtpOtherApps) }
+                        } else null,
                     )
                 }
             }
