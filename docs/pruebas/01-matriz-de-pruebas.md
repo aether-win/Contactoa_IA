@@ -105,12 +105,15 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | Cabecera grande | Se pliega al desplazar y vuelve al subir, en las 3 pestañas | ❌ |
 
 ## 5. Pantalla de llamada (ADR-0014)
+
+**Última ejecución en emulador (`560d455`):** 11 correctas, 0 fallidas, sin cierres. La prueba detectó que en pantallas bajas los botones quedaban cortados; se hizo adaptable.
+
 | Caso | Tipo | Estado |
 |---|---|---|
-| Entrante: «Llamada entrante», Contestar, Rechazar, Responder con mensaje | UI (`LlamadaTest`) | ver última ejecución |
-| En curso: Silencio, Teclado, Altavoz, Espera, Colgar y cronómetro | UI (`LlamadaTest`) | ver última ejecución |
-| Sin llamadas: «Llamada finalizada» | UI (`LlamadaTest`) | ver última ejecución |
-| Llamada real saliente en el emulador: Nexora como app de teléfono → aparece su pantalla → colgar | Instr. (`LlamadaTest`) | ver última ejecución |
+| Entrante: «Llamada entrante», Contestar, Rechazar, Responder con mensaje | UI (`LlamadaTest`) | ✅ API 34 (`560d455`) |
+| En curso: Silencio, Teclado, Altavoz, Espera, Colgar y cronómetro | UI (`LlamadaTest`) | ✅ API 34 (`560d455`) |
+| Sin llamadas: «Llamada finalizada» | UI (`LlamadaTest`) | ✅ API 34 (`560d455`) |
+| Llamada real saliente en el emulador: Nexora como app de teléfono → aparece su pantalla → colgar | Instr. (`LlamadaTest`) | ✅ API 34 (`560d455`) |
 | Llamada entrante con el teléfono bloqueado (pantalla completa) | Manual | ❌ |
 | Bluetooth y auriculares con cable | Manual | ❌ |
 | Llamada en espera, cambiar y unir (según operador) | Manual | ❌ |

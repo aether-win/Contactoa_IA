@@ -12,7 +12,7 @@ Contactos, teléfono y mensajes SMS/MMS en una sola app Android, nativa, moderna
 **Compila sin errores** en GitHub Actions (rama `nexora`): APK de depuración sin permiso `INTERNET`, 94 pruebas JVM y pruebas instrumentadas/UI en emulador. **Falta probarlo en un teléfono real** con SIM y operador. Ver `docs/pruebas/01-matriz-de-pruebas.md` y `docs/04-hoja-de-ruta.md`.
 
 ## Qué hace
-**Teléfono** · marcador con búsqueda T9, registro de llamadas agrupado, llamada directa o por el marcador del sistema.
+**Teléfono** · marcador con búsqueda T9, cursor y pegar número; registro de llamadas agrupado; **app de teléfono predeterminada opcional** con pantalla de llamada propia (contestar, rechazar con mensaje, silencio, altavoz/Bluetooth, espera, cambiar/unir, teclado, SIM).
 **Contactos** · lista con índice alfabético, búsqueda, favoritos, ficha con acciones rápidas y apps de mensajería (WhatsApp, Telegram…), editor propio (varios teléfonos, correos, direcciones, webs, fechas, foto), grupos, importar/exportar vCard (formato propio), compartir contacto, detección y unión de duplicados, atiende los *intents* del sistema (ver, crear, editar, añadir a contacto, elegir contacto).
 **Mensajes** · app de SMS/MMS predeterminada: SMS y MMS reales con la SIM elegida, estados de envío y entrega, grupos MMS, fotos/vídeo/audio/archivos con visor y reproductor, borradores, programados, archivar, fijar, proteger con huella, bloquear remitentes (lista del sistema), respuestas rápidas, respuesta desde la notificación, búsqueda, copia de seguridad cifrada opcional.
 **Ajustes** · compartidos: tema claro/oscuro/AMOLED, cuatro paletas, colores dinámicos, licencias.
