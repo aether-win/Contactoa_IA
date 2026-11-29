@@ -13,19 +13,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
-/** Esquinas generosas: rasgo distintivo de la identidad visual (NEXORA). */
+/** Esquinas generosas: rasgo distintivo de la identidad visual (Nexora). */
 private val VinculoShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(26.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )
 
 private val VinculoTypography = Typography().run {
     copy(
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+        // Títulos grandes de cabecera (expandida), más presentes, al estilo de una cabecera para una mano.
+        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 40.sp),
         headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold),
         titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold),
         titleMedium = titleMedium.copy(fontWeight = FontWeight.Medium),

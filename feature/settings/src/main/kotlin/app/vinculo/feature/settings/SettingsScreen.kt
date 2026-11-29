@@ -55,6 +55,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import app.vinculo.core.designsystem.component.NexoraScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -127,12 +128,13 @@ fun SettingsRoute(
         LaunchedEffect(m) { Toast.makeText(context, text, Toast.LENGTH_LONG).show(); lastMessage = null }
     }
 
+    // Cabecera grande de Nexora (se pliega al desplazar).
+    NexoraScreen(title = stringResource(R.string.st_title)) { screenPadding ->
     LazyColumn(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
-        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier.fillMaxSize().padding(screenPadding),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(stringResource(R.string.st_title), style = MaterialTheme.typography.headlineMedium) }
         progress?.let { done ->
             item {
                 Column {
@@ -212,12 +214,13 @@ fun SettingsRoute(
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     leadingContent = { Icon(Icons.Rounded.Info, null) },
-                    headlineContent = { Text("NEXORA · " + stringResource(R.string.st_version, versionName)) },
+                    headlineContent = { Text("Nexora · " + stringResource(R.string.st_version, versionName)) },
                     supportingContent = { Text(stringResource(R.string.st_privacy)) },
                 )
                 Action(Icons.Rounded.Gavel, R.string.st_licenses, null) { showLicenses = true }
             }
         }
+    }
     }
 
     if (showLicenses) {

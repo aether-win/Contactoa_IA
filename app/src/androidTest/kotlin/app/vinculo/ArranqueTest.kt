@@ -3,6 +3,8 @@ package app.vinculo
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -52,7 +54,8 @@ class ArranqueTest {
         // Con permiso, se ve la navegación principal.
         compose.waitUntil(15_000) { visible(texto(R.string.nav_contacts)) }
         listOf(R.string.nav_phone, R.string.nav_messages, R.string.nav_settings, R.string.nav_contacts).forEach { tab ->
-            compose.onNodeWithText(texto(tab)).performClick()
+            // El título de cada pantalla repite el nombre de la pestaña: se pulsa el elemento pulsable.
+            compose.onAllNodes(hasText(texto(tab)) and hasClickAction())[0].performClick()
             compose.waitForIdle()
             Thread.sleep(1_500) // deja tiempo a cargas asíncronas (contactos, registro, ajustes)
             compose.waitForIdle()

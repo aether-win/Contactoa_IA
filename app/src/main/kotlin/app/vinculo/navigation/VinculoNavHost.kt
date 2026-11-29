@@ -2,6 +2,9 @@ package app.vinculo.navigation
 
 import android.net.Uri
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -206,10 +209,11 @@ fun VinculoNavHost(
             navController = nav,
             startDestination = Routes.CONTACTS,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            enterTransition = { fadeIn() + slideInHorizontally { it / 6 } },
-            exitTransition = { fadeOut() },
-            popEnterTransition = { fadeIn() },
-            popExitTransition = { fadeOut() + slideOutHorizontally { it / 6 } },
+            // Transiciones suaves: entrada con leve escala y desvanecido; salida rápida.
+            enterTransition = { fadeIn(tween(240)) + scaleIn(tween(240), initialScale = 0.96f) },
+            exitTransition = { fadeOut(tween(160)) },
+            popEnterTransition = { fadeIn(tween(220)) },
+            popExitTransition = { fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.96f) },
         ) {
             // ------------------------------------------------------------ Teléfono
             composable(Routes.PHONE) {

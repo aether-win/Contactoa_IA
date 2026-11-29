@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Sin permiso INTERNET (promesa de NEXORA): contactos y mensajes nunca salen del dispositivo. -->
+    <!-- Sin permiso INTERNET (promesa de Nexora): contactos y mensajes nunca salen del dispositivo. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
 

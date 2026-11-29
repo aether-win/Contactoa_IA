@@ -9,6 +9,19 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import app.vinculo.core.designsystem.component.NexoraGroupDivider
+import app.vinculo.core.designsystem.component.NexoraGroupHeader
+import app.vinculo.core.designsystem.component.NexoraScreen
+import app.vinculo.core.designsystem.component.nexoraGroupItem
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -170,6 +183,7 @@ private fun shareVcard(context: Context, vcard: String) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactsScreen(
     state: ContactsUiState,
@@ -189,126 +203,87 @@ fun ContactsScreen(
 ) {
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    val selecting = selection.isNotEmpty()
 
-    Scaffold(
-        topBar = {
-            if (selection.isEmpty()) {
-                ContactsHeader(state, onQueryChange, onTabChange, onOpenAppearance, onOpenGroups)
-            } else {
-                SelectionBar(
-                    count = selection.size,
-                    onClose = onClearSelection,
-                    onSelectAll = onSelectAll,
-                    onFavorite = onFavoriteSelected,
-                    onShare = onShareSelected,
-                    onDelete = onDeleteSelected,
-                )
+    // Misma cabecera en modo normal y en selección: solo cambian el texto y las acciones,
+    // así la lista no se mueve al seleccionar.
+    NexoraScreen(
+        title = stringResource(R.string.contacts_screen_title),
+        selectionTitle = if (selecting) stringResource(R.string.contacts_selected, selection.size) else null,
+        navigationIcon = {
+            AnimatedVisibility(visible = selecting, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                IconButton(onClick = onClearSelection) { Icon(Icons.Rounded.Close, stringResource(R.string.contacts_selection_close)) }
             }
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onCreateContact,
-                expanded = fabExpanded,
-                icon = { Icon(Icons.Rounded.PersonAdd, contentDescription = null) },
-                text = { Text(stringResource(R.string.contacts_new)) },
-            )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when {
-                state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                else -> AnimatedContent(
-                    targetState = state.tab,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    label = "pestaña",
-                ) { tab ->
-                    when (tab) {
-                        ContactsTab.All -> AllContacts(state, listState, onOpenContact, selection, onToggleSelection)
-                        ContactsTab.Favorites -> Favorites(state, onOpenContact)
+        actions = {
+            AnimatedContent(
+                targetState = selecting,
+                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                label = "acciones",
+            ) { inSelection ->
+                Row {
+                    if (inSelection) {
+                        IconButton(onClick = onSelectAll) { Icon(Icons.Rounded.SelectAll, stringResource(R.string.contacts_select_all)) }
+                        IconButton(onClick = onFavoriteSelected) { Icon(Icons.Rounded.Star, stringResource(R.string.contacts_favorite_selected)) }
+                        IconButton(onClick = onShareSelected) { Icon(Icons.Rounded.Share, stringResource(R.string.contacts_share_selected)) }
+                        IconButton(onClick = onDeleteSelected) { Icon(Icons.Rounded.Delete, stringResource(R.string.contacts_delete)) }
+                    } else {
+                        IconButton(onClick = onOpenGroups) { Icon(Icons.Rounded.Groups, stringResource(R.string.contacts_groups)) }
+                        IconButton(onClick = onOpenAppearance) { Icon(Icons.Rounded.Palette, stringResource(R.string.contacts_appearance)) }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun SelectionBar(
-    count: Int,
-    onClose: () -> Unit,
-    onSelectAll: () -> Unit,
-    onFavorite: () -> Unit,
-    onShare: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.contacts_selection_close)) }
-            Text(
-                stringResource(R.string.contacts_selected, count),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onSelectAll) { Icon(Icons.Rounded.SelectAll, stringResource(R.string.contacts_select_all)) }
-            IconButton(onClick = onFavorite) { Icon(Icons.Rounded.Star, stringResource(R.string.contacts_favorite_selected)) }
-            IconButton(onClick = onShare) { Icon(Icons.Rounded.Share, stringResource(R.string.contacts_share_selected)) }
-            IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, stringResource(R.string.contacts_delete)) }
-        }
-    }
-}
-
-@Composable
-private fun ContactsHeader(
-    state: ContactsUiState,
-    onQueryChange: (String) -> Unit,
-    onTabChange: (ContactsTab) -> Unit,
-    onOpenAppearance: () -> Unit,
-    onOpenGroups: () -> Unit,
-) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.contacts_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f),
+        },
+        floatingActionButton = {
+            AnimatedVisibility(visible = !selecting, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                ExtendedFloatingActionButton(
+                    onClick = onCreateContact,
+                    expanded = fabExpanded,
+                    icon = { Icon(Icons.Rounded.PersonAdd, contentDescription = null) },
+                    text = { Text(stringResource(R.string.contacts_new)) },
                 )
-                IconButton(onClick = onOpenGroups) {
-                    Icon(Icons.Rounded.Groups, contentDescription = stringResource(R.string.contacts_groups))
-                }
-                IconButton(onClick = onOpenAppearance) {
-                    Icon(Icons.Rounded.Palette, contentDescription = stringResource(R.string.contacts_appearance))
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Búsqueda y pestañas: fijas bajo la cabecera, también durante la selección.
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                VinculoSearchField(
+                    query = state.query,
+                    onQueryChange = onQueryChange,
+                    placeholder = stringResource(R.string.contacts_search_hint),
+                    clearDescription = stringResource(R.string.contacts_clear_search),
+                )
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    val tabs = listOf(
+                        ContactsTab.All to stringResource(R.string.contacts_tab_all, state.totalCount),
+                        ContactsTab.Favorites to stringResource(R.string.contacts_tab_favorites, state.favoriteCount),
+                    )
+                    tabs.forEachIndexed { index, (tab, label) ->
+                        SegmentedButton(
+                            selected = state.tab == tab,
+                            onClick = { onTabChange(tab) },
+                            shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
+                        ) { Text(label, maxLines = 1) }
+                    }
                 }
             }
-            VinculoSearchField(
-                query = state.query,
-                onQueryChange = onQueryChange,
-                placeholder = stringResource(R.string.contacts_search_hint),
-                clearDescription = stringResource(R.string.contacts_clear_search),
-            )
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val tabs = listOf(
-                    ContactsTab.All to stringResource(R.string.contacts_tab_all, state.totalCount),
-                    ContactsTab.Favorites to stringResource(R.string.contacts_tab_favorites, state.favoriteCount),
-                )
-                tabs.forEachIndexed { index, (tab, label) ->
-                    SegmentedButton(
-                        selected = state.tab == tab,
-                        onClick = { onTabChange(tab) },
-                        shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
-                    ) { Text(label, maxLines = 1) }
+            Box(Modifier.fillMaxSize()) {
+                when {
+                    state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    else -> AnimatedContent(
+                        targetState = state.tab,
+                        transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(150)) },
+                        label = "pestaña",
+                    ) { tab ->
+                        when (tab) {
+                            ContactsTab.All -> AllContacts(state, listState, onOpenContact, selection, onToggleSelection)
+                            ContactsTab.Favorites -> Favorites(state, onOpenContact)
+                        }
+                    }
                 }
             }
         }
@@ -354,19 +329,21 @@ private fun AllContacts(
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 8.dp, end = 4.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 104.dp),
         ) {
             state.sections.forEach { section ->
-                stickyHeader(key = "letra-${section.letter}") {
-                    LetterHeader(section.letter)
+                item(key = "letra-${section.letter}") {
+                    NexoraGroupHeader(section.letter.toString(), Modifier.animateItem())
                 }
-                items(section.contacts, key = { it.id }) { contact ->
+                itemsIndexed(section.contacts, key = { _, c -> c.id }) { index, contact ->
                     ContactRow(
                         contact = contact,
                         selected = contact.id in selection,
                         // Con selección activa, tocar marca o desmarca; si no, abre la ficha.
                         onClick = { if (selection.isEmpty()) onOpenContact(contact.id) else onToggleSelection(contact.id) },
                         onLongClick = { onToggleSelection(contact.id) },
+                        index = index,
+                        count = section.contacts.size,
                         modifier = Modifier.animateItem(),
                     )
                 }
@@ -376,23 +353,11 @@ private fun AllContacts(
             AlphabetIndex(
                 letters = state.sections.map { it.letter },
                 onLetterSelected = { letter ->
-                    letterIndex[letter]?.let { scope.launch { listState.scrollToItem(it) } }
+                    letterIndex[letter]?.let { scope.launch { listState.animateScrollToItem(it) } }
                 },
                 modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun LetterHeader(letter: Char) {
-    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Text(
-            letter.toString(),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 4.dp),
-        )
     }
 }
 
@@ -404,47 +369,62 @@ private fun ContactRow(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     onLongClick: () -> Unit = {},
+    index: Int = 0,
+    count: Int = 1,
 ) {
     val phone = contact.primaryPhone
-    ListItem(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.large)
+    val haptics = LocalHapticFeedback.current
+    Column(
+        modifier
+            .nexoraGroupItem(index, count, selected)
             .combinedClickable(
                 onClick = onClick,
-                onLongClick = onLongClick,
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLongClick()
+                },
                 onLongClickLabel = stringResource(R.string.contacts_select),
             )
             .semantics { this.selected = selected },
-        colors = ListItemDefaults.colors(
-            containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-        ),
-        leadingContent = {
-            if (selected) {
-                Icon(
-                    Icons.Rounded.CheckCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp),
-                )
-            } else {
-                ContactAvatar(contact.displayName, contact.photoThumbUri)
-            }
-        },
-        headlineContent = { Text(contact.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = if (phone != null) {
-            { Text(phone, maxLines = 1) }
-        } else null,
-        trailingContent = if (contact.isFavorite) {
-            {
-                Icon(
-                    Icons.Rounded.Star,
-                    contentDescription = stringResource(R.string.contacts_favorite),
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        } else null,
-    )
+    ) {
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            leadingContent = {
+                // El avatar gira suavemente a la marca de selección.
+                AnimatedContent(
+                    targetState = selected,
+                    transitionSpec = { (scaleIn(tween(180)) + fadeIn()) togetherWith (scaleOut(tween(120)) + fadeOut()) },
+                    label = "seleccion",
+                ) { isSelected ->
+                    if (isSelected) {
+                        Icon(
+                            Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp),
+                        )
+                    } else {
+                        ContactAvatar(contact.displayName, contact.photoThumbUri)
+                    }
+                }
+            },
+            headlineContent = { Text(contact.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingContent = if (phone != null) {
+                { Text(phone, maxLines = 1) }
+            } else null,
+            trailingContent = if (contact.isFavorite) {
+                {
+                    Icon(
+                        Icons.Rounded.Star,
+                        contentDescription = stringResource(R.string.contacts_favorite),
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            } else null,
+        )
+        NexoraGroupDivider(index, count)
+    }
 }
 
 @Composable

@@ -25,7 +25,7 @@ object CrashLog {
                 val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
                 val version = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()
                 file(app).writeText(
-                    "NEXORA $version · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · " +
+                    "Nexora $version · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · " +
                         "${Build.MANUFACTURER} ${Build.MODEL}\nHilo: ${thread.name}\n\n$trace",
                 )
             }

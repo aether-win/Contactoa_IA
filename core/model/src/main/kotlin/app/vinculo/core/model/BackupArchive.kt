@@ -37,7 +37,7 @@ object BackupArchive {
     }
 
     fun read(data: ByteArray): Archive {
-        if (!isArchive(data)) throw CorruptArchiveException("No es una copia de NEXORA")
+        if (!isArchive(data)) throw CorruptArchiveException("No es una copia de Nexora")
         var pos = MAGIC.size
         fun need(n: Int) { if (n < 0 || n > data.size - pos) throw CorruptArchiveException("Copia incompleta o dañada") }
         fun int(): Int {

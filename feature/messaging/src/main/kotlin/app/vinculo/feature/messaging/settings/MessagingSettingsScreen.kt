@@ -316,7 +316,7 @@ private fun ignoresBatteryOptimizations(context: Context): Boolean =
 private fun startSafely(context: Context, intent: Intent): Boolean =
     runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
 
-/** Pide quitar NEXORA de la optimización de batería; si ya está, abre la lista general. */
+/** Pide quitar Nexora de la optimización de batería; si ya está, abre la lista general. */
 private fun openBatterySettings(context: Context, alreadyFree: Boolean) {
     val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
     if (alreadyFree || !startSafely(context, direct)) {
@@ -324,7 +324,7 @@ private fun openBatterySettings(context: Context, alreadyFree: Boolean) {
     }
 }
 
-/** Android 12+: pantalla «Alarmas y recordatorios» de NEXORA. Antes no hace falta permiso. */
+/** Android 12+: pantalla «Alarmas y recordatorios» de Nexora. Antes no hace falta permiso. */
 private fun openExactAlarmSettings(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.vinculo.core.data.ContactsRepository
 import app.vinculo.core.data.SettingsRepository
 import app.vinculo.core.model.ContactSummary
+import app.vinculo.core.model.PhoneText
 import app.vinculo.core.model.T9
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,7 +15,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-data class DialerState(val number: String = "", val matches: List<ContactSummary> = emptyList())
+data class DialerState(
+    val number: String = "",
+    val matches: List<ContactSummary> = emptyList(),
+    /** Contacto que ya tiene exactamente este número (null = número no guardado). */
+    val savedAs: ContactSummary? = null,
+) {
+    /** Hay número suficiente para ofrecer guardarlo o escribirle. */
+    val hasDialableNumber: Boolean get() = PhoneText.digits(number).length >= 3
+}
 
 class PhoneViewModel(
     contacts: ContactsRepository,
@@ -26,11 +35,13 @@ class PhoneViewModel(
 
     val dialer: StateFlow<DialerState> = combine(contacts.observeContacts(), number) { all, n ->
         val digits = n.filter(Char::isDigit)
+        val saved = if (digits.length >= 3) all.firstOrNull { c -> c.primaryPhone?.let { PhoneText.sameNumber(it, n) } == true } else null
         DialerState(
             number = n,
             matches = if (digits.isEmpty()) emptyList() else all.filter { c ->
                 c.phoneDigits.contains(digits) || T9.encode(c.displayName).contains(digits)
-            }.take(20),
+            }.filterNot { it.id == saved?.id }.take(20),
+            savedAs = saved,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DialerState())
 
@@ -43,7 +54,14 @@ class PhoneViewModel(
     fun press(key: Char) { if (number.value.length < 32) number.value += key }
     fun backspace() { number.value = number.value.dropLast(1) }
     fun clear() { number.value = "" }
-    fun set(value: String) { number.value = value }
+    fun set(value: String) { number.value = PhoneText.sanitize(value) }
+
+    /** Pega un número copiado de otra app (WhatsApp, correo…). Devuelve false si no había número. */
+    fun paste(text: String?): Boolean {
+        val found = PhoneText.extractDialable(text) ?: return false
+        number.value = found
+        return true
+    }
 
     val current: String get() = number.value
 }

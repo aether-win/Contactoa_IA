@@ -1,6 +1,11 @@
 package app.vinculo.feature.messaging.chat
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -246,7 +251,14 @@ fun ChatScreen(
     val context = LocalContext.current
     val single = state.single
     var menuOpen by remember { mutableStateOf(false) }
-    var selected by remember { mutableStateOf<Message?>(null) }
+    // Selección múltiple de mensajes (claves de Message); vacía = modo normal.
+    var selectedKeys by remember { mutableStateOf(emptySet<String>()) }
+    val selecting = selectedKeys.isNotEmpty()
+    var confirmDeleteMessages by remember { mutableStateOf(false) }
+    val toggleMessage: (Message) -> Unit = { m ->
+        selectedKeys = if (m.key in selectedKeys) selectedKeys - m.key else selectedKeys + m.key
+    }
+    BackHandler(enabled = selecting) { selectedKeys = emptySet() }
     var confirmDelete by remember { mutableStateOf(false) }
     var pickingDate by remember { mutableStateOf(false) }
     var pickedDate by remember { mutableStateOf<LocalDate?>(null) }
@@ -259,7 +271,28 @@ fun ChatScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (selecting) {
+                // Misma barra (misma altura): solo cambian título y acciones.
+                TopAppBar(
+                    navigationIcon = {
+                        IconButton(onClick = { selectedKeys = emptySet() }) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.m_selection_close))
+                        }
+                    },
+                    title = { Text(stringResource(R.string.m_messages_selected, selectedKeys.size)) },
+                    actions = {
+                        IconButton(onClick = {
+                            val text = state.messages.filter { it.key in selectedKeys }.joinToString("\n") { it.body }
+                            SystemActions.copy(context, text)
+                            Toast.makeText(context, R.string.m_copied, Toast.LENGTH_SHORT).show()
+                            selectedKeys = emptySet()
+                        }) { Icon(Icons.Rounded.ContentCopy, stringResource(R.string.m_copy_selected)) }
+                        IconButton(onClick = { confirmDeleteMessages = true }) {
+                            Icon(Icons.Rounded.Delete, stringResource(R.string.m_delete))
+                        }
+                    },
+                )
+            } else TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.m_back))
@@ -367,26 +400,35 @@ fun ChatScreen(
                 if (state.loading) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center))
                 } else {
-                    MessageList(state, onLongPress = { selected = it }, onRetry = onRetry, onOpenMedia = onOpenMedia)
+                    MessageList(
+                        state,
+                        onLongPress = toggleMessage,
+                        onRetry = onRetry,
+                        onOpenMedia = onOpenMedia,
+                        selectedKeys = selectedKeys,
+                        onToggle = toggleMessage,
+                    )
                 }
             }
         }
     }
 
-    selected?.let { message ->
-        ModalBottomSheet(onDismissRequest = { selected = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-                if (message.body.isNotBlank()) {
-                    SheetItem(Icons.Rounded.ContentCopy, stringResource(R.string.m_copy)) { SystemActions.copy(context, message.body); selected = null }
-                }
-                if (message.status == DeliveryStatus.Failed) {
-                    SheetItem(Icons.Rounded.Refresh, stringResource(R.string.m_retry)) { onRetry(message); selected = null }
-                }
-                SheetItem(Icons.Rounded.Delete, stringResource(R.string.m_delete_message)) { onDeleteMessage(message); selected = null }
-            }
-        }
+    if (confirmDeleteMessages) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteMessages = false },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+            title = { Text(stringResource(R.string.m_delete_messages_title, selectedKeys.size)) },
+            text = { Text(stringResource(R.string.m_delete_messages_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.messages.filter { it.key in selectedKeys }.forEach(onDeleteMessage)
+                    selectedKeys = emptySet()
+                    confirmDeleteMessages = false
+                }) { Text(stringResource(R.string.m_delete)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteMessages = false }) { Text(stringResource(R.string.m_cancel)) } },
+        )
     }
-
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
@@ -451,7 +493,11 @@ private fun MessageList(
     onLongPress: (Message) -> Unit,
     onRetry: (Message) -> Unit,
     onOpenMedia: (MmsPart) -> Unit,
+    selectedKeys: Set<String> = emptySet(),
+    onToggle: (Message) -> Unit = {},
 ) {
+    val selecting = selectedKeys.isNotEmpty()
+    val haptics = LocalHapticFeedback.current
     val messages = state.messages
     val chatItems = remember(messages) { buildItems(messages) }
     val listState = rememberLazyListState()
@@ -466,15 +512,35 @@ private fun MessageList(
         items(chatItems.asReversed(), key = { it.key }) { item ->
             when (item) {
                 is ChatItem.Day -> DayHeader(item.date)
-                is ChatItem.Bubble -> MessageBubble(
-                    message = item.message,
-                    group = item.group,
-                    onLongPress = { onLongPress(item.message) },
-                    onRetry = { onRetry(item.message) },
-                    onOpenMedia = onOpenMedia,
-                    senderName = if (state.isGroup && item.message.isIncoming) state.nameOf(item.message.address) else null,
-                    modifier = Modifier.animateItem(),
-                )
+                is ChatItem.Bubble -> {
+                    val isSelected = item.message.key in selectedKeys
+                    val tint by animateColorAsState(
+                        if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent,
+                        label = "seleccion-mensaje",
+                    )
+                    Box(
+                        Modifier
+                            .animateItem()
+                            .fillMaxWidth()
+                            .background(tint)
+                            .then(
+                                // En modo selección, tocar cualquier parte de la fila marca o desmarca.
+                                if (selecting) Modifier.clickable { onToggle(item.message) } else Modifier,
+                            ),
+                    ) {
+                        MessageBubble(
+                            message = item.message,
+                            group = item.group,
+                            onLongPress = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onLongPress(item.message)
+                            },
+                            onRetry = { if (selecting) onToggle(item.message) else onRetry(item.message) },
+                            onOpenMedia = { part -> if (selecting) onToggle(item.message) else onOpenMedia(part) },
+                            senderName = if (state.isGroup && item.message.isIncoming) state.nameOf(item.message.address) else null,
+                        )
+                    }
+                }
             }
         }
     }

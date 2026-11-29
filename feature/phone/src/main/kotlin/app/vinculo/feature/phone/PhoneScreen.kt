@@ -1,6 +1,25 @@
 package app.vinculo.feature.phone
 
 import android.Manifest
+import android.content.ClipboardManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.PersonAddAlt1
+import androidx.compose.material3.AssistChip
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import app.vinculo.core.designsystem.component.NexoraGroupDivider
+import app.vinculo.core.designsystem.component.nexoraGroupItem
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -142,6 +161,15 @@ fun PhoneRoute(
                     onClear = viewModel::clear,
                     onCall = { call(viewModel.current) },
                     onPickMatch = { c -> c.primaryPhone?.let { viewModel.set(it) } },
+                    onPaste = {
+                        if (!viewModel.paste(readClipboardText(context))) {
+                            Toast.makeText(context, R.string.p_paste_none, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onCreateContact = { createContact(context, viewModel.current) },
+                    onAddToContact = { addToContact(context, viewModel.current) },
+                    onMessage = { onMessage(viewModel.current) },
+                    onOpenContact = onOpenContact,
                 )
                 PhoneTab.Recents -> if (!hasLog) {
                     EmptyState(
@@ -175,6 +203,63 @@ private fun placeCall(context: Context, number: String, direct: Boolean) {
     }
 }
 
+/** Texto del portapapeles (solo se lee cuando el usuario pulsa «Pegar»). */
+private fun readClipboardText(context: Context): String? {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null
+    val clip = clipboard.primaryClip ?: return null
+    if (clip.itemCount == 0) return null
+    return clip.getItemAt(0).coerceToText(context)?.toString()
+}
+
+/** Abre el editor de Nexora para crear un contacto con este número. */
+private fun createContact(context: Context, number: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+                .putExtra(ContactsContract.Intents.Insert.PHONE, number)
+                .setPackage(context.packageName),
+        )
+    }
+}
+
+/** Abre el selector de Nexora para añadir el número a un contacto existente. */
+private fun addToContact(context: Context, number: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_INSERT_OR_EDIT)
+                .setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                .putExtra(ContactsContract.Intents.Insert.PHONE, number)
+                .setPackage(context.packageName),
+        )
+    }
+}
+
+/**
+ * true si hay texto en el portapapeles. Solo mira la descripción del contenido (no lo lee),
+ * así Android no muestra el aviso de «pegado desde el portapapeles» sin que el usuario lo pida.
+ */
+@Composable
+private fun rememberClipboardHasText(): Boolean {
+    val context = LocalContext.current
+    val clipboard = remember { context.getSystemService(ClipboardManager::class.java) }
+    var hasText by remember { mutableStateOf(false) }
+    fun check() {
+        hasText = runCatching {
+            clipboard?.primaryClipDescription?.let { it.hasMimeType("text/*") } == true
+        }.getOrDefault(false)
+    }
+    LifecycleResumeEffect(Unit) {
+        check()
+        onPauseOrDispose { }
+    }
+    DisposableEffect(clipboard) {
+        val listener = ClipboardManager.OnPrimaryClipChangedListener { check() }
+        clipboard?.addPrimaryClipChangedListener(listener)
+        onDispose { clipboard?.removePrimaryClipChangedListener(listener) }
+    }
+    return hasText
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Keypad(
@@ -184,59 +269,147 @@ private fun Keypad(
     onClear: () -> Unit,
     onCall: () -> Unit,
     onPickMatch: (app.vinculo.core.model.ContactSummary) -> Unit,
+    onPaste: () -> Unit = {},
+    onCreateContact: () -> Unit = {},
+    onAddToContact: () -> Unit = {},
+    onMessage: () -> Unit = {},
+    onOpenContact: (Long) -> Unit = {},
 ) {
+    val haptics = LocalHapticFeedback.current
+    val clipboardHasText = rememberClipboardHasText()
     Column(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) {
-            items(state.matches, key = { it.id }) { c ->
-                ListItem(
-                    modifier = Modifier.clip(MaterialTheme.shapes.large).clickable { onPickMatch(c) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                    leadingContent = { ContactAvatar(c.displayName, c.photoThumbUri, size = 40.dp) },
-                    headlineContent = { Text(c.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = { Text(c.primaryPhone.orEmpty()) },
-                )
+        // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 4.dp)) {
+            itemsIndexed(state.matches, key = { _, c -> c.id }) { index, c ->
+                Column(
+                    Modifier
+                        .animateItem()
+                        .nexoraGroupItem(index, state.matches.size)
+                        .clickable { onPickMatch(c) },
+                ) {
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { ContactAvatar(c.displayName, c.photoThumbUri, size = 40.dp) },
+                        headlineContent = { Text(c.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text(c.primaryPhone.orEmpty()) },
+                    )
+                    NexoraGroupDivider(index, state.matches.size)
+                }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                state.number,
-                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (state.number.isNotEmpty()) {
+
+        // Número: mantener pulsado para pegar. Vacío y con algo copiado: botón «Pegar».
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                AnimatedContent(
+                    targetState = state.number.isEmpty() && clipboardHasText,
+                    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                    label = "pegar",
+                ) { showPaste ->
+                    if (showPaste) {
+                        AssistChip(
+                            onClick = onPaste,
+                            label = { Text(stringResource(R.string.p_paste)) },
+                            leadingIcon = { Icon(Icons.Rounded.ContentPaste, null, Modifier.size(18.dp)) },
+                        )
+                    } else {
+                        Text(
+                            state.number,
+                            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp, fontWeight = FontWeight.Medium),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.StartEllipsis,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .combinedClickable(
+                                    onClick = {},
+                                    onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onPaste() },
+                                    onLongClickLabel = stringResource(R.string.p_paste),
+                                ),
+                        )
+                    }
+                }
+            }
+            AnimatedVisibility(visible = state.number.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape).combinedClickable(onClick = onBackspace, onLongClick = onClear),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.AutoMirrored.Rounded.Backspace, stringResource(R.string.p_delete)) }
             }
         }
+
+        // Acciones del número: altura fija para que el teclado nunca se mueva.
+        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+            AnimatedContent(
+                targetState = when {
+                    !state.hasDialableNumber -> 0
+                    state.savedAs != null -> 1
+                    else -> 2
+                },
+                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
+                label = "acciones-numero",
+            ) { mode ->
+                when (mode) {
+                    1 -> state.savedAs?.let { saved ->
+                        AssistChip(
+                            onClick = { onOpenContact(saved.id) },
+                            label = { Text(stringResource(R.string.p_saved_as, saved.displayName), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            leadingIcon = { ContactAvatar(saved.displayName, saved.photoThumbUri, size = 20.dp) },
+                        )
+                    }
+                    2 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AssistChip(
+                            onClick = onCreateContact,
+                            label = { Text(stringResource(R.string.p_create_contact)) },
+                            leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, Modifier.size(18.dp)) },
+                        )
+                        AssistChip(
+                            onClick = onAddToContact,
+                            label = { Text(stringResource(R.string.p_add_existing)) },
+                            leadingIcon = { Icon(Icons.Rounded.PersonAddAlt1, null, Modifier.size(18.dp)) },
+                        )
+                        IconButton(onClick = onMessage) {
+                            Icon(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.p_message))
+                        }
+                    }
+                    else -> Box(Modifier)
+                }
+            }
+        }
+
         val keys = listOf(
             '1' to "", '2' to "ABC", '3' to "DEF",
             '4' to "GHI", '5' to "JKL", '6' to "MNO",
             '7' to "PQRS", '8' to "TUV", '9' to "WXYZ",
             '*' to "", '0' to "+", '#' to "",
         )
-        Column(Modifier.padding(horizontal = 32.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(horizontal = 28.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             keys.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     row.forEach { (digit, letters) ->
                         Surface(
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1.6f)
+                                .aspectRatio(1.7f)
                                 .clip(CircleShape)
                                 .combinedClickable(
-                                    onClick = { onPress(digit) },
-                                    onLongClick = { if (digit == '0') onPress('+') else onPress(digit) },
+                                    onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onPress(digit)
+                                    },
+                                    onLongClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        if (digit == '0') onPress('+') else onPress(digit)
+                                    },
                                 ),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Text(digit.toString(), fontSize = 26.sp, fontWeight = FontWeight.Medium)
+                                Text(digit.toString(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
                                 if (letters.isNotEmpty()) {
                                     Text(letters, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -247,11 +420,17 @@ private fun Keypad(
             }
         }
         Box(Modifier.fillMaxWidth().padding(bottom = 16.dp, top = 4.dp), contentAlignment = Alignment.Center) {
+            val enabled = state.number.isNotBlank()
+            val scale by animateFloatAsState(if (enabled) 1f else 0.9f, label = "boton-llamar")
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(72.dp).clip(CircleShape).clickable(enabled = state.number.isNotBlank(), onClick = onCall),
+                color = if (enabled) Color(0xFF2EB872) else MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = Color.White,
+                modifier = Modifier
+                    .size(72.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .clip(CircleShape)
+                    .clickable(enabled = enabled, onClick = onCall),
             ) {
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Call, stringResource(R.string.p_call), modifier = Modifier.size(32.dp)) }
             }
@@ -288,7 +467,8 @@ private fun Recents(
                                 runCatching {
                                     context.startActivity(
                                         Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
-                                            .putExtra(ContactsContract.Intents.Insert.PHONE, e.number),
+                                            .putExtra(ContactsContract.Intents.Insert.PHONE, e.number)
+                                            .setPackage(context.packageName),
                                     )
                                 }
                             }

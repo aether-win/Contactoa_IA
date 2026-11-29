@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NEXORA</string>
+    <string name="app_name">Nexora</string>
     <string name="permission_title">Tus contactos, en tus manos</string>
-    <string name="permission_message">NEXORA necesita leer los contactos del dispositivo para mostrarlos. No tiene acceso a Internet: tus datos nunca salen del teléfono.</string>
+    <string name="permission_message">Nexora necesita leer los contactos del dispositivo para mostrarlos. No tiene acceso a Internet: tus datos nunca salen del teléfono.</string>
     <string name="permission_grant">Permitir acceso</string>
     <string name="permission_settings">Abrir ajustes</string>
     <string name="permission_denied_message">El permiso fue denegado. Puedes concederlo desde los ajustes de la aplicación.</string>
@@ -26,7 +26,7 @@
     <string name="palette_indigo">Índigo</string>
     <string name="palette_coral">Coral</string>
     <string name="palette_nocturno">Nocturno</string>
-    <string name="crash_title">NEXORA se cerró inesperadamente</string>
+    <string name="crash_title">Nexora se cerró inesperadamente</string>
     <string name="crash_message">Se guardó un registro técnico del error (no contiene mensajes ni contactos). Puedes compartirlo para que se corrija, por ejemplo enviándotelo por WhatsApp o correo.</string>
     <string name="crash_share">Compartir registro</string>
     <string name="crash_close">Cerrar</string>

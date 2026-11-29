@@ -20,7 +20,7 @@ import app.vinculo.core.messaging.role.SmsRole
 import app.vinculo.feature.messaging.common.LockGate
 
 /**
- * Muestra la mensajería solo si NEXORA es la app de SMS predeterminada.
+ * Muestra la mensajería solo si Nexora es la app de SMS predeterminada.
  * Los permisos opcionales se piden en su contexto, nunca en lote al entrar:
  * notificaciones con un aviso en la lista de conversaciones, SIM al querer elegirla en el chat
  * y número propio desde «Mi número» en los ajustes de mensajes.

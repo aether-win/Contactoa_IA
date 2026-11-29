@@ -28,7 +28,7 @@
     <string name="m_delete">Eliminar</string>
     <string name="m_cancel">Cancelar</string>
     <string name="m_blocked_done">%1$s bloqueado</string>
-    <string name="m_block_failed">No se pudo bloquear. NEXORA debe ser la app de mensajes predeterminada.</string>
+    <string name="m_block_failed">No se pudo bloquear. Nexora debe ser la app de mensajes predeterminada.</string>
 
     <string name="m_back">Volver</string>
     <string name="m_call">Llamar</string>
@@ -62,8 +62,8 @@
     <string name="m_send_to">Enviar a %1$s</string>
 
     <string name="m_gate_title">Tus mensajes, junto a tus contactos</string>
-    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que NEXORA sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: NEXORA no tiene acceso a Internet.\n\nLos MMS (fotos y grupos) se descargan con datos móviles; sin ellos quedan pendientes hasta que los descargues.</string>
-    <string name="m_gate_button">Usar NEXORA para mensajes</string>
+    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que Nexora sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: Nexora no tiene acceso a Internet.\n\nLos MMS (fotos y grupos) se descargan con datos móviles; sin ellos quedan pendientes hasta que los descargues.</string>
+    <string name="m_gate_button">Usar Nexora para mensajes</string>
 
     <string name="m_lock_title">Mensajes protegidos</string>
     <string name="m_lock_message">Usa tu huella, rostro o el bloqueo de pantalla para continuar.</string>
@@ -82,7 +82,7 @@
     <string name="m_schedule_past">Elige una hora futura</string>
     <string name="m_schedule_hint">El envío puede retrasarse unos minutos si el teléfono está ahorrando batería.</string>
     <string name="m_sim_permission_title">Elegir SIM</string>
-    <string name="m_sim_permission_message">Tu teléfono admite dos SIM. Para mostrar cuáles tienes y elegir con cuál enviar, NEXORA necesita permiso para leer el estado del teléfono. Si no lo das, se usa la SIM predeterminada de Android.</string>
+    <string name="m_sim_permission_message">Tu teléfono admite dos SIM. Para mostrar cuáles tienes y elegir con cuál enviar, Nexora necesita permiso para leer el estado del teléfono. Si no lo das, se usa la SIM predeterminada de Android.</string>
     <string name="m_allow">Permitir</string>
     <string name="m_not_now">Ahora no</string>
     <string name="m_notif_prompt_title">Activa los avisos de mensajes</string>
@@ -144,12 +144,24 @@
     <string name="q_default_4">Gracias 😊</string>
     <string name="q_default_5">Ok, perfecto</string>
     <string name="s_background">Funcionamiento en segundo plano</string>
-    <string name="s_background_hint">Los SMS y MMS llegan aunque NEXORA esté cerrada: Android la despierta al recibirlos. Estos ajustes ayudan a que los mensajes programados salgan a su hora y a que el teléfono no limite la app para ahorrar batería.</string>
+    <string name="s_background_hint">Los SMS y MMS llegan aunque Nexora esté cerrada: Android la despierta al recibirlos. Estos ajustes ayudan a que los mensajes programados salgan a su hora y a que el teléfono no limite la app para ahorrar batería.</string>
     <string name="s_battery">Sin restricciones de batería</string>
-    <string name="s_battery_off">Desactivado: Android puede retrasar a NEXORA. Toca para permitirlo.</string>
+    <string name="s_battery_off">Desactivado: Android puede retrasar a Nexora. Toca para permitirlo.</string>
     <string name="s_exact">Programados a la hora exacta</string>
     <string name="s_exact_off">Desactivado: pueden salir con unos minutos de retraso. Toca para permitir «Alarmas y recordatorios».</string>
     <string name="s_status_on">Activado</string>
     <string name="s_app_settings">Ajustes de la app en Android</string>
     <string name="s_app_settings_hint">En Samsung y Xiaomi, revisa también «Batería» → «Sin restricciones» y desactiva «Poner en suspensión».</string>
+    <string name="m_select">Seleccionar</string>
+    <string name="m_selected">Seleccionadas: %1$d</string>
+    <string name="m_selection_close">Salir de la selección</string>
+    <string name="m_select_all">Seleccionar todas</string>
+    <string name="m_delete_many_title">¿Eliminar las conversaciones seleccionadas (%1$d)?</string>
+    <string name="m_delete_many_message">Se borrarán de este teléfono con todos sus mensajes, fotos y adjuntos. No se puede deshacer.</string>
+    <string name="m_deleted_many">Conversaciones eliminadas: %1$d</string>
+    <string name="m_messages_selected">Mensajes seleccionados: %1$d</string>
+    <string name="m_copy_selected">Copiar</string>
+    <string name="m_copied">Copiado</string>
+    <string name="m_delete_messages_title">¿Eliminar los mensajes seleccionados (%1$d)?</string>
+    <string name="m_delete_messages_message">Se borrarán de este teléfono. No se puede deshacer.</string>
 </resources>

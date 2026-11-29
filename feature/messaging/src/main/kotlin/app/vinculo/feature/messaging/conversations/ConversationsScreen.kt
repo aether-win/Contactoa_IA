@@ -6,6 +6,27 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.SelectAll
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import app.vinculo.core.designsystem.component.NexoraGroupDivider
+import app.vinculo.core.designsystem.component.NexoraGroupHeader
+import app.vinculo.core.designsystem.component.NexoraScreen
+import app.vinculo.core.designsystem.component.nexoraGroupItem
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -95,7 +116,10 @@ fun ConversationsRoute(
     onOpenSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val selection by viewModel.selection.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var confirmDeleteSelected by remember { mutableStateOf(false) }
+    BackHandler(enabled = selection.isNotEmpty()) { viewModel.clearSelection() }
 
     // Aviso para activar las notificaciones: se muestra en contexto, en lugar de pedir el permiso al entrar.
     val messaging = remember { Messaging.get(context) }
@@ -117,6 +141,7 @@ fun ConversationsRoute(
             val text = when (event) {
                 is ConversationEvent.Blocked -> context.getString(R.string.m_blocked_done, event.name)
                 ConversationEvent.BlockFailed -> context.getString(R.string.m_block_failed)
+                is ConversationEvent.Deleted -> context.getString(R.string.m_deleted_many, event.count)
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }
@@ -145,7 +170,30 @@ fun ConversationsRoute(
             }
         },
         onDismissNotificationPrompt = { scope.launch { messaging.settings.setNotificationPromptDismissed(true) } },
+        selection = selection,
+        onToggleSelection = viewModel::toggleSelection,
+        onClearSelection = viewModel::clearSelection,
+        onSelectAll = viewModel::selectAllVisible,
+        onMarkReadSelected = { viewModel.markReadSelected() },
+        onPinSelected = { viewModel.pinSelected() },
+        onArchiveSelected = { viewModel.archiveSelected() },
+        onDeleteSelected = { confirmDeleteSelected = true },
     )
+
+    if (confirmDeleteSelected) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteSelected = false },
+            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
+            title = { Text(stringResource(R.string.m_delete_many_title, selection.size)) },
+            text = { Text(stringResource(R.string.m_delete_many_message)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDeleteSelected = false; viewModel.deleteSelected() }) {
+                    Text(stringResource(R.string.m_delete))
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteSelected = false }) { Text(stringResource(R.string.m_cancel)) } },
+        )
+    }
 }
 
 private fun notificationsEnabled(context: Context): Boolean =
@@ -176,153 +224,173 @@ fun ConversationsScreen(
     showNotificationPrompt: Boolean = false,
     onEnableNotifications: () -> Unit = {},
     onDismissNotificationPrompt: () -> Unit = {},
+    selection: Set<Long> = emptySet(),
+    onToggleSelection: (Long) -> Unit = {},
+    onClearSelection: () -> Unit = {},
+    onSelectAll: () -> Unit = {},
+    onMarkReadSelected: () -> Unit = {},
+    onPinSelected: () -> Unit = {},
+    onArchiveSelected: () -> Unit = {},
+    onDeleteSelected: () -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
-    var menuFor by remember { mutableStateOf<Conversation?>(null) }
-    var confirmDelete by remember { mutableStateOf<Conversation?>(null) }
     val searching = state.query.isNotBlank()
+    val selecting = selection.isNotEmpty()
 
-    Scaffold(
-        topBar = {
-            Surface(color = MaterialTheme.colorScheme.surface) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.m_title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+    NexoraScreen(
+        title = stringResource(R.string.m_title),
+        selectionTitle = if (selecting) stringResource(R.string.m_selected, selection.size) else null,
+        navigationIcon = {
+            AnimatedVisibility(visible = selecting, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                IconButton(onClick = onClearSelection) { Icon(Icons.Rounded.Close, stringResource(R.string.m_selection_close)) }
+            }
+        },
+        actions = {
+            AnimatedContent(
+                targetState = selecting,
+                transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) },
+                label = "acciones",
+            ) { inSelection ->
+                Row {
+                    if (inSelection) {
+                        IconButton(onClick = onSelectAll) { Icon(Icons.Rounded.SelectAll, stringResource(R.string.m_select_all)) }
+                        IconButton(onClick = onMarkReadSelected) { Icon(Icons.Rounded.MarkChatRead, stringResource(R.string.m_mark_read)) }
+                        IconButton(onClick = onPinSelected) { Icon(Icons.Rounded.PushPin, stringResource(R.string.m_pin)) }
+                        IconButton(onClick = onArchiveSelected) { Icon(Icons.Rounded.Archive, stringResource(R.string.m_archive)) }
+                        IconButton(onClick = onDeleteSelected) { Icon(Icons.Rounded.Delete, stringResource(R.string.m_delete)) }
+                    } else {
                         IconButton(onClick = onOpenSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.m_settings)) }
-                    }
-                    if (state.pendingMms > 0) {
-                        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
-                            Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.m_pending_mms, state.pendingMms), style = MaterialTheme.typography.labelLarge)
-                                    Text(stringResource(R.string.m_pending_mms_hint), style = MaterialTheme.typography.bodySmall)
-                                }
-                                TextButton(onClick = onRetryPending) { Text(stringResource(R.string.m_download)) }
-                            }
-                        }
-                    }
-                    if (showNotificationPrompt) {
-                        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.tertiaryContainer) {
-                            Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.m_notif_prompt_title), style = MaterialTheme.typography.labelLarge)
-                                    Text(stringResource(R.string.m_notif_prompt_message), style = MaterialTheme.typography.bodySmall)
-                                }
-                                TextButton(onClick = onDismissNotificationPrompt) { Text(stringResource(R.string.m_not_now)) }
-                                TextButton(onClick = onEnableNotifications) { Text(stringResource(R.string.m_notif_prompt_enable)) }
-                            }
-                        }
-                    }
-                    VinculoSearchField(
-                        query = state.query,
-                        onQueryChange = onQueryChange,
-                        placeholder = stringResource(R.string.m_search_hint),
-                        clearDescription = stringResource(R.string.m_clear),
-                    )
-                    if (!searching) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(
-                                ConversationFilter.All to R.string.m_filter_all,
-                                ConversationFilter.Unread to R.string.m_filter_unread,
-                                ConversationFilter.Archived to R.string.m_filter_archived,
-                            ).forEach { (filter, label) ->
-                                FilterChip(
-                                    selected = state.filter == filter,
-                                    onClick = { onFilterChange(filter) },
-                                    label = { Text(stringResource(label)) },
-                                )
-                            }
-                        }
                     }
                 }
             }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onNewMessage,
-                expanded = fabExpanded,
-                icon = { Icon(Icons.AutoMirrored.Rounded.Chat, contentDescription = null) },
-                text = { Text(stringResource(R.string.m_new)) },
-            )
+            AnimatedVisibility(visible = !selecting, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                ExtendedFloatingActionButton(
+                    onClick = onNewMessage,
+                    expanded = fabExpanded,
+                    icon = { Icon(Icons.AutoMirrored.Rounded.Chat, contentDescription = null) },
+                    text = { Text(stringResource(R.string.m_new)) },
+                )
+            }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when {
-                state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                state.conversations.isEmpty() && state.messageHits.isEmpty() -> EmptyForState(state)
-                else -> LazyColumn(
-                    state = listState,
-                    contentPadding = PaddingValues(start = 8.dp, end = 8.dp, bottom = 96.dp),
-                ) {
-                    if (searching && state.conversations.isNotEmpty()) {
-                        item(key = "h-conv") { SectionTitle(stringResource(R.string.m_section_conversations)) }
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            // Búsqueda y filtros fijos bajo la cabecera (no cambian al seleccionar: nada salta).
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                VinculoSearchField(
+                    query = state.query,
+                    onQueryChange = onQueryChange,
+                    placeholder = stringResource(R.string.m_search_hint),
+                    clearDescription = stringResource(R.string.m_clear),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        ConversationFilter.All to R.string.m_filter_all,
+                        ConversationFilter.Unread to R.string.m_filter_unread,
+                        ConversationFilter.Archived to R.string.m_filter_archived,
+                    ).forEach { (filter, label) ->
+                        FilterChip(
+                            selected = state.filter == filter,
+                            onClick = { onFilterChange(filter) },
+                            label = { Text(stringResource(label)) },
+                            enabled = !searching,
+                        )
                     }
-                    items(state.conversations, key = { it.threadId }) { conversation ->
+                }
+            }
+            Box(Modifier.fillMaxSize()) {
+                LazyColumn(
+                    state = listState,
+                    contentPadding = PaddingValues(top = 8.dp, bottom = 104.dp),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    if (showNotificationPrompt) {
+                        item(key = "aviso-notificaciones") {
+                            NoticeCard(
+                                icon = Icons.Rounded.NotificationsActive,
+                                title = stringResource(R.string.m_notif_prompt_title),
+                                message = stringResource(R.string.m_notif_prompt_message),
+                                color = MaterialTheme.colorScheme.tertiaryContainer,
+                                modifier = Modifier.animateItem(),
+                            ) {
+                                TextButton(onClick = onDismissNotificationPrompt) { Text(stringResource(R.string.m_not_now)) }
+                                TextButton(onClick = onEnableNotifications) { Text(stringResource(R.string.m_notif_prompt_enable)) }
+                            }
+                        }
+                    }
+                    if (state.pendingMms > 0) {
+                        item(key = "mms-pendientes") {
+                            NoticeCard(
+                                icon = Icons.Rounded.Inventory2,
+                                title = stringResource(R.string.m_pending_mms, state.pendingMms),
+                                message = stringResource(R.string.m_pending_mms_hint),
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                modifier = Modifier.animateItem(),
+                            ) {
+                                TextButton(onClick = onRetryPending) { Text(stringResource(R.string.m_download)) }
+                            }
+                        }
+                    }
+                    if (!state.loading && state.conversations.isEmpty() && state.messageHits.isEmpty()) {
+                        item(key = "vacio") { EmptyForState(state) }
+                    }
+                    if (searching && state.conversations.isNotEmpty()) {
+                        item(key = "h-conv") { NexoraGroupHeader(stringResource(R.string.m_section_conversations)) }
+                    }
+                    itemsIndexed(state.conversations, key = { _, c -> c.threadId }) { index, conversation ->
                         ConversationRow(
                             conversation = conversation,
-                            onClick = { onOpenThread(conversation.threadId) },
-                            onLongClick = { menuFor = conversation },
+                            selected = conversation.threadId in selection,
+                            onClick = {
+                                if (selecting) onToggleSelection(conversation.threadId) else onOpenThread(conversation.threadId)
+                            },
+                            onLongClick = { onToggleSelection(conversation.threadId) },
+                            index = index,
+                            count = state.conversations.size,
                             modifier = Modifier.animateItem(),
                         )
                     }
                     if (state.messageHits.isNotEmpty()) {
-                        item(key = "h-msg") { SectionTitle(stringResource(R.string.m_section_messages)) }
-                        items(state.messageHits, key = { "hit-" + it.message.key }) { hit ->
-                            MessageHitRow(hit, onClick = { onOpenThread(hit.message.threadId) })
+                        item(key = "h-msg") { NexoraGroupHeader(stringResource(R.string.m_section_messages)) }
+                        itemsIndexed(state.messageHits, key = { _, hit -> "hit-" + hit.message.key }) { index, hit ->
+                            Column(Modifier.nexoraGroupItem(index, state.messageHits.size)) {
+                                MessageHitRow(hit, onClick = { onOpenThread(hit.message.threadId) })
+                                NexoraGroupDivider(index, state.messageHits.size)
+                            }
                         }
                     }
                 }
+                if (state.loading) CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
         }
     }
+}
 
-    menuFor?.let { c ->
-        ModalBottomSheet(onDismissRequest = { menuFor = null }) {
-            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-                Text(
-                    c.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                )
-                SheetAction(Icons.Rounded.PushPin, stringResource(if (c.isPinned) R.string.m_unpin else R.string.m_pin)) {
-                    onTogglePinned(c); menuFor = null
-                }
-                SheetAction(
-                    if (c.isArchived) Icons.Rounded.Unarchive else Icons.Rounded.Archive,
-                    stringResource(if (c.isArchived) R.string.m_unarchive else R.string.m_archive),
-                ) { onToggleArchived(c); menuFor = null }
-                if (c.unreadCount > 0) {
-                    SheetAction(Icons.Rounded.MarkChatRead, stringResource(R.string.m_mark_read)) {
-                        onMarkRead(c); menuFor = null
-                    }
-                }
-                SheetAction(Icons.Rounded.Block, stringResource(R.string.m_block)) { onBlock(c); menuFor = null }
-                SheetAction(Icons.Rounded.Delete, stringResource(R.string.m_delete_conversation)) {
-                    confirmDelete = c; menuFor = null
-                }
+/** Aviso dentro de la lista (notificaciones, MMS pendientes) con sus botones. */
+@Composable
+private fun NoticeCard(
+    icon: ImageVector,
+    title: String,
+    message: String,
+    color: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    buttons: @Composable () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = color,
+        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.labelLarge)
+                Text(message, style = MaterialTheme.typography.bodySmall)
             }
+            Column(horizontalAlignment = Alignment.End) { buttons() }
         }
-    }
-
-    confirmDelete?.let { c ->
-        AlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-            title = { Text(stringResource(R.string.m_delete_conversation_title)) },
-            text = { Text(stringResource(R.string.m_delete_conversation_message, c.title)) },
-            confirmButton = {
-                TextButton(onClick = { onDelete(c); confirmDelete = null }) { Text(stringResource(R.string.m_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(stringResource(R.string.m_cancel)) } },
-        )
     }
 }
 
@@ -369,68 +437,96 @@ private fun ConversationRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    index: Int = 0,
+    count: Int = 1,
 ) {
     val unread = conversation.unreadCount > 0
     val first = conversation.participants.firstOrNull()
     val draft = conversation.draft
-    ListItem(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.large)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-        leadingContent = { ContactAvatar(conversation.title, if (conversation.isGroup) null else first?.photoUri, size = 52.dp) },
-        headlineContent = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (conversation.isLocked) {
-                    Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
-                }
-                if (conversation.isPinned) {
-                    Icon(
-                        Icons.Rounded.PushPin, contentDescription = stringResource(R.string.m_pin),
-                        modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(
-                    conversation.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontWeight = if (unread) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-            }
-        },
-        supportingContent = {
-            Text(
-                when {
-                    conversation.isLocked -> stringResource(R.string.m_locked_snippet)
-                    draft != null -> stringResource(R.string.m_draft, draft)
-                    else -> conversation.snippet
-                },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = when {
-                    draft != null -> MaterialTheme.colorScheme.tertiary
-                    unread -> MaterialTheme.colorScheme.onSurface
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal,
+    val haptics = LocalHapticFeedback.current
+    Column(
+        modifier
+            .nexoraGroupItem(index, count, selected)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onLongClick() },
+                onLongClickLabel = stringResource(R.string.m_select),
             )
-        },
-        trailingContent = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    formatListDate(conversation.date),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (unread) {
-                    Badge(containerColor = MaterialTheme.colorScheme.primary) {
-                        Text(if (conversation.unreadCount > 99) "99+" else conversation.unreadCount.toString())
+            .semantics { this.selected = selected },
+    ) {
+        ListItem(
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            leadingContent = {
+                AnimatedContent(
+                    targetState = selected,
+                    transitionSpec = { (scaleIn(tween(180)) + fadeIn()) togetherWith (scaleOut(tween(120)) + fadeOut()) },
+                    label = "seleccion",
+                ) { isSelected ->
+                    if (isSelected) {
+                        Icon(
+                            Icons.Rounded.CheckCircle, contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(52.dp),
+                        )
+                    } else {
+                        ContactAvatar(conversation.title, if (conversation.isGroup) null else first?.photoUri, size = 52.dp)
                     }
                 }
-            }
-        },
-    )
+            },
+            headlineContent = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (conversation.isLocked) {
+                        Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                    if (conversation.isPinned) {
+                        Icon(
+                            Icons.Rounded.PushPin, contentDescription = stringResource(R.string.m_pin),
+                            modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Text(
+                        conversation.title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = if (unread) FontWeight.Bold else FontWeight.Normal,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+            },
+            supportingContent = {
+                Text(
+                    when {
+                        conversation.isLocked -> stringResource(R.string.m_locked_snippet)
+                        draft != null -> stringResource(R.string.m_draft, draft)
+                        else -> conversation.snippet
+                    },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = when {
+                        draft != null -> MaterialTheme.colorScheme.tertiary
+                        unread -> MaterialTheme.colorScheme.onSurface
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    fontWeight = if (unread) FontWeight.Medium else FontWeight.Normal,
+                )
+            },
+            trailingContent = {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        formatListDate(conversation.date),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (unread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (unread) {
+                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                            Text(if (conversation.unreadCount > 99) "99+" else conversation.unreadCount.toString())
+                        }
+                    }
+                }
+            },
+        )
+        NexoraGroupDivider(index, count, startIndent = 84.dp)
+    }
 }
 
 @Composable

@@ -5,7 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** Paletas originales del proyecto. Nocturno es la paleta de marca de NEXORA. */
+/** Paletas originales del proyecto. Nocturno es la paleta de marca de Nexora. */
 enum class VinculoPalette { Nocturno, Turquesa, Indigo, Coral }
 
 internal fun schemeFor(palette: VinculoPalette, dark: Boolean): ColorScheme = when (palette) {
@@ -15,7 +15,7 @@ internal fun schemeFor(palette: VinculoPalette, dark: Boolean): ColorScheme = wh
     VinculoPalette.Coral -> if (dark) coralDark else coralLight
 }
 
-// Nocturno (predeterminada, marca NEXORA): azul nocturno, azul eléctrico y acentos violeta/lavanda.
+// Nocturno (predeterminada, marca Nexora): azul nocturno, azul eléctrico y acentos violeta/lavanda.
 private val nocturnoLight = lightColorScheme(
     primary = Color(0xFF2457D6), onPrimary = Color.White,
     primaryContainer = Color(0xFFDCE4FF), onPrimaryContainer = Color(0xFF001849),
@@ -47,7 +47,7 @@ private val nocturnoDark = darkColorScheme(
     outlineVariant = Color(0xFF3A4058),
 )
 
-// Turquesa (predeterminada de Vínculo hasta la marca NEXORA): verde azulado con acento coral.
+// Turquesa (predeterminada de Vínculo hasta la marca Nexora): verde azulado con acento coral.
 private val turquesaLight = lightColorScheme(
     primary = Color(0xFF00796B), onPrimary = Color.White,
     primaryContainer = Color(0xFFB2EFE5), onPrimaryContainer = Color(0xFF00201C),
