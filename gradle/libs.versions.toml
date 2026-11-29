@@ -16,6 +16,8 @@ biometric = "1.1.0"
 # Biometric 1.1.0 arrastra fragment 1.2.x, incompatible con activity 1.10 (cierre al pedir permisos).
 fragment = "1.8.6"
 exifinterface = "1.3.7"
+# Numeración telefónica internacional (Apache 2.0): países, formato, validación, E.164.
+libphonenumber = "9.0.44"
 androidx-test-runner = "1.6.2"
 androidx-test-rules = "1.6.1"
 androidx-test-ext-junit = "1.2.1"
@@ -46,6 +48,7 @@ compose-material-icons-extended = { module = "androidx.compose.material:material
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 
+libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "libphonenumber" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 androidx-test-rules = { module = "androidx.test:rules", version.ref = "androidx-test-rules" }
