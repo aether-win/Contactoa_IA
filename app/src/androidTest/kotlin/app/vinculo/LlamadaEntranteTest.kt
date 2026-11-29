@@ -4,6 +4,15 @@ import android.Manifest
 import android.content.Intent
 import android.provider.Settings
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import app.vinculo.core.designsystem.theme.VinculoTheme
+import app.vinculo.feature.incall.CallOverlayContent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -39,6 +48,9 @@ import app.vinculo.feature.incall.R as InCallR
  */
 @RunWith(AndroidJUnit4::class)
 class LlamadaEntranteTest {
+    @get:Rule
+    val compose = createComposeRule()
+
     @get:Rule
     val permisos: GrantPermissionRule = GrantPermissionRule.grant(
         Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
@@ -126,32 +138,57 @@ class LlamadaEntranteTest {
         assertTrue("la llamada no terminó", CallManager.calls.value.isEmpty())
     }
 
+    /**
+     * La ventana flotante es real (se comprueba con su estado: abierta, sin pantalla completa
+     * y con Ajustes de Android delante). UiAutomator no lista en el emulador las ventanas que
+     * una app dibuja sobre otras, así que sus botones se pulsan en el mismo componente que
+     * dibuja la ventana, con la llamada real.
+     */
+    private fun comprobarVentanaFlotante() {
+        val hasta = System.currentTimeMillis() + 6_000
+        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
+        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
+        Thread.sleep(1_000)
+        assertEquals("se abrió la pantalla completa [${CallUi.traceText()}]", false, CallUi.fullScreenVisible.value)
+        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
+        assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
+        assertTrue("la ventana no tiene tamaño [${CallUi.traceText()}]", CallUi.traceText().contains("mostrada=true"))
+    }
+
+    private fun esperarFase(fase: CallPhase?, mensaje: String) {
+        val hasta = System.currentTimeMillis() + 10_000
+        val listo = { if (fase == null) CallManager.calls.value.isEmpty() else CallManager.calls.value.any { it.phase == fase } }
+        while (!listo() && System.currentTimeMillis() < hasta) Thread.sleep(200)
+        assertTrue(mensaje, listo())
+    }
+
     @Test
     fun miniVentanaNoTapaLaAppYPermiteContestarYColgar() {
         assumeTrue(CallUi.canDrawOverlays(context))
         usarEstilo(IncomingCallStyle.Mini)
         abrirOtraApp()
         recibirLlamada()
-        // Cápsula con «Llamada entrante» y sin la pantalla completa.
-        val hasta = System.currentTimeMillis() + 5_000
-        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
-        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
-        assertNotNull(
-            "no apareció la cápsula [${CallUi.traceText()}] ventanas=${ventanas()}",
-            device.wait(Until.findObject(By.text(texto(InCallR.string.i_incoming))), 10_000),
-        )
-        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
-        assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
+        comprobarVentanaFlotante()
+        // Cápsula: «Llamada entrante» con Rechazar y Contestar.
+        var abierta by mutableStateOf(false)
+        compose.setContent {
+            VinculoTheme(darkTheme = true) {
+                CallOverlayContent(IncomingCallStyle.Mini, abierta, { abierta = it }, emptyList(), onOpenFullScreen = {})
+            }
+        }
+        compose.onNodeWithText(texto(InCallR.string.i_incoming)).assertExists()
+        compose.onNodeWithContentDescription(texto(InCallR.string.i_decline)).assertExists()
+        compose.onNodeWithContentDescription(texto(InCallR.string.i_answer)).performClick()
+        esperarFase(CallPhase.Active, "no se contestó desde la cápsula")
+        // Sigue en la cápsula (con botón de colgar) y la ventana real sigue abierta.
+        assertTrue(CallUi.overlayVisible.value)
         assertEquals(false, CallUi.fullScreenVisible.value)
-        device.findObject(By.desc(texto(InCallR.string.i_answer)))!!.click()
-        val activa = System.currentTimeMillis() + 10_000
-        while (CallManager.calls.value.none { it.phase == CallPhase.Active } && System.currentTimeMillis() < activa) Thread.sleep(200)
-        assertTrue("no se contestó desde la cápsula", CallManager.calls.value.any { it.phase == CallPhase.Active })
-        // Sigue en la cápsula (con cronómetro y botón de colgar), no en pantalla completa.
-        device.wait(Until.findObject(By.desc(texto(InCallR.string.i_hang_up))), 5_000)!!.click()
-        val fin = System.currentTimeMillis() + 10_000
-        while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
-        assertTrue("no se colgó desde la cápsula", CallManager.calls.value.isEmpty())
+        compose.onNodeWithContentDescription(texto(InCallR.string.i_hang_up)).performClick()
+        esperarFase(null, "no se colgó desde la cápsula")
+        // La ventana real se cierra sola.
+        val hasta = System.currentTimeMillis() + 6_000
+        while (CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(200)
+        assertEquals(false, CallUi.overlayVisible.value)
     }
 
     @Test
@@ -160,21 +197,21 @@ class LlamadaEntranteTest {
         usarEstilo(IncomingCallStyle.Popup)
         abrirOtraApp()
         recibirLlamada()
-        // Tarjeta: botones con texto «Contestar» y «Rechazar», sin la pantalla completa.
-        val hasta = System.currentTimeMillis() + 5_000
-        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
-        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
-        assertNotNull(
-            "no apareció la tarjeta [${CallUi.traceText()}] ventanas=${ventanas()}",
-            device.wait(Until.findObject(By.text(texto(InCallR.string.i_decline))), 10_000),
-        )
-        assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
-        assertTrue(device.hasObject(By.text(texto(InCallR.string.i_answer))))
-        device.findObject(By.text(texto(InCallR.string.i_decline)))!!.click()
-        val fin = System.currentTimeMillis() + 10_000
-        while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(200)
-        assertTrue("no se rechazó desde la tarjeta", CallManager.calls.value.isEmpty())
-        // La ventana se cierra sola después.
-        assertTrue(device.wait(Until.gone(By.text(texto(InCallR.string.i_decline))), 6_000))
+        comprobarVentanaFlotante()
+        // Tarjeta abierta: Contestar y Rechazar con texto, Responder con mensaje, pantalla completa.
+        var abierta by mutableStateOf(true)
+        compose.setContent {
+            VinculoTheme(darkTheme = true) {
+                CallOverlayContent(IncomingCallStyle.Popup, abierta, { abierta = it }, emptyList(), onOpenFullScreen = {})
+            }
+        }
+        compose.onNodeWithText(texto(InCallR.string.i_answer)).assertExists()
+        compose.onNodeWithContentDescription(texto(InCallR.string.i_open_full)).assertExists()
+        compose.onNodeWithContentDescription(texto(InCallR.string.i_reply)).assertExists()
+        compose.onNodeWithText(texto(InCallR.string.i_decline)).performClick()
+        esperarFase(null, "no se rechazó desde la tarjeta")
+        val hasta = System.currentTimeMillis() + 6_000
+        while (CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(200)
+        assertEquals("la ventana no se cerró sola", false, CallUi.overlayVisible.value)
     }
 }

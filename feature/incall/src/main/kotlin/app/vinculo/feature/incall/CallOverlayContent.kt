@@ -84,15 +84,15 @@ private val CapsuleBorder = Color.White.copy(alpha = 0.10f)
  * Después de contestar se convierte en un control de la llamada en curso.
  */
 @Composable
-internal fun CallOverlayContent(
-    controller: CallOverlayController,
+fun CallOverlayContent(
+    style: IncomingCallStyle,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     quickReplies: List<String>,
     onOpenFullScreen: () -> Unit,
 ) {
     val calls by CallManager.calls.collectAsStateWithLifecycle()
     val audio by CallManager.audio.collectAsStateWithLifecycle()
-    val style by controller.style.collectAsStateWithLifecycle()
-    val expanded by controller.expanded.collectAsStateWithLifecycle()
     var last by remember { mutableStateOf<CallInfo?>(null) }
     val main = CallManager.primary(calls)
     if (main != null) last = main
@@ -127,16 +127,16 @@ internal fun CallOverlayContent(
                     replies = quickReplies(quickReplies),
                     width = cardWidth,
                     canCollapse = true,
-                    onCollapse = { controller.expanded.value = false },
+                    onCollapse = { onExpandedChange(false) },
                     onOpenFullScreen = onOpenFullScreen,
                 )
             } else {
-                OverlayCapsule(call, phase, onExpand = { controller.expanded.value = true })
+                OverlayCapsule(call, phase, onExpand = { onExpandedChange(true) })
             }
         }
     }
     // En «ventana emergente» la llamada empieza abierta; en «mini» empieza como cápsula.
-    LaunchedEffect(style) { if (style == IncomingCallStyle.Popup) controller.expanded.value = true }
+    LaunchedEffect(style) { if (style == IncomingCallStyle.Popup) onExpandedChange(true) }
 }
 
 /** Mini ventana: cápsula con foto, nombre y botones de contestar/rechazar o colgar. */

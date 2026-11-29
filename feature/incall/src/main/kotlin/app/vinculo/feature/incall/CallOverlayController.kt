@@ -96,8 +96,12 @@ class CallOverlayController(context: Context) : CallOverlay {
                 val provider = remember { PhotoProvider { uri, size -> photos.load(uri, size)?.asImageBitmap() } }
                 VinculoTheme(darkTheme = true, palette = settings.palette.toDesign(), dynamicColor = settings.dynamicColor, amoled = settings.amoled) {
                     CompositionLocalProvider(LocalPhotoProvider provides provider) {
+                        val currentStyle by style.collectAsStateWithLifecycle()
+                        val open by expanded.collectAsStateWithLifecycle()
                         CallOverlayContent(
-                            controller = this@CallOverlayController,
+                            style = currentStyle,
+                            expanded = open,
+                            onExpandedChange = { expanded.value = it },
                             quickReplies = settings.callQuickReplies,
                             onOpenFullScreen = ::openFullScreen,
                         )
