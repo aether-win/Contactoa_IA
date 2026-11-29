@@ -81,12 +81,13 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 |---|---|---|---|
 | `ContactosInstrumentadoTest.crearLeerFavoritoExportarYEliminar` | Instr. | Contacto real en `ContactsContract`: crear (cuenta local), verlo llegar por el observador, leer el borrador, marcar favorito, exportar a vCard y releerlo, eliminar | ✅ API 34 |
 | `ContactosInstrumentadoTest.duplicadosSoloSeSugieren` | Instr. | «Mamá»/«Madre» con el mismo teléfono se sugieren como duplicados y siguen siendo dos contactos (nada se une ni se borra solo) | ✅ API 34 |
+| `ArranqueTest.primerArranqueConPermisoYPestanas` | UI/Instr. | Arranque real: botón «Permitir acceso», diálogo del sistema (UiAutomator) y las 4 pestañas. **Detectó el cierre al pedir permisos** (Fragment 1.2.x de Biometric con Activity 1.10), corregido fijando `androidx.fragment` 1.8.6 | ✅ API 34 (`c8e02c5`) |
 | `AjustesInstrumentadoTest.miNumeroYPaletaSePersisten` | Instr. | DataStore: «Mi número» (sin espacios sobrantes), paleta y aviso de notificaciones descartado | ✅ API 34 |
 | `PantallasUiTest.contactosVacioMuestraMensaje` | UI | Estado vacío de la lista | ✅ API 34 |
 | `PantallasUiTest.pulsacionLargaSeleccionaYTocarAlternaEnModoSeleccion` | UI | Barra de selección, tocar alterna en lugar de abrir, pulsación larga selecciona (tema oscuro AMOLED) | ✅ API 34 |
 | `PantallasUiTest.avisoDeNotificacionesSoloSiSePide` | UI | Aviso de notificaciones: «Activar» y «Ahora no» | ✅ API 34 |
 
-**Resultado (ejecución de `bc23958`):** 6 correctas, 0 fallidas, `BUILD SUCCESSFUL`.
+**Resultado (ejecución de `c8e02c5`):** 7 correctas, 0 fallidas, sin cierres en el registro de Android.
 
 **Hallazgo de la primera ejecución:** dos contactos con **el mismo nombre** se los une el propio Android al guardarlos (agregación del proveedor). La prueba se reescribió para el caso real (otro nombre, mismo teléfono).
 
