@@ -26,7 +26,7 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | `core/mmspdu` `PduTest` | 4 | m-send-req ida y vuelta, m-notification-ind a mano, m-notifyresp-ind, direcciones |
 | `core/mmspdu` `PduLimitesTest` | 20 | Vacío, sin tipo, Content-Type antes del tipo, Value-length enorme/desbordado/mayor que lo restante, cabecera desconocida enorme, recuento de partes 2³⁵, longitudes de parte inválidas, uintvar y long-integer demasiado largos, truncado en cada byte, 3 000 entradas aleatorias y 3 000 mutaciones con semilla fija (con límite de tiempo: detecta bucles infinitos), m-retrieve-conf con asunto ISO‑8859‑1 y 3 partes (SMIL, texto Latin‑1, PNG), 5 adjuntos con nombres repetidos/acentos, informe de entrega, respuestas diferida/rechazada, charset desconocido, multipart vacío |
 
-**Total: 94** (18 anteriores + 69 de la primera sesión NEXORA + 7 de `BackupArchiveTest`).
+**Total: 101** (incluye 7 de `PhoneTextTest`: números copiados de WhatsApp o de un texto, formatos, comparación de números). Antes: 94 (18 anteriores + 69 de la primera sesión NEXORA + 7 de `BackupArchiveTest`).
 
 | `core/model` `BackupArchiveTest` | 7 | Contenedor de la copia v2: ida y vuelta con adjuntos, sin adjuntos, distingue v1, truncado en cada byte, recuento/longitud imposibles, versión desconocida y bytes sobrantes, combinado con el cifrado |
 
@@ -92,3 +92,14 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 **Hallazgo de la primera ejecución:** dos contactos con **el mismo nombre** se los une el propio Android al guardarlos (agregación del proveedor). La prueba se reescribió para el caso real (otro nombre, mismo teléfono).
 
 **No automatizable aquí:** rol SMS, envío y recepción reales, MMS con operador, SIM doble, notificaciones reales y TalkBack. Siguen en la sección 2 como pruebas manuales en teléfono.
+
+## 4. Pruebas manuales de la versión rediseñada (teléfono real)
+| Caso | Qué comprobar | Estado |
+|---|---|---|
+| Marcador: pegar | Copiar un número en WhatsApp → Teléfono muestra «Pegar número» → queda solo el número | ❌ |
+| Marcador: número nuevo | Aparecen «Crear contacto» / «Añadir a existente» / mensaje; el teclado no se mueve | ❌ |
+| Marcador: número guardado | Muestra «Guardado: nombre» y abre la ficha | ❌ |
+| Contactos: seleccionar | Mantener pulsado: la lista **no salta**; vibración; tocar marca o desmarca | ❌ |
+| Mensajes: seleccionar chats | Mantener pulsado → varias → eliminar en lote con confirmación | ❌ |
+| Chat: seleccionar mensajes | Mantener pulsado → varios → copiar / eliminar | ❌ |
+| Cabecera grande | Se pliega al desplazar y vuelve al subir, en las 3 pestañas | ❌ |

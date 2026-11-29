@@ -29,3 +29,7 @@ Renombrar los identificadores técnicos rompería las instalaciones y los datos 
 - En el código siguen apareciendo nombres `Vinculo*`. Son identificadores internos y no deben renombrarse en bloque.
 - Al publicar con otra cuenta o en otra tienda, el `applicationId` podrá revisarse **solo** para instalaciones nuevas y con un ADR propio.
 - **Pendiente de verificar en dispositivo:** el aspecto del icono en distintos *launchers* (círculo, *squircle*, Samsung One UI), los iconos temáticos y las densidades. Las vistas previas solo se generaron rasterizando los vectores en el entorno de desarrollo.
+
+## Adenda 2026-11-28 (2): escritura y diseño
+- **Escritura del nombre:** el titular pidió «Nexora» (no «NEXORA») en todo lo visible. Los identificadores técnicos siguen sin cambios.
+- **Diseño de interfaz:** a petición del titular, la interfaz se acerca a una estética de fabricante «para una mano», sin copiar iconos, textos ni recursos de nadie. `NexoraScreen` (cabecera grande que se pliega al desplazar, con el título al alcance del pulgar) y listas agrupadas en tarjetas redondeadas (`nexoraGroupItem`), en `core/designsystem`. Son patrones generales de diseño, implementados desde cero con Material 3 de Compose.
