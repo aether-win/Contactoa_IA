@@ -5,16 +5,49 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** Paletas originales de Vínculo. */
-enum class VinculoPalette { Turquesa, Indigo, Coral }
+/** Paletas originales del proyecto. Nocturno es la paleta de marca de NEXORA. */
+enum class VinculoPalette { Nocturno, Turquesa, Indigo, Coral }
 
 internal fun schemeFor(palette: VinculoPalette, dark: Boolean): ColorScheme = when (palette) {
+    VinculoPalette.Nocturno -> if (dark) nocturnoDark else nocturnoLight
     VinculoPalette.Turquesa -> if (dark) turquesaDark else turquesaLight
     VinculoPalette.Indigo -> if (dark) indigoDark else indigoLight
     VinculoPalette.Coral -> if (dark) coralDark else coralLight
 }
 
-// Turquesa (predeterminada): verde azulado con acento coral.
+// Nocturno (predeterminada, marca NEXORA): azul nocturno, azul eléctrico y acentos violeta/lavanda.
+private val nocturnoLight = lightColorScheme(
+    primary = Color(0xFF2457D6), onPrimary = Color.White,
+    primaryContainer = Color(0xFFDCE4FF), onPrimaryContainer = Color(0xFF001849),
+    secondary = Color(0xFF5D52A0), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE5DEFF), onSecondaryContainer = Color(0xFF190E5B),
+    tertiary = Color(0xFF7A3FA8), onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF2DAFF), onTertiaryContainer = Color(0xFF2E0049),
+    background = Color(0xFFF8F8FF), onBackground = Color(0xFF191B26),
+    surface = Color(0xFFF8F8FF), onSurface = Color(0xFF191B26),
+    surfaceVariant = Color(0xFFE1E2F0), onSurfaceVariant = Color(0xFF444759),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF2F2FC),
+    surfaceContainer = Color(0xFFECECF7), surfaceContainerHigh = Color(0xFFE6E6F1),
+    surfaceContainerHighest = Color(0xFFE0E1EC), outline = Color(0xFF75778B),
+    outlineVariant = Color(0xFFC5C6D6),
+)
+private val nocturnoDark = darkColorScheme(
+    primary = Color(0xFF8FB4FF), onPrimary = Color(0xFF002E6B),
+    primaryContainer = Color(0xFF1F4FC2), onPrimaryContainer = Color(0xFFDCE6FF),
+    secondary = Color(0xFFC6B8FF), onSecondary = Color(0xFF2E2160),
+    secondaryContainer = Color(0xFF45387A), onSecondaryContainer = Color(0xFFE6DEFF),
+    tertiary = Color(0xFFE0B6FF), onTertiary = Color(0xFF46166B),
+    tertiaryContainer = Color(0xFF5E2F85), onTertiaryContainer = Color(0xFFF3DAFF),
+    background = Color(0xFF0A0E1F), onBackground = Color(0xFFE2E4F2),
+    surface = Color(0xFF0A0E1F), onSurface = Color(0xFFE2E4F2),
+    surfaceVariant = Color(0xFF2A3047), onSurfaceVariant = Color(0xFFC3C7DD),
+    surfaceContainerLowest = Color(0xFF060914), surfaceContainerLow = Color(0xFF10152A),
+    surfaceContainer = Color(0xFF141A31), surfaceContainerHigh = Color(0xFF1C233D),
+    surfaceContainerHighest = Color(0xFF262D48), outline = Color(0xFF8C91A8),
+    outlineVariant = Color(0xFF3A4058),
+)
+
+// Turquesa (predeterminada de Vínculo hasta la marca NEXORA): verde azulado con acento coral.
 private val turquesaLight = lightColorScheme(
     primary = Color(0xFF00796B), onPrimary = Color.White,
     primaryContainer = Color(0xFFB2EFE5), onPrimaryContainer = Color(0xFF00201C),

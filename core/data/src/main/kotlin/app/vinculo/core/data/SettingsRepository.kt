@@ -13,11 +13,11 @@ import kotlinx.coroutines.flow.map
 enum class ThemeMode { System, Light, Dark }
 
 /** Paletas propias de Vínculo. */
-enum class Palette { Turquesa, Indigo, Coral }
+enum class Palette { Nocturno, Turquesa, Indigo, Coral }
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
-    val palette: Palette = Palette.Turquesa,
+    val palette: Palette = Palette.Nocturno,
     val dynamicColor: Boolean = false,
     /** Negro puro en modo oscuro (ahorra batería en pantallas OLED). */
     val amoled: Boolean = false,
@@ -40,7 +40,7 @@ class SettingsRepository(context: Context) {
     val settings: Flow<AppSettings> = store.data.map { p ->
         AppSettings(
             themeMode = p[KEY_THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.System,
-            palette = p[KEY_PALETTE]?.let { runCatching { Palette.valueOf(it) }.getOrNull() } ?: Palette.Turquesa,
+            palette = p[KEY_PALETTE]?.let { runCatching { Palette.valueOf(it) }.getOrNull() } ?: Palette.Nocturno,
             dynamicColor = p[KEY_DYNAMIC] ?: false,
             amoled = p[KEY_AMOLED] ?: false,
             deliveryReports = p[KEY_DELIVERY] ?: true,

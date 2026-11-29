@@ -9,7 +9,7 @@
     <string name="p_add_contact">Añadir a contactos</string>
     <string name="p_view_contact">Ver contacto</string>
     <string name="p_permission_title">Tus llamadas recientes</string>
-    <string name="p_permission_message">Para mostrar el registro de llamadas, Vínculo necesita permiso para leerlo. No sale del teléfono.</string>
+    <string name="p_permission_message">Para mostrar el registro de llamadas, NEXORA necesita permiso para leerlo. No sale del teléfono.</string>
     <string name="p_permission_button">Permitir</string>
     <string name="p_empty">No hay llamadas recientes.</string>
     <string name="p_incoming">Entrante</string>

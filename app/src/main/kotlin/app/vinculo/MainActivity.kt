@@ -88,6 +88,7 @@ class MainActivity : FragmentActivity() {
 }
 
 internal fun Palette.toDesign(): VinculoPalette = when (this) {
+    Palette.Nocturno -> VinculoPalette.Nocturno
     Palette.Turquesa -> VinculoPalette.Turquesa
     Palette.Indigo -> VinculoPalette.Indigo
     Palette.Coral -> VinculoPalette.Coral

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="contacts_title">Vínculo</string>
+    <string name="contacts_title">NEXORA</string>
     <string name="contacts_search_hint">Buscar nombre o número</string>
     <string name="contacts_clear_search">Borrar búsqueda</string>
     <string name="contacts_tab_all">Todos · %1$d</string>

@@ -10,6 +10,7 @@
     <string name="st_turquesa">Turquesa</string>
     <string name="st_indigo">Índigo</string>
     <string name="st_coral">Coral</string>
+    <string name="st_nocturno">Nocturno</string>
     <string name="st_dynamic">Colores del fondo de pantalla</string>
     <string name="st_dynamic_hint">Android 12 o superior</string>
     <string name="st_amoled">Negro puro (AMOLED)</string>
@@ -31,9 +32,9 @@
     <string name="st_direct_call_hint">Si se desactiva, el número se abre en el marcador del sistema</string>
     <string name="st_about">Acerca de</string>
     <string name="st_version">Versión %1$s</string>
-    <string name="st_privacy">Vínculo no tiene acceso a Internet. Tus contactos y mensajes no salen del teléfono.</string>
+    <string name="st_privacy">NEXORA no tiene acceso a Internet. Tus contactos y mensajes no salen del teléfono.</string>
     <string name="st_licenses">Licencias de código abierto</string>
-    <string name="st_licenses_text">Vínculo se distribuye bajo licencia MIT.\n\nIncluye estas bibliotecas, todas con licencia Apache 2.0:\n• AndroidX (Core, Activity, Lifecycle, Navigation, DataStore, Room, WorkManager, Biometric, ExifInterface)\n• Jetpack Compose y Material 3, Material Icons\n• Kotlin y kotlinx.coroutines (JetBrains)\n\nTexto completo de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="st_licenses_text">NEXORA se distribuye bajo licencia MIT.\n\nIncluye estas bibliotecas, todas con licencia Apache 2.0:\n• AndroidX (Core, Activity, Lifecycle, Navigation, DataStore, Room, WorkManager, Biometric, ExifInterface)\n• Jetpack Compose y Material 3, Material Icons\n• Kotlin y kotlinx.coroutines (JetBrains)\n\nTexto completo de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
     <string name="st_close">Cerrar</string>
     <string name="st_cancel">Cancelar</string>
     <string name="st_import_to">¿Dónde guardar %1$d contactos?</string>

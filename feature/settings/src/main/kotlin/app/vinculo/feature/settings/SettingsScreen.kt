@@ -78,6 +78,7 @@ import app.vinculo.core.model.AccountRef
 import java.time.LocalDate
 
 private val swatches = mapOf(
+    Palette.Nocturno to Color(0xFF2457D6),
     Palette.Turquesa to Color(0xFF00796B),
     Palette.Indigo to Color(0xFF4553B5),
     Palette.Coral to Color(0xFFB3412E),
@@ -174,7 +175,7 @@ fun SettingsRoute(
                                 }
                                 Text(
                                     stringResource(
-                                        when (p) { Palette.Turquesa -> R.string.st_turquesa; Palette.Indigo -> R.string.st_indigo; Palette.Coral -> R.string.st_coral },
+                                        when (p) { Palette.Nocturno -> R.string.st_nocturno; Palette.Turquesa -> R.string.st_turquesa; Palette.Indigo -> R.string.st_indigo; Palette.Coral -> R.string.st_coral },
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                 )
@@ -211,7 +212,7 @@ fun SettingsRoute(
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     leadingContent = { Icon(Icons.Rounded.Info, null) },
-                    headlineContent = { Text("Vínculo · " + stringResource(R.string.st_version, versionName)) },
+                    headlineContent = { Text("NEXORA · " + stringResource(R.string.st_version, versionName)) },
                     supportingContent = { Text(stringResource(R.string.st_privacy)) },
                 )
                 Action(Icons.Rounded.Gavel, R.string.st_licenses, null) { showLicenses = true }

@@ -6,11 +6,14 @@ package app.vinculo.core.model
  * también coincide por número de teléfono.
  */
 object ContactSearch {
+    /** Cualquier espacio (también tabulador o espacio duro pegado desde otra app) separa palabras. */
+    private val separators = Regex("[\\s\\p{Z}]+")
+
     fun filter(contacts: List<ContactSummary>, query: String): List<ContactSummary> {
         val clean = query.trim()
         if (clean.isEmpty()) return contacts
 
-        val words = TextNormalizer.normalize(clean).split(' ').filter(String::isNotBlank)
+        val words = TextNormalizer.normalize(clean).split(separators).filter(String::isNotBlank)
         val digits = clean.filter(Char::isDigit)
         val searchByPhone = digits.length >= 3
 

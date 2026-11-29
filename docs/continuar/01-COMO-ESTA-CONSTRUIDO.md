@@ -1,4 +1,4 @@
-# 1. Cómo está construido Vínculo
+# 1. Cómo está construido NEXORA (código: Vínculo)
 
 Contactos + Teléfono + Mensajes SMS/MMS en **una sola app Android** (un solo APK).
 Kotlin 2.3 · Jetpack Compose · Material 3 · Gradle 9.8 + AGP 9.5 (Kotlin integrado en AGP) · minSdk 26 (Android 8) · targetSdk 36.
@@ -8,12 +8,13 @@ Licencia propia **MIT**. Sin permiso de Internet.
 
 ```
 app/                    Actividad única, navegación, permisos, contenedor de dependencias, selector para otras apps
-core/model/             Kotlin puro: modelos, búsqueda, duplicados, cifrado de copias        (con pruebas)
+core/model/             Kotlin puro: modelos, búsqueda, duplicados, T9, cifrado de copias    (con pruebas)
 core/vcard/             Kotlin puro: lector/escritor vCard 2.1/3.0/4.0 propio                (con pruebas)
 core/mmspdu/            Kotlin puro: formato binario de MMS (PDU) propio                     (con pruebas)
 core/data/              Contactos (ContactsContract), grupos, fotos, ajustes (DataStore),
                         identificación de números (PhoneLookup), proveedor de archivos
-core/designsystem/      Tema Vínculo (3 paletas, claro/oscuro/AMOLED, dinámico), componentes
+core/designsystem/      Tema (4 paletas: Nocturno por defecto, Turquesa, Índigo, Coral;
+                        claro/oscuro/AMOLED, dinámico), componentes
 core/messaging/         SMS/MMS: proveedor del sistema, envío, recepción, descarga MMS, SIM,
                         bloqueo, notificaciones, programados (WorkManager), copia, Room
 feature/contacts/       Lista, búsqueda, índice alfabético, favoritos, selector de contactos
@@ -22,7 +23,7 @@ feature/editor/         Crear/editar contacto (todos los campos, foto, cuenta)
 feature/groups/         Grupos y miembros
 feature/messaging/      Conversaciones, chat, nuevo mensaje, visor multimedia, ajustes de
                         mensajes, bloqueo biométrico
-feature/phone/          Marcador con T9 y registro de llamadas
+feature/phone/          Marcador con T9 (lógica T9 en core/model) y registro de llamadas
 feature/settings/       Ajustes generales, importar/exportar vCard, duplicados
 ```
 
@@ -72,7 +73,7 @@ Pantalla Compose (sin estado) ──eventos──▶ ViewModel ──▶ Reposit
 Barra inferior: **Teléfono · Contactos · Mensajes · Ajustes**. Rutas en español (`contacto/{id}`, `editor?id=…`, `chat/{hilo}?texto=…`, `multimedia?uri=…`, etc.). Mensajes va envuelto en `MessagingGate` (pide el rol SMS y, opcionalmente, huella) y cada chat protegido en `ChatEntry`.
 
 ## 1.6 Seguridad y privacidad
-Sin `INTERNET` · notificaciones ocultas en pantalla de bloqueo y opción sin vista previa · conversaciones protegidas con `BiometricPrompt` (vuelve a bloquear tras 1 min fuera) · copia de SMS cifrada AES‑256‑GCM + PBKDF2 (`core/model/BackupCrypto.kt`) · archivos temporales en caché privada compartidos solo con permiso puntual · ningún contenido de mensajes en logs.
+Sin `INTERNET` · datos propios excluidos de la copia y la transferencia del sistema (ADR-0011) · notificaciones ocultas en pantalla de bloqueo y opción sin vista previa · conversaciones protegidas con `BiometricPrompt` (vuelve a bloquear tras 1 min fuera) · copia de SMS cifrada AES‑256‑GCM + PBKDF2 (`core/model/BackupCrypto.kt`) · archivos temporales en caché privada compartidos solo con permiso puntual · ningún contenido de mensajes en logs.
 
 ## 1.7 Permisos
 Contactos: `READ_CONTACTS`, `WRITE_CONTACTS` (al modificar). Mensajes: `SEND_SMS`, `RECEIVE_SMS`, `READ_SMS`, `RECEIVE_MMS`, `RECEIVE_WAP_PUSH` (llegan con el rol), `READ_PHONE_STATE`/`READ_PHONE_NUMBERS` (SIM, opcionales), `POST_NOTIFICATIONS`. Teléfono: `READ_CALL_LOG`, `CALL_PHONE` (opcional). Biometría: la añade la biblioteca.

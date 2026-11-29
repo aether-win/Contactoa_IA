@@ -1,27 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icono original de Vínculo: dos anillos enlazados. Zona segura: círculo de 66 dp centrado. -->
+<!--
+  Icono original de NEXORA: una N trazada como un circuito que une dos nodos
+  (conexión y comunicación), rodeada por dos arcos de órbita (inteligencia).
+  Todo el dibujo queda dentro de la zona segura: círculo de 66 dp centrado (radio 33).
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Anillo izquierdo -->
+    <!-- Arco de órbita superior izquierdo (lavanda) -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="7"
-        android:pathData="M46,54m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
-    <!-- Anillo derecho, coral -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFB4A3"
-        android:strokeWidth="7"
-        android:pathData="M62,54m-14,0a14,14 0,1 1,28 0a14,14 0,1 1,-28 0" />
-    <!-- Tramo del anillo izquierdo que pasa por encima, para el efecto de enlace -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="7"
+        android:strokeColor="#99B49CFF"
+        android:strokeWidth="2.2"
         android:strokeLineCap="round"
-        android:pathData="M58.1,47 A14,14 0,0 1,58.1 61" />
+        android:pathData="M23.47,48.62 A31,31 0,0 1,48.62 23.47" />
+    <!-- Arco de órbita inferior derecho (azul eléctrico) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B32F6BFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M84.53,59.38 A31,31 0,0 1,59.38 84.53" />
+    <!-- La N: un solo trazo con degradado de azul eléctrico a lavanda -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="7.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M38,65 L38,38 L70,70 L70,43">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="36"
+                android:startY="74"
+                android:endX="72"
+                android:endY="34"
+                android:startColor="#FF2F6BFF"
+                android:endColor="#FFB49CFF" />
+        </aapt:attr>
+    </path>
+    <!-- Nodos de los extremos: anillos con el centro hueco -->
+    <path
+        android:fillColor="#FF2F6BFF"
+        android:fillType="evenOdd"
+        android:pathData="M38,72m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0zM38,72m-2.2,0a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0z" />
+    <path
+        android:fillColor="#FFC9B8FF"
+        android:fillType="evenOdd"
+        android:pathData="M70,36m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0zM70,36m-2.2,0a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0z" />
 </vector>

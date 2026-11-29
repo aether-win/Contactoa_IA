@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** Esquinas generosas: rasgo distintivo de la identidad de Vínculo. */
+/** Esquinas generosas: rasgo distintivo de la identidad visual (NEXORA). */
 private val VinculoShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
@@ -46,7 +46,7 @@ private fun ColorScheme.toAmoled(): ColorScheme = copy(
 @Composable
 fun VinculoTheme(
     darkTheme: Boolean,
-    palette: VinculoPalette = VinculoPalette.Turquesa,
+    palette: VinculoPalette = VinculoPalette.Nocturno,
     dynamicColor: Boolean = false,
     amoled: Boolean = false,
     content: @Composable () -> Unit,

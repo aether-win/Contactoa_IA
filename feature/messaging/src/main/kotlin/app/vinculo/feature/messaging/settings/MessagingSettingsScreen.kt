@@ -162,7 +162,7 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     )
-                    ActionRow(Icons.Rounded.Backup, R.string.s_export) { exportLauncher.launch("vinculo-sms-${LocalDate.now()}.vbk") }
+                    ActionRow(Icons.Rounded.Backup, R.string.s_export) { exportLauncher.launch("nexora-sms-${LocalDate.now()}.vbk") }
                     ActionRow(Icons.Rounded.Restore, R.string.s_restore) { restoreLauncher.launch(arrayOf("*/*")) }
                 }
             }

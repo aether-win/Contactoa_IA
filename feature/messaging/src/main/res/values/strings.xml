@@ -28,7 +28,7 @@
     <string name="m_delete">Eliminar</string>
     <string name="m_cancel">Cancelar</string>
     <string name="m_blocked_done">%1$s bloqueado</string>
-    <string name="m_block_failed">No se pudo bloquear. Vínculo debe ser la app de mensajes predeterminada.</string>
+    <string name="m_block_failed">No se pudo bloquear. NEXORA debe ser la app de mensajes predeterminada.</string>
 
     <string name="m_back">Volver</string>
     <string name="m_call">Llamar</string>
@@ -62,8 +62,8 @@
     <string name="m_send_to">Enviar a %1$s</string>
 
     <string name="m_gate_title">Tus mensajes, junto a tus contactos</string>
-    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que Vínculo sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: Vínculo no tiene acceso a Internet.\n\nAún en desarrollo: los MMS (fotos y grupos) llegarán en la próxima fase.</string>
-    <string name="m_gate_button">Usar Vínculo para mensajes</string>
+    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que NEXORA sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: NEXORA no tiene acceso a Internet.\n\nLos MMS (fotos y grupos) se descargan con datos móviles; sin ellos quedan pendientes hasta que los descargues.</string>
+    <string name="m_gate_button">Usar NEXORA para mensajes</string>
 
     <string name="m_lock_title">Mensajes protegidos</string>
     <string name="m_lock_message">Usa tu huella, rostro o el bloqueo de pantalla para continuar.</string>

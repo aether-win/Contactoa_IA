@@ -1,16 +1,24 @@
 #!/bin/bash
 # Ejecuta las pruebas de los módulos Kotlin puros (model, vcard, mmspdu) SIN Android SDK,
 # usando el compilador de Kotlin que trae Gradle. Útil en entornos sin acceso a Google Maven.
-# Uso: herramientas/pruebas-jvm/ejecutar.sh   (desde la raíz del proyecto)
-# Requiere: Java 17+ y Gradle 8.x instalado en /opt/gradle-*/lib (ajusta L si está en otra ruta).
+# NO compila la app Android ni genera APK.
+# Uso: herramientas/pruebas-jvm/ejecutar.sh   (desde cualquier carpeta)
+# Requiere: Java 17+ y una distribución de Gradle 8.x con su carpeta lib/
+#   (por defecto /opt/gradle-*/lib; se puede indicar otra con GRADLE_LIB=/ruta/a/gradle/lib).
+# Descubre solas las clases *Test compiladas: no hace falta registrar pruebas nuevas aquí.
 set -e
 R=$(cd "$(dirname "$0")/../.." && pwd)
-L=$(ls -d /opt/gradle-*/lib | head -1)
+L=${GRADLE_LIB:-$(ls -d /opt/gradle-*/lib 2>/dev/null | head -1)}
+if [ -z "$L" ] || [ ! -d "$L" ]; then
+  echo "No se encontró la carpeta lib/ de Gradle. Indica GRADLE_LIB=/ruta/a/gradle/lib" >&2
+  exit 2
+fi
 K=$(ls $L/kotlin-compiler-embeddable-*.jar); S=$(ls $L/kotlin-stdlib-[0-9]*.jar)
 CP=$K:$S:$(ls $L/kotlin-reflect-*.jar):$(ls $L/trove4j-*.jar):$(ls $L/kotlin-script-runtime-*.jar):$(ls $L/kotlin-daemon-embeddable-*.jar):$(ls $L/kotlinx-coroutines-core-jvm-*.jar):$(ls $L/annotations-*.jar | head -1)
 OUT=$(mktemp -d)
+trap 'rm -rf "$OUT"' EXIT
+echo "Compilador: $(basename $K) · Java: $(java -version 2>&1 | grep -v "^Picked up" | head -1)"
 java -cp $CP org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -nowarn -no-stdlib -cp $S -d $OUT \
   $R/core/model/src $R/core/vcard/src $R/core/mmspdu/src $R/herramientas/pruebas-jvm/Junit.kt $R/herramientas/pruebas-jvm/Runner.kt
-java -Dfile.encoding=UTF-8 -cp $OUT:$S:$(ls $L/kotlin-reflect-*.jar) RunnerKt \
-  app.vinculo.core.model.ContactSearchTest app.vinculo.core.model.DuplicateFinderTest app.vinculo.core.model.BackupCryptoTest \
-  app.vinculo.core.vcard.VCardTest app.vinculo.core.mmspdu.PduTest
+CLASES=$(cd $OUT && find app -name '*Test.class' | sed 's#\.class$##; s#/#.#g' | sort)
+java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -cp $OUT:$S:$(ls $L/kotlin-reflect-*.jar) RunnerKt $CLASES

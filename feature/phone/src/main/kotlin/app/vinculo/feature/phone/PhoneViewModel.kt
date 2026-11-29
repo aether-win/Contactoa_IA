@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.vinculo.core.data.ContactsRepository
 import app.vinculo.core.data.SettingsRepository
 import app.vinculo.core.model.ContactSummary
-import app.vinculo.core.model.TextNormalizer
+import app.vinculo.core.model.T9
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,16 +46,4 @@ class PhoneViewModel(
     fun set(value: String) { number.value = value }
 
     val current: String get() = number.value
-}
-
-/** Teclado telefónico: letras → dígitos (2 = abc, 3 = def…). */
-object T9 {
-    private val map: Map<Char, Char> = buildMap {
-        listOf("abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz").forEachIndexed { i, letters ->
-            letters.forEach { put(it, '2' + i) }
-        }
-    }
-
-    fun encode(name: String): String =
-        TextNormalizer.normalize(name).mapNotNull { ch -> if (ch.isDigit()) ch else map[ch] }.joinToString("")
 }
