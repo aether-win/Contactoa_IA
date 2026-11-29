@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!--
+          Pantalla de llamada. Tarea propia (no se mezcla con la app), fuera de recientes,
+          visible sobre la pantalla de bloqueo y encendiendo la pantalla al llegar una llamada.
+        -->
+        <activity
+            android:name="app.vinculo.feature.incall.InCallActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="app.vinculo.llamada"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Nexora.Llamada" />
+    </application>
+</manifest>

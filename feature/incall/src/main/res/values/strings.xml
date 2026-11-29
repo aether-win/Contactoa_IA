@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="i_incoming">Llamada entrante</string>
+    <string name="i_dialing">Llamando…</string>
+    <string name="i_connecting">Conectando…</string>
+    <string name="i_on_hold">En espera</string>
+    <string name="i_ending">Finalizando…</string>
+    <string name="i_ended">Llamada finalizada</string>
+    <string name="i_conference">Conferencia</string>
+    <string name="i_unknown">Número privado</string>
+    <string name="i_answer">Contestar</string>
+    <string name="i_decline">Rechazar</string>
+    <string name="i_reply">Responder con mensaje</string>
+    <string name="i_hang_up">Colgar</string>
+    <string name="i_mute">Silencio</string>
+    <string name="i_keypad">Teclado</string>
+    <string name="i_speaker">Altavoz</string>
+    <string name="i_audio">Audio</string>
+    <string name="i_hold">Espera</string>
+    <string name="i_add_call">Añadir</string>
+    <string name="i_swap">Cambiar</string>
+    <string name="i_merge">Unir</string>
+    <string name="i_hide_keypad">Ocultar teclado</string>
+    <string name="i_choose_sim">¿Con qué SIM llamar?</string>
+    <string name="i_route_earpiece">Teléfono</string>
+    <string name="i_route_speaker">Altavoz</string>
+    <string name="i_route_bluetooth">Bluetooth</string>
+    <string name="i_route_wired">Auriculares con cable</string>
+    <string name="i_other_on_hold">En espera: %1$s</string>
+    <string name="i_reply_1">No puedo hablar ahora. ¿Te escribo luego?</string>
+    <string name="i_reply_2">Te llamo en un momento.</string>
+    <string name="i_reply_3">Estoy ocupado, escríbeme por favor.</string>
+    <string name="i_reply_4">Voy en camino.</string>
+    <string name="i_cancel">Cancelar</string>
+</resources>

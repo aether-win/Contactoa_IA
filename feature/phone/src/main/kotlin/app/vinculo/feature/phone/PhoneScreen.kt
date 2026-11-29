@@ -1,6 +1,9 @@
 package app.vinculo.feature.phone
 
 import android.Manifest
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import app.vinculo.core.calls.DialerRole
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -120,7 +123,13 @@ fun PhoneRoute(
     viewModel: PhoneViewModel,
     onOpenContact: (Long) -> Unit,
     onMessage: (String) -> Unit,
+    dialRequest: String? = null,
+    onDialRequestHandled: () -> Unit = {},
 ) {
+    // Otra app pidió marcar un número: se escribe en el marcador (sin llamar todavía).
+    LaunchedEffect(dialRequest) {
+        dialRequest?.let { viewModel.set(it); onDialRequestHandled() }
+    }
     val dialer by viewModel.dialer.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val direct by viewModel.directCall.collectAsStateWithLifecycle()
@@ -129,7 +138,10 @@ fun PhoneRoute(
     var pendingCall by remember { mutableStateOf<String?>(null) }
 
     val callPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        pendingCall?.let { placeCall(context, it, direct = granted) }
+        pendingCall?.let { number ->
+            if (granted && DialerRole.isHeld(context) && DialerRole.placeCall(context, number)) Unit
+            else placeCall(context, number, direct = granted)
+        }
         pendingCall = null
     }
     var hasLog by remember { mutableStateOf(granted(context, Manifest.permission.READ_CALL_LOG)) }
@@ -139,8 +151,27 @@ fun PhoneRoute(
         onPauseOrDispose { }
     }
 
+    // ¿Es Nexora la app de teléfono predeterminada? Se vuelve a mirar al volver a la pantalla.
+    var isDialer by remember { mutableStateOf(DialerRole.isHeld(context)) }
+    var roleCardDismissed by rememberSaveable { mutableStateOf(false) }
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        isDialer = DialerRole.isHeld(context)
+    }
+    LifecycleResumeEffect(Unit) {
+        isDialer = DialerRole.isHeld(context)
+        onPauseOrDispose { }
+    }
+
     val call: (String) -> Unit = { number ->
-        if (number.isNotBlank()) {
+        // Como app de teléfono, la llamada se hace con Telecom y vuelve a la pantalla de Nexora.
+        if (number.isNotBlank() && isDialer) {
+            if (!granted(context, Manifest.permission.CALL_PHONE)) {
+                pendingCall = number
+                callPermission.launch(Manifest.permission.CALL_PHONE)
+            } else if (!DialerRole.placeCall(context, number)) {
+                placeCall(context, number, direct = true)
+            }
+        } else if (number.isNotBlank()) {
             if (direct && !granted(context, Manifest.permission.CALL_PHONE)) {
                 pendingCall = number
                 callPermission.launch(Manifest.permission.CALL_PHONE)
@@ -153,6 +184,21 @@ fun PhoneRoute(
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.p_title), style = MaterialTheme.typography.headlineMedium)
+            // Ofrecer ser la app de teléfono (pantalla de llamada propia). Se puede descartar.
+            AnimatedVisibility(visible = !isDialer && !roleCardDismissed) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+                        Text(stringResource(R.string.p_role_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.p_role_message), style = MaterialTheme.typography.bodySmall)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { roleCardDismissed = true }) { Text(stringResource(R.string.p_role_later)) }
+                            TextButton(onClick = { runCatching { roleLauncher.launch(DialerRole.requestIntent(context)) } }) {
+                                Text(stringResource(R.string.p_role_button))
+                            }
+                        }
+                    }
+                }
+            }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 val tabs = listOf(PhoneTab.Keypad to R.string.p_keypad, PhoneTab.Recents to R.string.p_recents)
                 tabs.forEachIndexed { i, (t, label) ->

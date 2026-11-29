@@ -73,6 +73,8 @@ dependencies {
     implementation(project(":feature:editor"))
     implementation(project(":feature:groups"))
     implementation(project(":feature:phone"))
+    implementation(project(":core:calls"))
+    implementation(project(":feature:incall"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.core.ktx)

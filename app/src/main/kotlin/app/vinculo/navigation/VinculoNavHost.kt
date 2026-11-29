@@ -149,6 +149,8 @@ fun VinculoNavHost(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showAppearance by rememberSaveable { mutableStateOf(false) }
+    // Número pedido por otra app (DIAL / tel:) pendiente de escribir en el marcador.
+    var dialRequest by remember { mutableStateOf<String?>(null) }
     val messaging = container.messaging.repository
 
     val backStack by nav.currentBackStackEntryAsState()
@@ -175,6 +177,10 @@ fun VinculoNavHost(
             is ExternalRequest.InsertContact -> nav.navigate(Routes.editor(name = request.name, phone = request.phone, email = request.email))
             is ExternalRequest.InsertOrEdit -> nav.navigate(Routes.addTo(request.phone, request.email))
             is ExternalRequest.ImportVcard -> nav.navigate(Routes.settings(request.uri.toString()))
+            is ExternalRequest.Dial -> {
+                dialRequest = request.number.orEmpty()
+                nav.switchTo(Routes.PHONE)
+            }
             null -> return@LaunchedEffect
         }
         onRequestHandled()
@@ -226,7 +232,13 @@ fun VinculoNavHost(
                         )
                     }
                 })
-                PhoneRoute(vm, onOpenContact = { nav.navigate(Routes.detail(it)) }, onMessage = { openChatWith(listOf(it)) })
+                PhoneRoute(
+                    vm,
+                    onOpenContact = { nav.navigate(Routes.detail(it)) },
+                    onMessage = { openChatWith(listOf(it)) },
+                    dialRequest = dialRequest,
+                    onDialRequestHandled = { dialRequest = null },
+                )
             }
 
             // ------------------------------------------------------------ Contactos

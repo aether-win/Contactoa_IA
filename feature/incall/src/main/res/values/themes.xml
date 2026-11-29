@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema de plataforma mínimo; el aspecto lo pinta Compose. Fondo nocturno desde el primer fotograma. -->
+    <style name="Theme.Nexora.Llamada" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nexora_llamada_fondo</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="nexora_llamada_fondo">#FF070A1C</color>
+</resources>

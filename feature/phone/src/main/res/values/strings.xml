@@ -26,4 +26,8 @@
     <string name="p_create_contact">Crear contacto</string>
     <string name="p_add_existing">Añadir a existente</string>
     <string name="p_saved_as">Guardado: %1$s</string>
+    <string name="p_role_title">Usar Nexora para las llamadas</string>
+    <string name="p_role_message">Con Nexora como app de teléfono, las llamadas entrantes y salientes se ven en la pantalla de llamada de Nexora. Puedes volver a la app de tu teléfono cuando quieras en Ajustes de Android → Aplicaciones predeterminadas. Aviso: la grabación de llamadas del fabricante solo funciona con su propia app de teléfono.</string>
+    <string name="p_role_button">Usar Nexora</string>
+    <string name="p_role_later">Ahora no</string>
 </resources>
