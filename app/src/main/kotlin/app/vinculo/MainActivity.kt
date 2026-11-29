@@ -1,0 +1,59 @@
+package app.vinculo
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.vinculo.core.data.AppSettings
+import app.vinculo.core.data.Palette
+import app.vinculo.core.data.ThemeMode
+import app.vinculo.core.designsystem.component.LocalPhotoProvider
+import app.vinculo.core.designsystem.component.PhotoProvider
+import app.vinculo.core.designsystem.theme.VinculoPalette
+import app.vinculo.core.designsystem.theme.VinculoTheme
+import app.vinculo.navigation.VinculoNavHost
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        val container = (application as VinculoApp).container
+
+        setContent {
+            val settings by container.settingsRepository.settings
+                .collectAsStateWithLifecycle(initialValue = AppSettings())
+            val dark = when (settings.themeMode) {
+                ThemeMode.System -> isSystemInDarkTheme()
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+            val photoProvider = remember {
+                PhotoProvider { uri, size -> container.photoLoader.load(uri, size)?.asImageBitmap() }
+            }
+
+            VinculoTheme(
+                darkTheme = dark,
+                palette = settings.palette.toDesign(),
+                dynamicColor = settings.dynamicColor,
+            ) {
+                CompositionLocalProvider(LocalPhotoProvider provides photoProvider) {
+                    PermissionGate {
+                        VinculoNavHost(container = container, settings = settings)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Palette.toDesign(): VinculoPalette = when (this) {
+    Palette.Turquesa -> VinculoPalette.Turquesa
+    Palette.Indigo -> VinculoPalette.Indigo
+    Palette.Coral -> VinculoPalette.Coral
+}

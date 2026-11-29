@@ -1,0 +1,51 @@
+name: Compilar Vínculo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pruebas unitarias y APK de prueba
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace test :app:assembleDebug 2>&1 | tee build.log
+
+      - name: Publicar el registro de compilación (para revisar errores)
+        if: always()
+        run: |
+          git config user.name "vinculo-ci"
+          git config user.email "vinculo-ci@users.noreply.github.com"
+          mkdir -p /tmp/reg && cp build.log /tmp/reg/build.log || echo "sin registro" > /tmp/reg/build.log
+          git fetch origin registro-compilacion || true
+          git checkout --orphan registro-tmp
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/reg/build.log build.log
+          echo "${{ job.status }} ${{ github.sha }}" > estado.txt
+          git add build.log estado.txt
+          git commit -m "Registro de compilación ${{ github.sha }}"
+          git push -f origin HEAD:registro-compilacion
+
+      - name: Subir APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinculo-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
