@@ -1,5 +1,6 @@
 package app.vinculo.feature.incall
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -16,6 +17,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.vinculo.core.calls.CallManager
 import app.vinculo.core.calls.CallPhase
+import app.vinculo.core.calls.CallUi
+import app.vinculo.core.data.IncomingCallStyle
 import app.vinculo.core.data.AppSettings
 import app.vinculo.core.data.Palette
 import app.vinculo.core.data.PhotoLoader
@@ -34,6 +37,46 @@ import kotlinx.coroutines.delay
 class InCallActivity : ComponentActivity() {
 
     private var proximity: PowerManager.WakeLock? = null
+    private var style = IncomingCallStyle.FullScreen
+    /** El usuario pidió minimizar: al salir se muestra la cápsula sobre la otra app. */
+    private var minimizing = false
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        answerFrom(intent)
+    }
+
+    /** Abierta desde «Contestar» del aviso emergente: se contesta al abrir. */
+    private fun answerFrom(intent: Intent?) {
+        intent?.getStringExtra(CallManager.EXTRA_ANSWER)?.let { id ->
+            CallManager.answer(id)
+            intent.removeExtra(CallManager.EXTRA_ANSWER)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        minimizing = false
+        CallUi.fullScreenVisible.value = true
+    }
+
+    override fun onStop() {
+        CallUi.fullScreenVisible.value = false
+        // Al salir de la pantalla con una llamada en curso (botón minimizar o Inicio), en los
+        // estilos de ventana flotante la llamada sigue en una cápsula sobre la otra app.
+        val ongoing = CallManager.primary(CallManager.calls.value)?.takeIf { it.phase != CallPhase.Ended }
+        if (ongoing != null && !isFinishing && (minimizing || style != IncomingCallStyle.FullScreen) &&
+            CallUi.canDrawOverlays(this) && !isChangingConfigurations
+        ) {
+            CallUi.overlay?.show(ongoing.id, IncomingCallStyle.Mini)
+        }
+        super.onStop()
+    }
+
+    private fun minimize() {
+        minimizing = true
+        moveTaskToBack(true) // la llamada sigue; sin permiso de ventana flotante queda en la notificación
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -46,6 +89,7 @@ class InCallActivity : ComponentActivity() {
 
         val settingsRepository = SettingsRepository(this)
         val photos = PhotoLoader(contentResolver)
+        if (savedInstanceState == null) answerFrom(intent)
 
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -61,8 +105,10 @@ class InCallActivity : ComponentActivity() {
                 }
             }
             // Proximidad: solo con llamada activa y sonido por el auricular del teléfono.
-            val earpieceActive = calls.any { it.phase == CallPhase.Active || it.phase == CallPhase.Dialing } &&
+            val earpieceActive = settings.proximitySensor &&
+                calls.any { it.phase == CallPhase.Active || it.phase == CallPhase.Dialing } &&
                 audio.route == CallAudioState.ROUTE_EARPIECE
+            style = settings.incomingCallStyle
             LaunchedEffect(earpieceActive) { setProximity(earpieceActive) }
 
             VinculoTheme(darkTheme = true, palette = settings.palette.toDesign(), dynamicColor = settings.dynamicColor, amoled = settings.amoled) {
@@ -70,6 +116,8 @@ class InCallActivity : ComponentActivity() {
                     InCallScreen(
                         calls = calls,
                         audio = audio,
+                        options = InCallOptions(animations = settings.callAnimations, quickReplies = settings.callQuickReplies),
+                        onMinimize = ::minimize,
                         onAddCall = {
                             packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
                         },
@@ -97,7 +145,7 @@ class InCallActivity : ComponentActivity() {
     }
 }
 
-private fun Palette.toDesign(): VinculoPalette = when (this) {
+internal fun Palette.toDesign(): VinculoPalette = when (this) {
     Palette.Nocturno -> VinculoPalette.Nocturno
     Palette.Turquesa -> VinculoPalette.Turquesa
     Palette.Indigo -> VinculoPalette.Indigo

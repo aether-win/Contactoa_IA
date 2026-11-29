@@ -18,6 +18,8 @@ class CallActionReceiver : BroadcastReceiver() {
                     )
                 }
             }
+            // Desde la notificación discreta: la llamada sigue en la ventana flotante de Nexora.
+            ACTION_ANSWER_HERE -> CallManager.answer(id)
             ACTION_DECLINE -> CallManager.reject(id)
             ACTION_HANG_UP -> CallManager.hangUp(id)
             ACTION_SPEAKER -> CallManager.toggleSpeaker()
@@ -27,6 +29,7 @@ class CallActionReceiver : BroadcastReceiver() {
     companion object {
         const val EXTRA_ID = "id"
         const val ACTION_ANSWER = "app.vinculo.calls.ANSWER"
+        const val ACTION_ANSWER_HERE = "app.vinculo.calls.ANSWER_HERE"
         const val ACTION_DECLINE = "app.vinculo.calls.DECLINE"
         const val ACTION_HANG_UP = "app.vinculo.calls.HANG_UP"
         const val ACTION_SPEAKER = "app.vinculo.calls.SPEAKER"

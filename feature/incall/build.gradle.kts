@@ -30,5 +30,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // Ventana flotante: Compose fuera de una actividad necesita su propio SavedStateRegistryOwner.
+    implementation(libs.androidx.savedstate)
     implementation(libs.kotlinx.coroutines.android)
 }

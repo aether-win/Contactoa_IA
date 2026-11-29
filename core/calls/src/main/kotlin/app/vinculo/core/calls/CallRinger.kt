@@ -1,0 +1,137 @@
+package app.vinculo.core.calls
+
+import android.app.NotificationManager
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.media.ToneGenerator
+import android.net.Uri
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.ContactsContract
+import android.telecom.Call
+import app.vinculo.core.data.AppSettings
+import app.vinculo.core.data.ToneKind
+import app.vinculo.core.data.Tones
+
+/**
+ * Tono y vibración de las llamadas entrantes (ADR-0015). Nexora suena con el tono elegido
+ * en sus ajustes (o el de Android, o el propio del contacto) y respeta siempre:
+ *  - el modo de sonido de Android (silencio → nada; vibración → solo vibra);
+ *  - «No molestar» y la petición de silencio que hace Telecom al filtrar la llamada;
+ *  - el botón de volumen, que la silencia (InCallService.onSilenceRinger).
+ * Con otra llamada en curso no suena el tono: se oye el aviso de llamada en espera.
+ */
+internal class CallRinger(context: Context) {
+    private val app = context.applicationContext
+    private val audio = app.getSystemService(AudioManager::class.java)
+    private val tones = Tones(app)
+    private var player: MediaPlayer? = null
+    private var vibrator: Vibrator? = null
+    private var waitingTone: ToneGenerator? = null
+    private var ringingId: String? = null
+
+    val isRinging: Boolean get() = ringingId != null
+
+    fun start(callId: String, call: Call?, number: String, settings: AppSettings, otherCallActive: Boolean) {
+        if (ringingId == callId) return
+        stop()
+        ringingId = callId
+        if (silentRequested(call) || !allowedByDnd(number)) return
+        if (otherCallActive) {
+            playCallWaiting()
+            return
+        }
+        val mode = audio?.ringerMode ?: AudioManager.RINGER_MODE_NORMAL
+        if (mode == AudioManager.RINGER_MODE_SILENT) return
+        if (mode == AudioManager.RINGER_MODE_NORMAL) playTone(contactRingtone(number) ?: tones.resolve(settings.callRingtone, ToneKind.Call))
+        if (settings.vibrateOnRing || mode == AudioManager.RINGER_MODE_VIBRATE) vibrate()
+    }
+
+    fun stop() {
+        ringingId = null
+        player?.let { runCatching { it.stop() }; it.release() }
+        player = null
+        vibrator?.cancel()
+        vibrator = null
+        waitingTone?.release()
+        waitingTone = null
+    }
+
+    @Suppress("DEPRECATION")
+    private fun silentRequested(call: Call?): Boolean {
+        val extras = call?.details?.extras ?: return false
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && extras.getBoolean(Call.EXTRA_SILENT_RINGING_REQUESTED, false)
+    }
+
+    /** «No molestar»: en Android 13+ se pregunta al sistema si este número puede sonar. */
+    private fun allowedByDnd(number: String): Boolean {
+        val nm = app.getSystemService(NotificationManager::class.java) ?: return true
+        val filter = nm.currentInterruptionFilter
+        if (filter == NotificationManager.INTERRUPTION_FILTER_ALL || filter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN) return true
+        if (filter == NotificationManager.INTERRUPTION_FILTER_NONE || filter == NotificationManager.INTERRUPTION_FILTER_ALARMS) return false
+        return if (Build.VERSION.SDK_INT >= 33 && number.isNotBlank()) {
+            runCatching { nm.matchesCallFilter(Uri.fromParts("tel", number, null)) }.getOrDefault(true)
+        } else {
+            true // antes de Android 13 lo decide Telecom con EXTRA_SILENT_RINGING_REQUESTED
+        }
+    }
+
+    /** Tono propio del contacto (Contactos → tono personalizado), si lo tiene. */
+    private fun contactRingtone(number: String): Uri? {
+        if (number.isBlank()) return null
+        return runCatching {
+            val lookup = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number))
+            app.contentResolver.query(lookup, arrayOf(ContactsContract.PhoneLookup.CUSTOM_RINGTONE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0)?.takeIf(String::isNotBlank)?.let(Uri::parse) else null
+            }
+        }.getOrNull()
+    }
+
+    private fun playTone(uri: Uri?) {
+        val attributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val candidates = listOfNotNull(uri, tones.systemDefault(ToneKind.Call), RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+        for (candidate in candidates.distinct()) {
+            val started = runCatching {
+                MediaPlayer().apply {
+                    setAudioAttributes(attributes)
+                    setDataSource(app, candidate)
+                    isLooping = true
+                    prepare()
+                    start()
+                }
+            }.getOrNull()
+            if (started != null) {
+                player = started
+                return
+            }
+        }
+    }
+
+    private fun vibrate() {
+        val v = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            app.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            app.getSystemService(Vibrator::class.java)
+        } ?: return
+        if (!v.hasVibrator()) return
+        val pattern = longArrayOf(0, 800, 600, 800, 1400)
+        val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build()
+        @Suppress("DEPRECATION")
+        v.vibrate(VibrationEffect.createWaveform(pattern, 1), attributes)
+        vibrator = v
+    }
+
+    private fun playCallWaiting() {
+        waitingTone = runCatching { ToneGenerator(AudioManager.STREAM_VOICE_CALL, 80) }.getOrNull()
+        waitingTone?.startTone(ToneGenerator.TONE_SUP_CALL_WAITING, 3_000)
+    }
+}

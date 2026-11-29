@@ -32,4 +32,9 @@
     <string name="i_reply_3">Estoy ocupado, escríbeme por favor.</string>
     <string name="i_reply_4">Voy en camino.</string>
     <string name="i_cancel">Cancelar</string>
+    <string name="i_minimize">Minimizar</string>
+    <string name="i_not_saved">No guardado en contactos</string>
+    <string name="i_message">Mensaje</string>
+    <string name="i_open_full">Abrir pantalla completa</string>
+    <string name="i_collapse">Recoger</string>
 </resources>
