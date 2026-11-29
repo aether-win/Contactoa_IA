@@ -120,6 +120,9 @@ class CallOverlayController(context: Context) : CallOverlay {
         view = compose
         owner = lifecycleOwner
         watch()
+        main.postDelayed({
+            view?.let { v -> CallUi.lastPresentation += " tamaño=${v.width}x${v.height} mostrada=${v.isShown}" }
+        }, 1_500)
     }
 
     /** Se cierra sola al terminar la llamada o al abrirse la pantalla completa. */

@@ -3,6 +3,7 @@ package app.vinculo.feature.incall
 import android.telecom.CallAudioState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -98,14 +99,15 @@ internal fun CallOverlayContent(
     val call = main ?: last ?: return
     val phase = main?.phase ?: CallPhase.Ended
 
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
+    // Entra con animación pero con su tamaño real desde el primer fotograma: la ventana se
+    // ajusta al contenido y con tamaño 0 Android no la mostraría.
+    val appear = remember { MutableTransitionState(false).apply { targetState = true } }
 
     val screenWidth = LocalConfiguration.current.screenWidthDp
     val cardWidth = (screenWidth - 24).coerceAtMost(420).dp
 
     AnimatedVisibility(
-        visible = visible,
+        visibleState = appear,
         enter = slideInVertically(spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)) { -it } + fadeIn(tween(180)),
     ) {
         AnimatedContent(
