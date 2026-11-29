@@ -14,7 +14,7 @@
     <string name="st_dynamic">Colores del fondo de pantalla</string>
     <string name="st_dynamic_hint">Android 12 o superior</string>
     <string name="st_amoled">Negro puro (AMOLED)</string>
-    <string name="st_amoled_hint">En modo oscuro, fondos totalmente negros</string>
+    <string name="st_amoled_hint">En modo oscuro, fondos totalmente negros (activado de serie)</string>
     <string name="st_contacts">Contactos</string>
     <string name="st_import">Importar contactos (vCard)</string>
     <string name="st_import_hint">Desde un archivo .vcf</string>

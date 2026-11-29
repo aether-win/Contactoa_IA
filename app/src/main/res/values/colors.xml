@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fondo de ventana antes de que Compose pinte (paleta Nocturno de Nexora). -->
+    <!-- Fondo de ventana antes de que Compose pinte. -->
     <color name="vinculo_background">#F8F8FF</color>
 </resources>
