@@ -77,6 +77,9 @@ class LlamadaEntranteTest {
         CallManager.hangUpAll()
         val fin = System.currentTimeMillis() + 10_000
         while (CallManager.calls.value.isNotEmpty() && System.currentTimeMillis() < fin) Thread.sleep(250)
+        // La ventana flotante de la llamada anterior se cierra sola (1,2 s después).
+        val sinVentana = System.currentTimeMillis() + 5_000
+        while (CallUi.overlayVisible.value && System.currentTimeMillis() < sinVentana) Thread.sleep(200)
         device.pressHome()
         Thread.sleep(800)
     }
@@ -130,8 +133,11 @@ class LlamadaEntranteTest {
         abrirOtraApp()
         recibirLlamada()
         // Cápsula con «Llamada entrante» y sin la pantalla completa.
+        val hasta = System.currentTimeMillis() + 5_000
+        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
+        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
         assertNotNull(
-            "no apareció la cápsula [${CallUi.lastPresentation}] ventanas=${ventanas()}",
+            "no apareció la cápsula [${CallUi.traceText()}] ventanas=${ventanas()}",
             device.wait(Until.findObject(By.text(texto(InCallR.string.i_incoming))), 10_000),
         )
         assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
@@ -155,8 +161,11 @@ class LlamadaEntranteTest {
         abrirOtraApp()
         recibirLlamada()
         // Tarjeta: botones con texto «Contestar» y «Rechazar», sin la pantalla completa.
+        val hasta = System.currentTimeMillis() + 5_000
+        while (!CallUi.overlayVisible.value && System.currentTimeMillis() < hasta) Thread.sleep(100)
+        assertTrue("la ventana flotante no se abrió [${CallUi.traceText()}]", CallUi.overlayVisible.value)
         assertNotNull(
-            "no apareció la tarjeta [${CallUi.lastPresentation}] ventanas=${ventanas()}",
+            "no apareció la tarjeta [${CallUi.traceText()}] ventanas=${ventanas()}",
             device.wait(Until.findObject(By.text(texto(InCallR.string.i_decline))), 10_000),
         )
         assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))

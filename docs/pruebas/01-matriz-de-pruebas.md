@@ -120,3 +120,25 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | SIM doble: elegir SIM al llamar | Manual | ❌ |
 | Sensor de proximidad apaga la pantalla en la oreja | Manual | ❌ |
 | Volver a la app de teléfono del sistema desde Ajustes de Android | Manual | ❌ |
+
+## 6. Visualización de llamadas, tonos, códigos y contactos internacionales (ADR-0015/16/17)
+
+**JVM:** `OtpDetectorTest` (5 grupos, 30 mensajes: los ejemplos del encargo, formatos `483 921`/`483-921`/`G-483921`/alfanumérico, varios números en el mismo mensaje, mensajes sin código, importes/fechas/teléfonos con palabra clave) y `PhoneNumbersTest` (8: Honduras por defecto y `+504 9964-3422`, formato mientras se escribe en 6 países sin cambiar dígitos, cursor, validación real, pegado con prefijo, números guardados, igualdad de formato, más de 200 países y búsqueda). Total JVM: **122 correctas, 0 fallidas**.
+
+| Prueba (emulador API 34) | Qué comprueba |
+|---|---|
+| `LlamadaEntranteTest.pantallaCompletaContestarYColgar` | Llamada **entrante real** (consola del emulador) con Ajustes de Android delante: se abre la pantalla completa, contestar, colgar |
+| `LlamadaEntranteTest.miniVentanaNoTapaLaAppYPermiteContestarYColgar` | Mini ventana: cápsula arriba, **sin** pantalla completa, la app de debajo sigue visible; contestar y colgar desde la cápsula |
+| `LlamadaEntranteTest.ventanaEmergenteRechazar` | Ventana emergente pequeña: tarjeta con Contestar/Rechazar sin pantalla completa; rechazar; la ventana se cierra sola |
+| `AjustesLlamadasTest.elegirMiniVentanaSeGuardaYSeVeSeleccionada` | Selector de 3 modos; la elección se guarda y otra pantalla la muestra elegida |
+| `AjustesLlamadasTest.tonosDelSistemaSeEscuchanYSeEligen` | Lista de tonos del sistema, elegir uno (se guarda), botón Escuchar → Detener |
+| `AjustesLlamadasTest.misNumerosMuestraLasSim` | «Mis números» muestra la SIM del emulador como «SIM 1» |
+| `AjustesLlamadasTest.copiarCodigoLoDejaEnElPortapapeles` | «Copiar código» deja el código en el portapapeles |
+| `NuevoContactoTest.hondurasPorDefectoFormatoYGuardadoE164` | +504 de serie, «99643422» se ve «9964-3422», «Móvil · Honduras», en la agenda queda `+50499643422` |
+| `NuevoContactoTest.buscarPaisYConservarElNumero` | Buscar «méx» → México (+52); el número se conserva y pasa a «55 1234 5678» |
+| `NuevoContactoTest.pegarConPrefijoCambiaElPais` | Pegar «+34 612 34 56 78» → España, «612 34 56 78» |
+| `NuevoContactoTest.avisaSiElNumeroYaExiste` | Número ya guardado en otro contacto → aviso antes de guardar |
+
+**Hallazgo de las pruebas:** la ventana flotante se añadía pero quedaba de tamaño 0 (su contenido empezaba oculto para animarse) y Android no la mostraba. Se corrigió haciendo que entre con animación pero con su tamaño real desde el primer fotograma.
+
+**Pendiente en teléfono real (Samsung):** los tres modos con One UI, tono propio con Bluetooth y «No molestar», notificación de SMS con «Copiar código» con un código real, códigos de otras apps (acceso a notificaciones y «ajustes restringidos»), «Mis números» con dos SIM.

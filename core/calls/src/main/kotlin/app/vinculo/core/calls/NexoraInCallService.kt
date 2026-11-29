@@ -47,9 +47,9 @@ class NexoraInCallService : InCallService() {
         CallManager.onChanged = ::onCallsChanged
     }
 
-    private fun currentSettings(): AppSettings = settings
-        ?: runBlocking { withTimeoutOrNull(600) { settingsRepository.settings.first() } }
-        ?: AppSettings()
+    /** Ajustes al momento (DataStore los tiene en memoria); la copia en caché solo si tarda. */
+    private fun currentSettings(): AppSettings =
+        runBlocking { withTimeoutOrNull(400) { settingsRepository.settings.first() } } ?: settings ?: AppSettings()
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
@@ -82,7 +82,7 @@ class NexoraInCallService : InCallService() {
         val canOverlay = CallUi.canDrawOverlays(this)
         CallUi.lastPresentation = "estilo=${s.incomingCallStyle} bloqueado=$locked otra=$otherActive " +
             "pantallaVisible=${CallUi.fullScreenVisible.value} ventana=${overlay != null} permiso=$canOverlay"
-        android.util.Log.i("NexoraLlamada", CallUi.lastPresentation)
+        CallUi.trace("entrante: " + CallUi.lastPresentation)
         when {
             locked -> {
                 notifier.setIncomingQuiet(id, quiet = false)
@@ -122,12 +122,15 @@ class NexoraInCallService : InCallService() {
 
     override fun onDestroy() {
         ringer.stop()
-        notifier.cancelAll()
-        CallUi.overlay?.hide()
-        CallManager.clear()
-        CallManager.onChanged = null
-        CallManager.service = null
         scope.cancel()
+        // Si Android ya enlazó otro servicio para una llamada nueva, no se toca su estado.
+        if (CallManager.service === this) {
+            notifier.cancelAll()
+            CallUi.overlay?.hide()
+            CallManager.clear()
+            CallManager.onChanged = null
+            CallManager.service = null
+        }
         super.onDestroy()
     }
 

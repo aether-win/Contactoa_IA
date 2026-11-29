@@ -59,23 +59,32 @@ class CallOverlayController(context: Context) : CallOverlay {
     private var view: ComposeView? = null
     private var owner: OverlayOwner? = null
     private var watcher: Job? = null
+    /** Cambia con cada llamada mostrada: un cierre pendiente de la anterior no cierra la nueva. */
+    @Volatile private var generation = 0
 
     /** Estilo y estado (abierta/cerrada) de la ventana actual. */
     internal val style = MutableStateFlow(IncomingCallStyle.Mini)
     internal val expanded = MutableStateFlow(false)
 
     override fun show(callId: String, style: IncomingCallStyle) {
+        generation++
+        CallUi.trace("mostrar $style")
         main.post { attach(style) }
     }
 
     override fun hide() {
-        main.post { detach() }
+        val g = generation
+        main.post { if (g == generation) detach() }
     }
 
     private fun attach(newStyle: IncomingCallStyle) {
         style.value = if (newStyle == IncomingCallStyle.FullScreen) IncomingCallStyle.Mini else newStyle
         expanded.value = style.value == IncomingCallStyle.Popup
-        if (view != null) return
+        if (view != null) {
+            watch() // reinicia la vigilancia (cancela un cierre pendiente)
+            CallUi.trace("ventana reutilizada")
+            return
+        }
         val wm = windows ?: return
         val lifecycleOwner = OverlayOwner().also { it.start() }
         val compose = ComposeView(app).apply {
@@ -111,30 +120,34 @@ class CallOverlayController(context: Context) : CallOverlay {
             title = "Nexora · llamada"
         }
         val added = runCatching { wm.addView(compose, params) }
-        CallUi.lastPresentation += " ventanaAñadida=" + (added.exceptionOrNull()?.javaClass?.simpleName ?: "sí")
-        android.util.Log.i("NexoraLlamada", CallUi.lastPresentation)
+        CallUi.trace("ventana añadida: " + (added.exceptionOrNull()?.javaClass?.simpleName ?: "sí"))
         if (added.isFailure) {
             lifecycleOwner.stop()
             return
         }
         view = compose
         owner = lifecycleOwner
+        CallUi.overlayVisible.value = true
         watch()
         main.postDelayed({
-            view?.let { v -> CallUi.lastPresentation += " tamaño=${v.width}x${v.height} mostrada=${v.isShown}" }
+            view?.let { v -> CallUi.trace("tamaño ${v.width}x${v.height} mostrada=${v.isShown}") }
         }, 1_500)
     }
 
     /** Se cierra sola al terminar la llamada o al abrirse la pantalla completa. */
     private fun watch() {
         watcher?.cancel()
+        val g = generation
         watcher = scope.launch {
             combine(CallManager.calls, CallUi.fullScreenVisible) { calls, full -> calls to full }.collect { (calls, full) ->
                 when {
-                    full -> detach()
+                    full -> { CallUi.trace("cerrar: pantalla completa"); detach() }
                     calls.isEmpty() || calls.all { it.phase == CallPhase.Ended } -> {
                         delay(1_200) // deja ver «Llamada finalizada»
-                        if (CallManager.calls.value.none { it.phase != CallPhase.Ended }) detach()
+                        if (g == generation && CallManager.calls.value.none { it.phase != CallPhase.Ended }) {
+                            CallUi.trace("cerrar: llamada terminada")
+                            detach()
+                        }
                     }
                 }
             }
@@ -146,6 +159,7 @@ class CallOverlayController(context: Context) : CallOverlay {
         watcher = null
         view?.let { v -> runCatching { windows?.removeViewImmediate(v) } }
         view = null
+        CallUi.overlayVisible.value = false
         owner?.stop()
         owner = null
     }

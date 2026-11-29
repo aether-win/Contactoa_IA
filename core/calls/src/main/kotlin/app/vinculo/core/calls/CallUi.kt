@@ -22,6 +22,21 @@ object CallUi {
     /** Última decisión de presentación (sin números ni nombres), para diagnóstico y pruebas. */
     @Volatile var lastPresentation: String = ""
 
+    private val events = ArrayDeque<String>()
+    private val start = android.os.SystemClock.elapsedRealtime()
+
+    /** Registro breve de lo que hace la ventana de llamada (sin datos personales). */
+    @Synchronized fun trace(event: String) {
+        events.addLast("${(android.os.SystemClock.elapsedRealtime() - start) / 100 / 10.0}s $event")
+        while (events.size > 30) events.removeFirst()
+        android.util.Log.i("NexoraLlamada", event)
+    }
+
+    @Synchronized fun traceText(): String = events.joinToString(" | ")
+
+    /** true mientras la ventana flotante (tarjeta o cápsula) está en pantalla. */
+    val overlayVisible = MutableStateFlow(false)
+
     /** true mientras la pantalla de llamada completa está en primer plano. */
     val fullScreenVisible = MutableStateFlow(false)
 
