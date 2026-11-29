@@ -125,7 +125,7 @@ jobs:
           # La acción ejecuta cada línea por separado con sh: el código de salida se toma en la misma línea.
           script: |
             chmod +x gradlew
-            ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; tail -n 40 emulador.log; exit $r
+            ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; adb logcat -d -b crash > cierres.txt 2>&1; adb logcat -d -s AndroidRuntime:E > errores.txt 2>&1; tail -n 40 emulador.log; exit $r
 
       - name: Resumen de resultados (texto)
         if: always()
@@ -162,13 +162,17 @@ jobs:
           mkdir -p /tmp/reg
           cp emulador.log /tmp/reg/emulador.log || echo "sin registro" > /tmp/reg/emulador.log
           cp resultados.txt /tmp/reg/resultados.txt || echo "sin resultados" > /tmp/reg/resultados.txt
+          cp cierres.txt /tmp/reg/cierres.txt || echo "sin cierres" > /tmp/reg/cierres.txt
+          cp errores.txt /tmp/reg/errores.txt || echo "sin errores" > /tmp/reg/errores.txt
           git fetch origin registro-emulador || true
           git checkout --orphan registro-tmp
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp /tmp/reg/emulador.log emulador.log
           cp /tmp/reg/resultados.txt resultados.txt
+          cp /tmp/reg/cierres.txt cierres.txt
+          cp /tmp/reg/errores.txt errores.txt
           echo "${{ job.status }} ${{ github.sha }} API 34" > estado.txt
-          git add emulador.log resultados.txt estado.txt
+          git add emulador.log resultados.txt cierres.txt errores.txt estado.txt
           git commit -m "Registro de pruebas en emulador ${{ github.sha }}"
           git push -f origin HEAD:registro-emulador

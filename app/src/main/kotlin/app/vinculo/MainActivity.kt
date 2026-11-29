@@ -1,6 +1,10 @@
 package app.vinculo
 
 import android.content.Intent
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import app.vinculo.feature.messaging.common.MessagingSession
@@ -72,6 +76,28 @@ class MainActivity : FragmentActivity() {
                 dynamicColor = settings.dynamicColor,
                 amoled = settings.amoled,
             ) {
+                // Si la vez anterior la app se cerró por un error, se ofrece compartir el registro.
+                var lastCrash by remember { mutableStateOf(CrashLog.read(this@MainActivity)) }
+                lastCrash?.let { report ->
+                    AlertDialog(
+                        onDismissRequest = { CrashLog.clear(this@MainActivity); lastCrash = null },
+                        title = { Text(stringResource(R.string.crash_title)) },
+                        text = { Text(stringResource(R.string.crash_message)) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
+                                runCatching { startActivity(Intent.createChooser(share, null)) }
+                                CrashLog.clear(this@MainActivity)
+                                lastCrash = null
+                            }) { Text(stringResource(R.string.crash_share)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { CrashLog.clear(this@MainActivity); lastCrash = null }) {
+                                Text(stringResource(R.string.crash_close))
+                            }
+                        },
+                    )
+                }
                 CompositionLocalProvider(LocalPhotoProvider provides photoProvider) {
                     PermissionGate {
                         VinculoNavHost(

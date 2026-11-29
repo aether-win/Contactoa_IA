@@ -32,7 +32,7 @@ Además, la APK incluye dependencias transitivas de AndroidX (annotation, collec
 | KSP 2.3.12 y `androidx.room:room-compiler` 2.8.5 (generan código al compilar) | Apache 2.0 |
 | `androidx.compose.ui:ui-tooling` (solo depuración) | Apache 2.0 |
 | `junit:junit` 4.13.2 | EPL 1.0 (solo pruebas) |
-| `androidx.test:runner` 1.6.2, `androidx.test:rules` 1.6.1, `androidx.test.ext:junit` 1.2.1 | Apache 2.0 (solo pruebas instrumentadas) |
+| `androidx.test:runner` 1.6.2, `androidx.test:rules` 1.6.1, `androidx.test.ext:junit` 1.2.1, `androidx.test.uiautomator:uiautomator` 2.3.0 | Apache 2.0 (solo pruebas instrumentadas) |
 | `androidx.compose.ui:ui-test-junit4` y `ui-test-manifest` (vía compose-bom 2025.06.00) | Apache 2.0 (solo pruebas; `ui-test-manifest` va solo en la APK de depuración) |
 
 ### Acciones de GitHub usadas en CI (no forman parte de la app)

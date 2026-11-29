@@ -26,4 +26,8 @@
     <string name="palette_indigo">Índigo</string>
     <string name="palette_coral">Coral</string>
     <string name="palette_nocturno">Nocturno</string>
+    <string name="crash_title">NEXORA se cerró inesperadamente</string>
+    <string name="crash_message">Se guardó un registro técnico del error (no contiene mensajes ni contactos). Puedes compartirlo para que se corrija, por ejemplo enviándotelo por WhatsApp o correo.</string>
+    <string name="crash_share">Compartir registro</string>
+    <string name="crash_close">Cerrar</string>
 </resources>
