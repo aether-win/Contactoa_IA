@@ -110,8 +110,10 @@ class CallOverlayController(context: Context) : CallOverlay {
             y = statusBarHeight() + (6 * app.resources.displayMetrics.density).toInt()
             title = "Nexora · llamada"
         }
-        val added = runCatching { wm.addView(compose, params) }.isSuccess
-        if (!added) {
+        val added = runCatching { wm.addView(compose, params) }
+        CallUi.lastPresentation += " ventanaAñadida=" + (added.exceptionOrNull()?.javaClass?.simpleName ?: "sí")
+        android.util.Log.i("NexoraLlamada", CallUi.lastPresentation)
+        if (added.isFailure) {
             lifecycleOwner.stop()
             return
         }

@@ -19,6 +19,9 @@ interface CallOverlay {
 object CallUi {
     @Volatile var overlay: CallOverlay? = null
 
+    /** Última decisión de presentación (sin números ni nombres), para diagnóstico y pruebas. */
+    @Volatile var lastPresentation: String = ""
+
     /** true mientras la pantalla de llamada completa está en primer plano. */
     val fullScreenVisible = MutableStateFlow(false)
 

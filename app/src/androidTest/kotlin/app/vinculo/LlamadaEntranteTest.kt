@@ -89,6 +89,11 @@ class LlamadaEntranteTest {
         assumeTrue("no llegó ninguna llamada (solo funciona en el emulador de CI)", CallManager.calls.value.any { it.phase == CallPhase.Incoming })
     }
 
+    /** Ventanas visibles para accesibilidad (diagnóstico si falla). */
+    private fun ventanas(): String = runCatching {
+        instrumentation.uiAutomation.windows.joinToString { w -> "${w.type}:${w.root?.packageName}:${w.title}" }
+    }.getOrDefault("?")
+
     /** Otra app en primer plano, como cuando el usuario está usando el teléfono. */
     private fun abrirOtraApp() {
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -125,7 +130,10 @@ class LlamadaEntranteTest {
         abrirOtraApp()
         recibirLlamada()
         // Cápsula con «Llamada entrante» y sin la pantalla completa.
-        assertNotNull("no apareció la cápsula", device.wait(Until.findObject(By.text(texto(InCallR.string.i_incoming))), 10_000))
+        assertNotNull(
+            "no apareció la cápsula [${CallUi.lastPresentation}] ventanas=${ventanas()}",
+            device.wait(Until.findObject(By.text(texto(InCallR.string.i_incoming))), 10_000),
+        )
         assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
         assertTrue("la app de debajo ya no está visible", device.hasObject(By.pkg("com.android.settings")))
         assertEquals(false, CallUi.fullScreenVisible.value)
@@ -147,7 +155,10 @@ class LlamadaEntranteTest {
         abrirOtraApp()
         recibirLlamada()
         // Tarjeta: botones con texto «Contestar» y «Rechazar», sin la pantalla completa.
-        assertNotNull("no apareció la tarjeta", device.wait(Until.findObject(By.text(texto(InCallR.string.i_decline))), 10_000))
+        assertNotNull(
+            "no apareció la tarjeta [${CallUi.lastPresentation}] ventanas=${ventanas()}",
+            device.wait(Until.findObject(By.text(texto(InCallR.string.i_decline))), 10_000),
+        )
         assertNull("se abrió la pantalla completa", device.findObject(By.text(texto(InCallR.string.i_reply))))
         assertTrue(device.hasObject(By.text(texto(InCallR.string.i_answer))))
         device.findObject(By.text(texto(InCallR.string.i_decline)))!!.click()

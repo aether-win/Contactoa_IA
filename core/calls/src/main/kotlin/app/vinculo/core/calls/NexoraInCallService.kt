@@ -79,6 +79,10 @@ class NexoraInCallService : InCallService() {
         val locked = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true ||
             getSystemService(PowerManager::class.java)?.isInteractive == false
         val overlay = CallUi.overlay
+        val canOverlay = CallUi.canDrawOverlays(this)
+        CallUi.lastPresentation = "estilo=${s.incomingCallStyle} bloqueado=$locked otra=$otherActive " +
+            "pantallaVisible=${CallUi.fullScreenVisible.value} ventana=${overlay != null} permiso=$canOverlay"
+        android.util.Log.i("NexoraLlamada", CallUi.lastPresentation)
         when {
             locked -> {
                 notifier.setIncomingQuiet(id, quiet = false)
@@ -88,7 +92,7 @@ class NexoraInCallService : InCallService() {
                 notifier.setIncomingQuiet(id, quiet = true)
                 openCallScreen()
             }
-            overlay != null && CallUi.canDrawOverlays(this) -> {
+            overlay != null && canOverlay -> {
                 notifier.setIncomingQuiet(id, quiet = true)
                 overlay.show(id, s.incomingCallStyle)
             }
