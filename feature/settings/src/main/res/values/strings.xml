@@ -10,6 +10,7 @@
     <string name="st_turquesa">Turquesa</string>
     <string name="st_indigo">Índigo</string>
     <string name="st_coral">Coral</string>
+    <string name="st_nocturno">Nocturno</string>
     <string name="st_dynamic">Colores del fondo de pantalla</string>
     <string name="st_dynamic_hint">Android 12 o superior</string>
     <string name="st_amoled">Negro puro (AMOLED)</string>
@@ -20,7 +21,7 @@
     <string name="st_export">Exportar contactos (vCard)</string>
     <string name="st_export_hint">Todos los contactos en un archivo .vcf</string>
     <string name="st_duplicates">Buscar duplicados</string>
-    <string name="st_duplicates_hint">Unir contactos repetidos</string>
+    <string name="st_duplicates_hint">Vincular contactos repetidos sin borrar nada</string>
     <string name="st_groups">Grupos</string>
     <string name="st_groups_hint">Familia, trabajo y otros</string>
     <string name="st_messages">Mensajes</string>
@@ -31,15 +32,15 @@
     <string name="st_direct_call_hint">Si se desactiva, el número se abre en el marcador del sistema</string>
     <string name="st_about">Acerca de</string>
     <string name="st_version">Versión %1$s</string>
-    <string name="st_privacy">Vínculo no tiene acceso a Internet. Tus contactos y mensajes no salen del teléfono.</string>
+    <string name="st_privacy">Nexora no tiene acceso a Internet. Tus contactos y mensajes no salen del teléfono.</string>
     <string name="st_licenses">Licencias de código abierto</string>
-    <string name="st_licenses_text">Vínculo se distribuye bajo licencia MIT.\n\nIncluye estas bibliotecas, todas con licencia Apache 2.0:\n• AndroidX (Core, Activity, Lifecycle, Navigation, DataStore, Room, WorkManager, Biometric, ExifInterface)\n• Jetpack Compose y Material 3, Material Icons\n• Kotlin y kotlinx.coroutines (JetBrains)\n\nTexto completo de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
+    <string name="st_licenses_text">Nexora se distribuye bajo licencia MIT.\n\nIncluye estas bibliotecas, todas con licencia Apache 2.0:\n• AndroidX (Core, Activity, Lifecycle, Navigation, DataStore, Room, WorkManager, Biometric, Fragment, ExifInterface)\n• Jetpack Compose y Material 3, Material Icons\n• Kotlin y kotlinx.coroutines (JetBrains)\n\nTexto completo de la licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0</string>
     <string name="st_close">Cerrar</string>
     <string name="st_cancel">Cancelar</string>
-    <string name="st_import_to">¿Dónde guardar %1$d contactos?</string>
+    <string name="st_import_to">¿Dónde guardar los contactos? (%1$d)</string>
     <string name="st_importing">Importando… %1$d</string>
-    <string name="st_imported">Importados %1$d contactos</string>
-    <string name="st_exported">Exportados %1$d contactos</string>
+    <string name="st_imported">Contactos importados: %1$d</string>
+    <string name="st_exported">Contactos exportados: %1$d</string>
     <string name="st_no_contacts_in_file">El archivo no contiene contactos válidos</string>
     <string name="st_failed">No se pudo completar: %1$s</string>
     <string name="st_no_permission">Sin permiso para modificar contactos</string>
@@ -47,7 +48,9 @@
     <string name="st_back">Volver</string>
     <string name="st_dup_empty_title">Sin duplicados</string>
     <string name="st_dup_empty_message">No se encontraron contactos repetidos.</string>
-    <string name="st_merge">Unir</string>
-    <string name="st_merged">Contactos unidos</string>
+    <string name="st_merge">Vincular</string>
+    <string name="st_merged">Contactos vinculados: no se borró nada</string>
     <string name="st_dup_reason">Mismo nombre, teléfono o correo</string>
+    <string name="st_dup_explain">Son sugerencias: nada se vincula ni se borra sin que lo toques. «Vincular» muestra los registros como un solo contacto, pero conserva los originales en cada cuenta (Google, teléfono…), así que se puede deshacer separándolos desde la app de contactos del sistema. Para borrar un contacto repetido, ábrelo y elimínalo.</string>
+    <string name="st_import_sim_note">Las tarjetas SIM no aparecen como destino porque en la mayoría de teléfonos son de solo lectura. Para copiar los contactos de la SIM, expórtalos a vCard desde Ajustes e impórtalos aquí en Google o en el teléfono.</string>
 </resources>

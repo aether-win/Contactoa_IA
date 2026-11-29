@@ -47,9 +47,9 @@ No se elimina ni reemplaza ninguna función existente.
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Rol SMS predeterminado, permisos progresivos, enviar/recibir SMS, multiparte, SIM dual, estados enviado/entregado/fallido, lista de conversaciones con fotos de contacto, chat con burbujas, búsqueda de conversaciones y mensajes, borradores, archivar, fijar, eliminar conversaciones y mensajes, bloquear remitentes, notificaciones con respuesta rápida, perfil ↔ chat, añadir número desconocido a contactos, AMOLED | **en curso** |
-| 2 | MMS: recibir (descargar y mostrar fotos, vídeo, audio, archivos), enviar con adjuntos, grupos MMS, reproductor multimedia; programados con WorkManager | pendiente (requiere decisión ADR‑0008) |
-| 3 | Bloqueo con biometría/PIN, copia de seguridad cifrada opcional, ajustes de mensajería, respuestas rápidas predefinidas | pendiente |
-| 4 | Módulo **Teléfono** (marcador, registro de llamadas, rol `ROLE_DIALER`) | pendiente (no está en Relay; requiere su propio análisis) |
+| 2 | MMS: recibir (descargar y mostrar fotos, vídeo, audio, archivos), enviar con adjuntos, grupos MMS, reproductor multimedia; programados con WorkManager | ✅ código escrito y compilado (ADR‑0008: PDU propio) · falta probar con operador real |
+| 3 | Bloqueo con biometría/PIN, copia de seguridad cifrada opcional, ajustes de mensajería, respuestas rápidas predefinidas | ✅ compilado; copia v2 con adjuntos MMS (ADR‑0012) |
+| 4 | Módulo **Teléfono** (marcador, registro de llamadas, rol `ROLE_DIALER`) | ✅ marcador T9 y registro de llamadas, **sin** `ROLE_DIALER` (ADR‑0009) |
 
 ## 5. Compatibilidad a vigilar
 - **Android 8–9**: no existe `RoleManager`; se usa `Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT`.

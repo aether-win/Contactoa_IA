@@ -20,6 +20,7 @@ import app.vinculo.core.messaging.model.Participant
 import app.vinculo.core.messaging.model.SimCard
 import app.vinculo.core.messaging.notifications.MessageNotifier
 import app.vinculo.core.messaging.receive.MmsDownloader
+import app.vinculo.core.messaging.scheduling.ExactSchedule
 import app.vinculo.core.messaging.scheduling.ScheduledSendWorker
 import app.vinculo.core.messaging.send.Attachment
 import app.vinculo.core.messaging.send.MmsSender
@@ -169,13 +170,15 @@ class MessagingRepository internal constructor(
         val id = database.scheduled().insert(
             ScheduledMessage(threadId = threadId, body = body, sendAt = sendAt, subscriptionId = subscriptionId),
         )
-        ScheduledSendWorker.schedule(app, id, sendAt)
+        ScheduledSendWorker.schedule(app, id, sendAt) // respaldo (sobrevive a reinicios)
+        ExactSchedule.set(app, id, sendAt) // hora exacta, si el usuario lo permitió
         saveDraft(threadId, null)
         return id
     }
 
     suspend fun cancelScheduled(id: Long) {
         ScheduledSendWorker.cancel(app, id)
+        ExactSchedule.cancel(app, id)
         database.scheduled().delete(id)
     }
 
@@ -248,4 +251,7 @@ class MessagingRepository internal constructor(
 
     suspend fun sims(): List<SimCard> = withContext(Dispatchers.IO) { sims.activeSims() }
     fun defaultSubscriptionId(): Int = sims.defaultSmsSubscriptionId()
+    fun simPermissionNeeded(): Boolean = sims.needsPermissionToChoose()
+    /** Números propios que exponen las SIM (necesita READ_PHONE_NUMBERS; puede estar vacío). */
+    suspend fun ownNumbers(): List<String> = withContext(Dispatchers.IO) { sims.ownNumbers() }
 }

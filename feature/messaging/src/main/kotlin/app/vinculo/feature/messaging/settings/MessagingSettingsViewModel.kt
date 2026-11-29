@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface SettingsEvent {
-    data class Exported(val count: Int) : SettingsEvent
+    data class Exported(val count: Int, val omittedAttachments: Int = 0) : SettingsEvent
     data class Restored(val count: Int) : SettingsEvent
     data object WrongPassword : SettingsEvent
     data class Failed(val reason: String) : SettingsEvent
@@ -54,6 +54,13 @@ class MessagingSettingsViewModel(
     fun setDeliveryReports(v: Boolean) = viewModelScope.launch { settings.setDeliveryReports(v) }
     fun setPreview(v: Boolean) = viewModelScope.launch { settings.setNotificationPreview(v) }
     fun setLock(v: Boolean) = viewModelScope.launch { settings.setLockMessaging(v) }
+    fun setMyNumber(v: String) = viewModelScope.launch { settings.setMyNumber(v) }
+
+    private val _detectedNumber = MutableSharedFlow<String?>(extraBufferCapacity = 1)
+    /** Resultado de «Leer de la SIM»: el número, o null si la SIM no lo tiene guardado. */
+    val detectedNumber: SharedFlow<String?> = _detectedNumber
+
+    fun detectOwnNumber() = viewModelScope.launch { _detectedNumber.emit(messaging.ownNumbers().firstOrNull()) }
 
     fun addQuickReply(text: String) = viewModelScope.launch { if (text.isNotBlank()) messaging.addQuickReply(text) }
     fun deleteQuickReply(item: QuickReply) = viewModelScope.launch { messaging.deleteQuickReply(item.id) }
@@ -71,8 +78,8 @@ class MessagingSettingsViewModel(
     fun export(target: Uri, password: CharArray) = launchTask {
         _busy.value = true
         try {
-            val count = resolver.openOutputStream(target)?.use { backup.export(it, password) } ?: 0
-            _events.emit(SettingsEvent.Exported(count))
+            val result = resolver.openOutputStream(target)?.use { backup.export(it, password) }
+            _events.emit(SettingsEvent.Exported(result?.messages ?: 0, result?.omittedAttachments ?: 0))
         } catch (e: Exception) {
             _events.emit(SettingsEvent.Failed(e.message ?: e.javaClass.simpleName))
         } finally {

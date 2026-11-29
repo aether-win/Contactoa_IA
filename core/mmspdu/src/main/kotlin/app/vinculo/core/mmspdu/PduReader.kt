@@ -3,6 +3,8 @@ package app.vinculo.core.mmspdu
 /**
  * Lee PDU de MMS: m-notification-ind, m-retrieve-conf, m-send-conf, m-delivery-ind…
  * Tolerante: las cabeceras desconocidas se saltan según las reglas genéricas de WSP.
+ * Seguro ante datos malformados: toda longitud se comprueba contra los bytes restantes,
+ * de modo que la lectura siempre avanza, termina y solo falla con [PduException].
  */
 object PduReader {
 
@@ -58,6 +60,7 @@ object PduReader {
                 WellKnown.STATUS -> h = h.copy(status = r.u8())
                 WellKnown.CONTENT_TYPE -> {
                     // Content-Type es siempre la última cabecera: lo que sigue es el cuerpo.
+                    if (h.messageType < 0) throw PduException("PDU sin X-Mms-Message-Type")
                     return h.copy(contentType = readContentType(r))
                 }
                 else -> r.skipValue()
@@ -153,12 +156,14 @@ object PduReader {
 
     private fun readMultipart(r: Reader): List<PduPart> {
         if (r.remaining == 0) return emptyList()
-        val count = r.uintvar().toInt()
-        val parts = ArrayList<PduPart>(count)
+        val count = r.uintvarInt()
+        // Sin reservar memoria según el recuento declarado: un valor enorme no debe agotarla.
+        val parts = ArrayList<PduPart>()
         repeat(count) {
             if (r.remaining <= 0) return parts
-            val headersLength = r.uintvar().toInt()
-            val dataLength = r.uintvar().toInt()
+            val headersLength = r.uintvarInt()
+            val dataLength = r.uintvarInt()
+            if (headersLength > r.remaining) throw PduException("Cabeceras de parte fuera de rango")
             val headersEnd = r.pos + headersLength
             val type = readContentType(r)
             var contentId: String? = null
@@ -189,8 +194,10 @@ object PduReader {
                     }
                 }
             }
+            if (r.pos > headersEnd) throw PduException("Cabeceras de parte mal formadas")
             r.pos = headersEnd
-            val data = r.bytes(minOf(dataLength, r.remaining))
+            // Datos truncados: se rechaza el PDU (el MMS queda pendiente y puede volver a descargarse).
+            val data = r.bytes(dataLength)
             parts += PduPart(
                 contentType = type.mimeType.lowercase(),
                 data = data,
@@ -227,14 +234,29 @@ object PduReader {
             throw PduException("uintvar demasiado largo")
         }
 
-        /** Value-length: 0–30 directo; 31 seguido de uintvar. */
+        /** uintvar que debe caber en un Int no negativo (longitudes y recuentos). */
+        fun uintvarInt(): Int {
+            val v = uintvar()
+            if (v > Int.MAX_VALUE) throw PduException("Longitud demasiado grande")
+            return v.toInt()
+        }
+
+        /** Avanza [n] bytes comprobando que existan. */
+        fun skip(n: Int) {
+            if (n < 0 || n > remaining) throw PduException("Longitud fuera de rango")
+            pos += n
+        }
+
+        /** Value-length: 0–30 directo; 31 seguido de uintvar. Nunca mayor que lo que queda. */
         fun valueLength(): Int {
             val b = u8()
-            return when {
+            val length = when {
                 b < 31 -> b
-                b == 31 -> uintvar().toInt()
+                b == 31 -> uintvarInt()
                 else -> throw PduException("Value-length inválido")
             }
+            if (length > remaining) throw PduException("Value-length fuera de rango")
+            return length
         }
 
         fun longInteger(): Long {
@@ -289,8 +311,8 @@ object PduReader {
         fun skipValue() {
             val b = peek()
             when {
-                b < 31 -> { u8(); pos += b }
-                b == 31 -> { u8(); pos += uintvar().toInt() }
+                b < 31 -> { u8(); skip(b) }
+                b == 31 -> { u8(); skip(uintvarInt()) }
                 b < 128 -> textString()
                 else -> u8()
             }

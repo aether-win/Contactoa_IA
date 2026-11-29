@@ -3,6 +3,7 @@ package app.vinculo.core.messaging.send
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
+import android.telephony.TelephonyManager
 import app.vinculo.core.messaging.Messaging
 import app.vinculo.core.messaging.receive.addressesFromUri
 import kotlinx.coroutines.CoroutineScope
@@ -22,7 +23,7 @@ class HeadlessSmsSendService : Service() {
         val text = intent?.getStringExtra(Intent.EXTRA_TEXT)
             ?: intent?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         val addresses = intent?.data?.let(::addressesFromUri).orEmpty()
-        if (intent?.action != Intent.ACTION_RESPOND_VIA_MESSAGE || text.isNullOrBlank() || addresses.isEmpty()) {
+        if (intent?.action != TelephonyManager.ACTION_RESPOND_VIA_MESSAGE || text.isNullOrBlank() || addresses.isEmpty()) {
             stopSelf(startId)
             return START_NOT_STICKY
         }

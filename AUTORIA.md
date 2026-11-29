@@ -27,3 +27,5 @@ Copyright © 2026 Daniel. Licencia MIT (ver `LICENSE`).
 | 2026-11-28 | 1‑4 | Análisis funcional, especificación, arquitectura, ADR, configuración multimódulo, lista, búsqueda, favoritos, detalle y acciones rápidas |
 | 2026-11-28 | Mensajería fase 1 | Rol SMS, envío/recepción de SMS, SIM dual, estados, conversaciones, chat, borradores, archivo, fijadas, bloqueo, notificaciones con respuesta, integración con contactos, modo AMOLED |
 | 2026-11-28 | Completo | MMS con PDU propio, programados, biometría, copia cifrada, editor, grupos, vCard, duplicados, intents, selector, teléfono, ajustes unificados |
+| 2026-11-28 | NEXORA | Marca NEXORA (icono y paleta Nocturno diseñados desde cero, en vectores escritos a mano, sin recursos de terceros), 69 pruebas JVM nuevas, correcciones de robustez (PDU, vCard BOM, búsqueda, duplicados), `dataExtractionRules` |
+| 2026-11-28 | NEXORA (2) | Compilación completa en GitHub Actions (2 errores corregidos), permisos en contexto, «Mi número», copia v2 con adjuntos MMS, selección múltiple, explicación de vincular/SIM, accesibilidad, pruebas instrumentadas/UI en emulador, Lint y comprobación automática de que no hay `INTERNET` |

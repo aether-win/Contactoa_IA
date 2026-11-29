@@ -28,7 +28,7 @@
     <string name="m_delete">Eliminar</string>
     <string name="m_cancel">Cancelar</string>
     <string name="m_blocked_done">%1$s bloqueado</string>
-    <string name="m_block_failed">No se pudo bloquear. Vínculo debe ser la app de mensajes predeterminada.</string>
+    <string name="m_block_failed">No se pudo bloquear. Nexora debe ser la app de mensajes predeterminada.</string>
 
     <string name="m_back">Volver</string>
     <string name="m_call">Llamar</string>
@@ -62,8 +62,8 @@
     <string name="m_send_to">Enviar a %1$s</string>
 
     <string name="m_gate_title">Tus mensajes, junto a tus contactos</string>
-    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que Vínculo sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: Vínculo no tiene acceso a Internet.\n\nAún en desarrollo: los MMS (fotos y grupos) llegarán en la próxima fase.</string>
-    <string name="m_gate_button">Usar Vínculo para mensajes</string>
+    <string name="m_gate_message">Para enviar y recibir SMS, Android exige que Nexora sea tu aplicación de mensajes predeterminada. Tus mensajes no salen del teléfono: Nexora no tiene acceso a Internet.\n\nLos MMS (fotos y grupos) se descargan con datos móviles; sin ellos quedan pendientes hasta que los descargues.</string>
+    <string name="m_gate_button">Usar Nexora para mensajes</string>
 
     <string name="m_lock_title">Mensajes protegidos</string>
     <string name="m_lock_message">Usa tu huella, rostro o el bloqueo de pantalla para continuar.</string>
@@ -75,11 +75,24 @@
 
     <string name="m_too_large">El adjunto es demasiado grande para MMS (máximo %1$d KB en tu operador).</string>
     <string name="m_scheduled_done">Mensaje programado para %1$s</string>
-    <string name="m_group_count">Grupo · %1$d personas</string>
+    <string name="m_group_count">Grupo · participantes: %1$d</string>
     <string name="m_next">Siguiente</string>
     <string name="m_schedule_title">¿A qué hora se envía?</string>
     <string name="m_schedule">Programar</string>
     <string name="m_schedule_past">Elige una hora futura</string>
+    <string name="m_schedule_hint">El envío puede retrasarse unos minutos si el teléfono está ahorrando batería.</string>
+    <string name="m_sim_permission_title">Elegir SIM</string>
+    <string name="m_sim_permission_message">Tu teléfono admite dos SIM. Para mostrar cuáles tienes y elegir con cuál enviar, Nexora necesita permiso para leer el estado del teléfono. Si no lo das, se usa la SIM predeterminada de Android.</string>
+    <string name="m_allow">Permitir</string>
+    <string name="m_not_now">Ahora no</string>
+    <string name="m_notif_prompt_title">Activa los avisos de mensajes</string>
+    <string name="m_notif_prompt_message">Sin notificaciones no sabrás cuándo llega un SMS o un MMS.</string>
+    <string name="m_notif_prompt_enable">Activar</string>
+    <string name="m_my_number">Mi número</string>
+    <string name="m_my_number_hint">Para no incluirte a ti mismo en los grupos MMS. Muchos operadores no lo guardan en la SIM.</string>
+    <string name="m_my_number_empty">Sin indicar</string>
+    <string name="m_my_number_detect">Leer de la SIM</string>
+    <string name="m_my_number_not_found">La SIM no tiene guardado tu número. Escríbelo a mano.</string>
     <string name="m_scheduled_for">Programado · %1$s</string>
     <string name="m_edit">Editar</string>
     <string name="m_attach">Adjuntar</string>
@@ -113,15 +126,16 @@
     <string name="s_blocked_empty">No hay números bloqueados.</string>
     <string name="s_block_number">Número a bloquear</string>
     <string name="s_backup">Copia de seguridad</string>
-    <string name="s_backup_hint">Guarda tus SMS en un archivo cifrado con contraseña, donde tú elijas. No se suben a ningún servidor. No incluye fotos ni adjuntos de MMS.</string>
+    <string name="s_backup_hint">Guarda tus SMS y MMS (con fotos, vídeos y archivos) en un archivo cifrado con contraseña, donde tú elijas. No se suben a ningún servidor. Si los adjuntos superan 64 MB en total, los que no caben se omiten y se conserva el texto.</string>
+    <string name="s_exported_omitted">Adjuntos no incluidos por tamaño: %1$d</string>
     <string name="s_export">Crear copia cifrada</string>
     <string name="s_restore">Restaurar copia</string>
     <string name="s_password">Contraseña</string>
     <string name="s_password_repeat">Repite la contraseña</string>
     <string name="s_password_new">Elige una contraseña (mínimo 6 caracteres). Sin ella no se podrá recuperar la copia.</string>
     <string name="s_password_enter">Escribe la contraseña de la copia.</string>
-    <string name="s_exported">Copia creada: %1$d mensajes</string>
-    <string name="s_restored">Restaurados %1$d mensajes nuevos</string>
+    <string name="s_exported">Copia creada. Mensajes: %1$d</string>
+    <string name="s_restored">Mensajes nuevos restaurados: %1$d</string>
     <string name="s_wrong_password">Contraseña incorrecta o archivo dañado</string>
     <string name="s_failed">No se pudo completar: %1$s</string>
     <string name="q_default_1">Voy en camino</string>
@@ -129,4 +143,24 @@
     <string name="q_default_3">Ahora no puedo hablar</string>
     <string name="q_default_4">Gracias 😊</string>
     <string name="q_default_5">Ok, perfecto</string>
+    <string name="s_background">Funcionamiento en segundo plano</string>
+    <string name="s_background_hint">Los SMS y MMS llegan aunque Nexora esté cerrada: Android la despierta al recibirlos. Estos ajustes ayudan a que los mensajes programados salgan a su hora y a que el teléfono no limite la app para ahorrar batería.</string>
+    <string name="s_battery">Sin restricciones de batería</string>
+    <string name="s_battery_off">Desactivado: Android puede retrasar a Nexora. Toca para permitirlo.</string>
+    <string name="s_exact">Programados a la hora exacta</string>
+    <string name="s_exact_off">Desactivado: pueden salir con unos minutos de retraso. Toca para permitir «Alarmas y recordatorios».</string>
+    <string name="s_status_on">Activado</string>
+    <string name="s_app_settings">Ajustes de la app en Android</string>
+    <string name="s_app_settings_hint">En Samsung y Xiaomi, revisa también «Batería» → «Sin restricciones» y desactiva «Poner en suspensión».</string>
+    <string name="m_select">Seleccionar</string>
+    <string name="m_selected">Seleccionadas: %1$d</string>
+    <string name="m_selection_close">Salir de la selección</string>
+    <string name="m_select_all">Seleccionar todas</string>
+    <string name="m_delete_many_title">¿Eliminar las conversaciones seleccionadas (%1$d)?</string>
+    <string name="m_delete_many_message">Se borrarán de este teléfono con todos sus mensajes, fotos y adjuntos. No se puede deshacer.</string>
+    <string name="m_deleted_many">Conversaciones eliminadas: %1$d</string>
+    <string name="m_messages_selected">Mensajes seleccionados: %1$d</string>
+    <string name="m_copy_selected">Copiar</string>
+    <string name="m_delete_messages_title">¿Eliminar los mensajes seleccionados (%1$d)?</string>
+    <string name="m_delete_messages_message">Se borrarán de este teléfono. No se puede deshacer.</string>
 </resources>

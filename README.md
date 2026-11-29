@@ -1,19 +1,21 @@
-# Vínculo — Contactos
+# NEXORA — Contactos, Teléfono y Mensajes
+
+> Nombre técnico interno: **Vínculo** (`app.vinculo.contactos`). Ver `docs/adr/ADR-0010-marca-nexora.md`.
 
 Contactos, teléfono y mensajes SMS/MMS en una sola app Android, nativa, moderna y privada. Escrita desde cero en Kotlin con Jetpack Compose y Material Design 3.
 
 - Sin permiso de Internet: tus contactos nunca salen del teléfono.
-- Tema claro/oscuro, tres paletas propias (Turquesa, Índigo, Coral) y colores dinámicos en Android 12+.
+- Tema claro/oscuro/AMOLED, cuatro paletas propias (Nocturno —la de la marca NEXORA—, Turquesa, Índigo, Coral) y colores dinámicos en Android 12+.
 - Licencia **MIT** (ver `LICENSE`, `THIRD_PARTY_LICENSES.md` y `AUTORIA.md`).
 
 ## Estado
-Todo el código está escrito; **falta compilarlo y probarlo en un teléfono**. Pruebas unitarias JVM (búsqueda, duplicados, vCard, PDU de MMS, cifrado de copias): 18 superadas. Ver `docs/04-hoja-de-ruta.md`.
+**Compila sin errores** en GitHub Actions (rama `nexora`): APK de depuración sin permiso `INTERNET`, 94 pruebas JVM y pruebas instrumentadas/UI en emulador. **Falta probarlo en un teléfono real** con SIM y operador. Ver `docs/pruebas/01-matriz-de-pruebas.md` y `docs/04-hoja-de-ruta.md`.
 
 ## Qué hace
-**Teléfono** · marcador con búsqueda T9, registro de llamadas agrupado, llamada directa o por el marcador del sistema.
+**Teléfono** · marcador con búsqueda T9, cursor y pegar número; registro de llamadas agrupado; **app de teléfono predeterminada opcional** con pantalla de llamada propia (contestar, rechazar con mensaje, silencio, altavoz/Bluetooth, espera, cambiar/unir, teclado, SIM).
 **Contactos** · lista con índice alfabético, búsqueda, favoritos, ficha con acciones rápidas y apps de mensajería (WhatsApp, Telegram…), editor propio (varios teléfonos, correos, direcciones, webs, fechas, foto), grupos, importar/exportar vCard (formato propio), compartir contacto, detección y unión de duplicados, atiende los *intents* del sistema (ver, crear, editar, añadir a contacto, elegir contacto).
 **Mensajes** · app de SMS/MMS predeterminada: SMS y MMS reales con la SIM elegida, estados de envío y entrega, grupos MMS, fotos/vídeo/audio/archivos con visor y reproductor, borradores, programados, archivar, fijar, proteger con huella, bloquear remitentes (lista del sistema), respuestas rápidas, respuesta desde la notificación, búsqueda, copia de seguridad cifrada opcional.
-**Ajustes** · compartidos: tema claro/oscuro/AMOLED, tres paletas, colores dinámicos, licencias.
+**Ajustes** · compartidos: tema claro/oscuro/AMOLED, cuatro paletas, colores dinámicos, licencias.
 
 ## Compilar
 Requisitos: Android Studio reciente (compatible con AGP 9.5) y JDK 17 o superior.
@@ -25,14 +27,15 @@ Por línea de comandos:
 ```bash
 ./gradlew :app:assembleDebug      # APK en app/build/outputs/apk/debug/
 ./gradlew :core:model:test        # pruebas unitarias
+herramientas/pruebas-jvm/ejecutar.sh  # pruebas puras sin Android SDK (no compila la app)
 ```
 
 ## Estructura
 ```
 app/                 Actividad, navegación, permisos, contenedor de dependencias
-core/model/          Modelos y búsqueda (Kotlin puro, con pruebas)
+core/model/          Modelos, búsqueda, duplicados, T9, cifrado (Kotlin puro, con pruebas)
 core/data/           ContactsContract, fotos, ajustes (DataStore)
-core/designsystem/   Tema, paletas y componentes de Vínculo
+core/designsystem/   Tema, paletas (Nocturno por defecto) y componentes
 feature/contacts/    Lista, búsqueda, favoritos
 feature/detail/      Ficha del contacto y acciones rápidas
 core/vcard/          Lector/escritor vCard propio (Kotlin puro, con pruebas)

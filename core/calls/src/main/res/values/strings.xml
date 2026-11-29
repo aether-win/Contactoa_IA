@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="c_channel_incoming">Llamadas entrantes</string>
+    <string name="c_channel_ongoing">Llamada en curso</string>
+    <string name="c_incoming">Llamada entrante</string>
+    <string name="c_ongoing">Llamada en curso</string>
+    <string name="c_on_hold">En espera</string>
+    <string name="c_dialing">Llamando…</string>
+    <string name="c_answer">Contestar</string>
+    <string name="c_decline">Rechazar</string>
+    <string name="c_hang_up">Colgar</string>
+    <string name="c_speaker">Altavoz</string>
+    <string name="c_unknown">Número privado</string>
+</resources>

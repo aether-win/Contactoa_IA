@@ -33,6 +33,7 @@ import app.vinculo.core.data.ThemeMode
 
 /** Muestra de color de cada paleta (su color primario en modo claro). */
 private val swatches = mapOf(
+    Palette.Nocturno to Color(0xFF2457D6),
     Palette.Turquesa to Color(0xFF00796B),
     Palette.Indigo to Color(0xFF4553B5),
     Palette.Coral to Color(0xFFB3412E),
@@ -123,6 +124,7 @@ fun AppearanceDialog(
 
 @Composable
 private fun paletteName(palette: Palette): String = when (palette) {
+    Palette.Nocturno -> stringResource(R.string.palette_nocturno)
     Palette.Turquesa -> stringResource(R.string.palette_turquesa)
     Palette.Indigo -> stringResource(R.string.palette_indigo)
     Palette.Coral -> stringResource(R.string.palette_coral)

@@ -1,5 +1,7 @@
 # Etapa 3 — Diseño de arquitectura
 
+> Documento de la etapa 3, actualizado el 2026-11-28 en lo que cambió. El mapa de módulos vigente y completo está en `docs/continuar/01-COMO-ESTA-CONSTRUIDO.md`.
+
 ## 1. Visión
 Arquitectura en capas con flujo de datos unidireccional (UDF):
 
@@ -27,6 +29,10 @@ UI (Compose)  ──eventos──▶  ViewModel  ──llamadas──▶  Reposi
 :feature:groups         Grupos
 :feature:settings       Ajustes
 :core:vcard             Lector/escritor vCard propio (Kotlin puro)
+:core:mmspdu            Formato binario de MMS propio (Kotlin puro)
+:core:messaging         SMS/MMS sobre el proveedor del sistema, Room, WorkManager
+:feature:messaging      Conversaciones, chat, ajustes de mensajes
+:feature:phone          Marcador T9 y registro de llamadas
 ```
 
 Reglas de dependencia:
@@ -46,7 +52,7 @@ Reglas de dependencia:
 Los *intents* externos (`VIEW`, `INSERT`, `PICK`…) entran por `MainActivity` y se traducen a rutas.
 
 ## 4. Identidad visual
-- Nombre: **Vínculo**. Color semilla por defecto: **verde azulado `#00897B`** con acento coral.
+- Nombre del producto: **NEXORA** (identificadores técnicos de Vínculo, ADR-0010). Paleta por defecto **Nocturno**: azul nocturno, azul eléctrico `#2457D6`/`#8FB4FF` y acentos violeta/lavanda. Se conservan Turquesa (la original de Vínculo), Índigo y Coral.
 - Esquemas claro y oscuro generados desde el color semilla; Material You opcional en Android 12+.
 - Formas: esquinas de 16‑28 dp; avatares circulares con iniciales sobre un color derivado del nombre.
 - Iconografía: Material Symbols (Apache 2.0) en estilo redondeado de forma coherente.

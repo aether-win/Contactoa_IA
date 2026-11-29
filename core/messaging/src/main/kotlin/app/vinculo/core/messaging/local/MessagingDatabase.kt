@@ -117,8 +117,12 @@ interface ScheduledMessageDao {
     @Insert
     suspend fun insert(item: ScheduledMessage): Long
 
+    @Query("SELECT * FROM scheduled_message")
+    suspend fun all(): List<ScheduledMessage>
+
+    /** Devuelve cuántas filas borró: 0 significa que otro (alarma o trabajador) ya lo tomó. */
     @Query("DELETE FROM scheduled_message WHERE id = :id")
-    suspend fun delete(id: Long)
+    suspend fun delete(id: Long): Int
 }
 
 @Dao

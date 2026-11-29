@@ -8,7 +8,8 @@ import android.provider.Telephony
 import android.provider.Telephony.Mms
 import app.vinculo.core.mmspdu.MessageType
 import app.vinculo.core.mmspdu.MmsPdu
-import app.vinculo.core.mmspdu.PduPart
+// Alias: la propiedad `app` de esta clase ocultaría el paquete app.vinculo.
+import app.vinculo.core.mmspdu.Charsets as PduCharsets
 
 /**
  * Guarda MMS en el proveedor del sistema (la app predeterminada debe hacerlo ella misma)
@@ -55,7 +56,7 @@ class MmsStore(context: Context) {
         }
         val uri = resolver.insert(Mms.Inbox.CONTENT_URI, values) ?: return null
         val id = ContentUris.parseId(uri)
-        pdu.parts.forEach { writePart(id, StoredPart(it.contentType, it.data, it.fileName, it.charset), it) }
+        pdu.parts.forEach { writePart(id, StoredPart(it.contentType, it.data, it.fileName, it.charset), it.contentId, it.contentLocation) }
         writeAddress(id, from, PDU_FROM)
         h.to.forEach { writeAddress(id, clean(it), PDU_TO) }
         h.cc.forEach { writeAddress(id, clean(it), PDU_CC) }
@@ -82,7 +83,7 @@ class MmsStore(context: Context) {
         }
         val uri = resolver.insert(Mms.CONTENT_URI, values) ?: return null
         val id = ContentUris.parseId(uri)
-        parts.forEach { writePart(id, it, null) }
+        parts.forEach { writePart(id, it, null, null) }
         writeAddress(id, INSERT_ADDRESS_TOKEN, PDU_FROM)
         recipients.forEach { writeAddress(id, it, PDU_TO) }
         return uri
@@ -120,18 +121,67 @@ class MmsStore(context: Context) {
         return list
     }
 
-    private fun writePart(mmsId: Long, part: StoredPart, original: PduPart?) {
+    /** Parte de un MMS que vuelve de una copia de seguridad. */
+    class RestoredPart(
+        val contentType: String,
+        val name: String?,
+        val contentLocation: String?,
+        val contentId: String?,
+        val data: ByteArray,
+    )
+
+    /**
+     * Vuelve a guardar un MMS de una copia de seguridad en su conversación (creada con
+     * [threadAddresses]). Devuelve false si el proveedor lo rechaza.
+     */
+    fun restore(
+        threadAddresses: Set<String>,
+        date: Long,
+        dateSent: Long,
+        box: Int,
+        read: Boolean,
+        subscriptionId: Int,
+        subject: String?,
+        addresses: List<Pair<String, Int>>,
+        parts: List<RestoredPart>,
+    ): Boolean {
+        if (threadAddresses.isEmpty()) return false
+        val threadId = runCatching { Telephony.Threads.getOrCreateThreadId(app, threadAddresses) }.getOrNull() ?: return false
+        val values = ContentValues().apply {
+            put(Mms.THREAD_ID, threadId)
+            put(Mms.DATE, date)
+            put(Mms.DATE_SENT, dateSent)
+            put(Mms.MESSAGE_BOX, box)
+            put(Mms.READ, if (read) 1 else 0)
+            put(Mms.SEEN, 1)
+            put(Mms.MESSAGE_TYPE, if (box == Mms.MESSAGE_BOX_INBOX) MessageType.RETRIEVE_CONF else MessageType.SEND_REQ)
+            put(Mms.MMS_VERSION, 0x12)
+            subject?.let { put(Mms.SUBJECT, it); put(Mms.SUBJECT_CHARSET, UTF8) }
+            put(Mms.CONTENT_TYPE, "application/vnd.wap.multipart.related")
+            put(Mms.MESSAGE_CLASS, "personal")
+            put(Mms.MESSAGE_SIZE, parts.sumOf { it.data.size })
+            put(Mms.SUBSCRIPTION_ID, subscriptionId)
+            put(Mms.TEXT_ONLY, if (parts.all { it.contentType.startsWith("text/") || it.contentType == "application/smil" }) 1 else 0)
+        }
+        val uri = runCatching { resolver.insert(Mms.CONTENT_URI, values) }.getOrNull() ?: return false
+        val id = ContentUris.parseId(uri)
+        parts.forEach { writePart(id, StoredPart(it.contentType, it.data, it.name, UTF8), it.contentId, it.contentLocation) }
+        addresses.forEach { (address, type) -> writeAddress(id, address, type) }
+        return true
+    }
+
+    private fun writePart(mmsId: Long, part: StoredPart, contentId: String?, contentLocation: String?) {
         val type = part.contentType.lowercase()
         val isText = type.startsWith("text/") || type == "application/smil"
         val values = ContentValues().apply {
             put("mid", mmsId)
             put("ct", type)
             part.name?.let { put("name", it); put("cl", it); put("fn", it) }
-            original?.contentId?.let { put("cid", it) }
-            original?.contentLocation?.let { put("cl", it) }
+            contentId?.let { put("cid", it) }
+            contentLocation?.let { put("cl", it) }
             if (isText) {
                 put("chset", UTF8)
-                val charset = app.vinculo.core.mmspdu.Charsets.forMib(part.charset ?: UTF8)
+                val charset = PduCharsets.forMib(part.charset ?: UTF8)
                 put("text", String(part.data, charset))
             }
         }

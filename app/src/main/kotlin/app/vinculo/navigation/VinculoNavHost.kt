@@ -2,6 +2,9 @@ package app.vinculo.navigation
 
 import android.net.Uri
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -17,6 +20,14 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -146,6 +157,8 @@ fun VinculoNavHost(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var showAppearance by rememberSaveable { mutableStateOf(false) }
+    // Número pedido por otra app (DIAL / tel:) pendiente de escribir en el marcador.
+    var dialRequest by remember { mutableStateOf<String?>(null) }
     val messaging = container.messaging.repository
 
     val backStack by nav.currentBackStackEntryAsState()
@@ -172,6 +185,10 @@ fun VinculoNavHost(
             is ExternalRequest.InsertContact -> nav.navigate(Routes.editor(name = request.name, phone = request.phone, email = request.email))
             is ExternalRequest.InsertOrEdit -> nav.navigate(Routes.addTo(request.phone, request.email))
             is ExternalRequest.ImportVcard -> nav.navigate(Routes.settings(request.uri.toString()))
+            is ExternalRequest.Dial -> {
+                dialRequest = request.number.orEmpty()
+                nav.switchTo(Routes.PHONE)
+            }
             null -> return@LaunchedEffect
         }
         onRequestHandled()
@@ -181,21 +198,42 @@ fun VinculoNavHost(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (currentRoute != null && currentRoute in Routes.topLevel) {
-                NavigationBar {
+                // Barra inferior de Nexora: sin «píldora»; la pestaña elegida se resalta con
+                // color y un leve aumento del icono.
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    tonalElevation = 0.dp,
+                ) {
                     tabs.forEach { tab ->
+                        val selected = currentRoute == tab.route
+                        val scale by animateFloatAsState(if (selected) 1.12f else 1f, label = "icono-pestaña")
                         NavigationBarItem(
-                            selected = currentRoute == tab.route,
+                            selected = selected,
                             onClick = { nav.switchTo(tab.target) },
                             icon = {
-                                if (tab.route == Routes.MESSAGES && unread > 0) {
-                                    BadgedBox(badge = { Badge { Text(if (unread > 99) "99+" else "$unread") } }) {
+                                Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }) {
+                                    if (tab.route == Routes.MESSAGES && unread > 0) {
+                                        BadgedBox(badge = { Badge { Text(if (unread > 99) "99+" else "$unread") } }) {
+                                            Icon(tab.icon, contentDescription = null)
+                                        }
+                                    } else {
                                         Icon(tab.icon, contentDescription = null)
                                     }
-                                } else {
-                                    Icon(tab.icon, contentDescription = null)
                                 }
                             },
-                            label = { Text(stringResource(tab.label)) },
+                            label = {
+                                Text(
+                                    stringResource(tab.label),
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                )
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = Color.Transparent,
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                         )
                     }
                 }
@@ -204,12 +242,13 @@ fun VinculoNavHost(
     ) { padding ->
         NavHost(
             navController = nav,
-            startDestination = Routes.CONTACTS,
+            startDestination = Routes.PHONE, // Teléfono es la pantalla inicial
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
-            enterTransition = { fadeIn() + slideInHorizontally { it / 6 } },
-            exitTransition = { fadeOut() },
-            popEnterTransition = { fadeIn() },
-            popExitTransition = { fadeOut() + slideOutHorizontally { it / 6 } },
+            // Transiciones suaves: entrada con leve escala y desvanecido; salida rápida.
+            enterTransition = { fadeIn(tween(240)) + scaleIn(tween(240), initialScale = 0.96f) },
+            exitTransition = { fadeOut(tween(160)) },
+            popEnterTransition = { fadeIn(tween(220)) },
+            popExitTransition = { fadeOut(tween(180)) + scaleOut(tween(180), targetScale = 0.96f) },
         ) {
             // ------------------------------------------------------------ Teléfono
             composable(Routes.PHONE) {
@@ -222,7 +261,13 @@ fun VinculoNavHost(
                         )
                     }
                 })
-                PhoneRoute(vm, onOpenContact = { nav.navigate(Routes.detail(it)) }, onMessage = { openChatWith(listOf(it)) })
+                PhoneRoute(
+                    vm,
+                    onOpenContact = { nav.navigate(Routes.detail(it)) },
+                    onMessage = { openChatWith(listOf(it)) },
+                    dialRequest = dialRequest,
+                    onDialRequestHandled = { dialRequest = null },
+                )
             }
 
             // ------------------------------------------------------------ Contactos

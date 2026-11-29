@@ -37,7 +37,9 @@ object VCardParser {
 
     /** Une líneas plegadas (espacio/tabulador inicial) y saltos suaves de quoted-printable. */
     internal fun unfold(text: String): List<String> {
-        val raw = text.replace("\r\n", "\n").replace('\r', '\n').split('\n')
+        // Quita la marca BOM inicial (frecuente en archivos exportados en Windows/Outlook):
+        // si se quedara, la primera línea no sería "BEGIN" y se perdería el primer contacto.
+        val raw = text.removePrefix("\uFEFF").replace("\r\n", "\n").replace('\r', '\n').split('\n')
         val out = mutableListOf<String>()
         var qpContinues = false
         for (line in raw) {

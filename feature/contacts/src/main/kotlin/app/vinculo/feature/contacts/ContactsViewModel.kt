@@ -5,7 +5,13 @@ import androidx.lifecycle.viewModelScope
 import app.vinculo.core.data.ContactsRepository
 import app.vinculo.core.model.ContactSearch
 import app.vinculo.core.model.ContactSummary
+import app.vinculo.core.vcard.VCardWriter
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -25,7 +31,13 @@ data class ContactsUiState(
     val favoriteCount: Int = 0,
 )
 
-class ContactsViewModel(repository: ContactsRepository) : ViewModel() {
+/** Resultado de una acción en lote, para avisar al usuario. */
+sealed interface ContactsEvent {
+    data class Deleted(val count: Int, val failed: Int) : ContactsEvent
+    data class ShareVcard(val vcard: String, val count: Int) : ContactsEvent
+}
+
+class ContactsViewModel(private val repository: ContactsRepository) : ViewModel() {
 
     private val query = MutableStateFlow("")
     private val tab = MutableStateFlow(ContactsTab.All)
@@ -49,4 +61,52 @@ class ContactsViewModel(repository: ContactsRepository) : ViewModel() {
 
     fun onQueryChange(value: String) { query.value = value }
     fun onTabChange(value: ContactsTab) { tab.value = value }
+
+    // ------------------------------------------------------------------ selección múltiple
+
+    private val _selection = MutableStateFlow<Set<Long>>(emptySet())
+    /** Ids de los contactos seleccionados (vacío = sin modo selección). */
+    val selection: StateFlow<Set<Long>> = _selection.asStateFlow()
+
+    private val _events = MutableSharedFlow<ContactsEvent>(extraBufferCapacity = 2)
+    val events: SharedFlow<ContactsEvent> = _events
+
+    fun toggleSelection(id: Long) = _selection.update { if (id in it) it - id else it + id }
+    fun clearSelection() { _selection.value = emptySet() }
+
+    /** Selecciona todos los contactos visibles (respeta la búsqueda actual). */
+    fun selectAllVisible() {
+        _selection.value = state.value.sections.flatMap { section -> section.contacts.map { it.id } }.toSet()
+    }
+
+    private fun selectedContacts(): List<ContactSummary> {
+        val ids = _selection.value
+        return state.value.sections.flatMap { it.contacts }.filter { it.id in ids }
+    }
+
+    /** Marca o desmarca como favoritos los seleccionados (si alguno no lo es, todos pasan a serlo). */
+    fun toggleFavoriteSelected() = viewModelScope.launch {
+        val chosen = selectedContacts()
+        val makeFavorite = chosen.any { !it.isFavorite }
+        chosen.forEach { repository.setFavorite(it.id, makeFavorite) }
+        clearSelection()
+    }
+
+    /** Elimina los seleccionados (la pantalla pide confirmación y el permiso antes). */
+    fun deleteSelected() = viewModelScope.launch {
+        val chosen = selectedContacts()
+        var failed = 0
+        chosen.forEach { contact ->
+            runCatching { repository.deleteContact(contact.id, contact.lookupKey) }.onFailure { failed++ }
+        }
+        clearSelection()
+        _events.emit(ContactsEvent.Deleted(chosen.size - failed, failed))
+    }
+
+    /** Prepara una vCard con todos los seleccionados para compartirla. */
+    fun shareSelected() = viewModelScope.launch {
+        val drafts = repository.exportDrafts(_selection.value)
+        if (drafts.isNotEmpty()) _events.emit(ContactsEvent.ShareVcard(VCardWriter.write(drafts), drafts.size))
+        clearSelection()
+    }
 }

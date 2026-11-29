@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MergeType
+import androidx.compose.material.icons.automirrored.rounded.MergeType
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Contrast
@@ -55,6 +55,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import app.vinculo.core.designsystem.component.NexoraScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +79,7 @@ import app.vinculo.core.model.AccountRef
 import java.time.LocalDate
 
 private val swatches = mapOf(
+    Palette.Nocturno to Color(0xFF2457D6),
     Palette.Turquesa to Color(0xFF00796B),
     Palette.Indigo to Color(0xFF4553B5),
     Palette.Coral to Color(0xFFB3412E),
@@ -126,12 +128,13 @@ fun SettingsRoute(
         LaunchedEffect(m) { Toast.makeText(context, text, Toast.LENGTH_LONG).show(); lastMessage = null }
     }
 
+    // Cabecera grande de Nexora (se pliega al desplazar).
+    NexoraScreen(title = stringResource(R.string.st_title)) { screenPadding ->
     LazyColumn(
-        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
-        contentPadding = PaddingValues(16.dp),
+        modifier = Modifier.fillMaxSize().padding(screenPadding),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(stringResource(R.string.st_title), style = MaterialTheme.typography.headlineMedium) }
         progress?.let { done ->
             item {
                 Column {
@@ -174,7 +177,7 @@ fun SettingsRoute(
                                 }
                                 Text(
                                     stringResource(
-                                        when (p) { Palette.Turquesa -> R.string.st_turquesa; Palette.Indigo -> R.string.st_indigo; Palette.Coral -> R.string.st_coral },
+                                        when (p) { Palette.Nocturno -> R.string.st_nocturno; Palette.Turquesa -> R.string.st_turquesa; Palette.Indigo -> R.string.st_indigo; Palette.Coral -> R.string.st_coral },
                                     ),
                                     style = MaterialTheme.typography.labelSmall,
                                 )
@@ -192,7 +195,7 @@ fun SettingsRoute(
             SectionCard(stringResource(R.string.st_contacts)) {
                 Action(Icons.Rounded.Download, R.string.st_import, R.string.st_import_hint) { importPicker.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }
                 Action(Icons.Rounded.Upload, R.string.st_export, R.string.st_export_hint) { exportPicker.launch("contactos-${LocalDate.now()}.vcf") }
-                Action(Icons.Rounded.MergeType, R.string.st_duplicates, R.string.st_duplicates_hint, onOpenDuplicates)
+                Action(Icons.AutoMirrored.Rounded.MergeType, R.string.st_duplicates, R.string.st_duplicates_hint, onOpenDuplicates)
                 Action(Icons.Rounded.Groups, R.string.st_groups, R.string.st_groups_hint, onOpenGroups)
             }
         }
@@ -211,12 +214,13 @@ fun SettingsRoute(
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     leadingContent = { Icon(Icons.Rounded.Info, null) },
-                    headlineContent = { Text("Vínculo · " + stringResource(R.string.st_version, versionName)) },
+                    headlineContent = { Text("Nexora · " + stringResource(R.string.st_version, versionName)) },
                     supportingContent = { Text(stringResource(R.string.st_privacy)) },
                 )
                 Action(Icons.Rounded.Gavel, R.string.st_licenses, null) { showLicenses = true }
             }
         }
+    }
     }
 
     if (showLicenses) {
@@ -234,6 +238,12 @@ fun SettingsRoute(
             title = { Text(stringResource(R.string.st_import_to, p.drafts.size)) },
             text = {
                 Column {
+                    Text(
+                        stringResource(R.string.st_import_sim_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
                     p.accounts.forEach { a ->
                         ListItem(
                             modifier = Modifier.clickable {
@@ -315,6 +325,13 @@ fun DuplicatesRoute(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                item(key = "explicacion") {
+                    Text(
+                        stringResource(R.string.st_dup_explain),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 items(list, key = { g -> g.joinToString { it.id.toString() } }) { group ->
                     SectionCard(stringResource(R.string.st_dup_reason)) {
                         group.forEach { c ->

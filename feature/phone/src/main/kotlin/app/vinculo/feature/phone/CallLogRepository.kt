@@ -51,9 +51,11 @@ class CallLogRepository(private val resolver: ContentResolver, private val looku
             resolver.query(
                 CallLog.Calls.CONTENT_URI,
                 arrayOf(CallLog.Calls._ID, CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.DURATION),
-                null, null, "${CallLog.Calls.DATE} DESC LIMIT $limit",
+                // Sin "LIMIT" en el orden: algunos proveedores lo rechazan (IllegalArgumentException).
+                // El límite se aplica al recorrer el cursor.
+                null, null, "${CallLog.Calls.DATE} DESC",
             )?.use { c ->
-                while (c.moveToNext()) {
+                while (raw.size < limit && c.moveToNext()) {
                     val number = c.getString(1).orEmpty()
                     val match = if (number.isNotBlank()) lookup.findBlocking(number) else null
                     raw += CallEntry(
@@ -77,6 +79,8 @@ class CallLogRepository(private val resolver: ContentResolver, private val looku
                 }
             }
         } catch (_: SecurityException) {
+            return emptyList()
+        } catch (_: IllegalArgumentException) {
             return emptyList()
         }
         // Agrupa llamadas consecutivas iguales (mismo número y tipo).

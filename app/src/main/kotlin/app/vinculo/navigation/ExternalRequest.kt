@@ -17,6 +17,8 @@ sealed interface ExternalRequest {
     data class InsertContact(val name: String?, val phone: String?, val email: String?) : ExternalRequest
     data class InsertOrEdit(val phone: String?, val email: String?) : ExternalRequest
     data class ImportVcard(val uri: Uri) : ExternalRequest
+    /** Marcar un número (DIAL / tel:) desde otra app: abre Teléfono con el número escrito. */
+    data class Dial(val number: String?) : ExternalRequest
 
     companion object {
         private val smsSchemes = setOf("sms", "smsto", "mms", "mmsto")
@@ -35,6 +37,9 @@ sealed interface ExternalRequest {
                 val address = data?.let(::addressesFromUri)?.firstOrNull() ?: return null
                 val text = intent.getStringExtra("sms_body") ?: intent.getStringExtra(Intent.EXTRA_TEXT)
                 return Compose(address, text)
+            }
+            if (action == Intent.ACTION_DIAL || (action == Intent.ACTION_VIEW && data?.scheme?.lowercase() == "tel")) {
+                return Dial(data?.takeIf { it.scheme.equals("tel", true) }?.schemeSpecificPart)
             }
             if (type != null && type in vcardTypes) {
                 val uri = if (action == Intent.ACTION_SEND) stream(intent) else data

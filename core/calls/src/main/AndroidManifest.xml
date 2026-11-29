@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Llamadas como app de teléfono predeterminada (ADR-0014). Ninguno da acceso a Internet.
+      - CALL_PHONE: llamar directamente (TelecomManager.placeCall).
+      - READ_PHONE_STATE: SIM disponibles para elegir con cuál llamar.
+      - ANSWER_PHONE_CALLS: contestar o colgar desde la notificación y la pantalla de llamada.
+      - USE_FULL_SCREEN_INTENT: mostrar la llamada entrante a pantalla completa con el teléfono bloqueado.
+      - VIBRATE y WAKE_LOCK: vibración y apagar la pantalla al acercar el teléfono a la oreja.
+    -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!--
+          Servicio que Android enlaza cuando Nexora es la app de teléfono predeterminada.
+          IN_CALL_SERVICE_UI: Nexora muestra su propia pantalla de llamada.
+          IN_CALL_SERVICE_RINGING = false: el tono de llamada lo reproduce el sistema
+          (respeta el tono, el volumen y el modo silencio que el usuario eligió en Android).
+        -->
+        <service
+            android:name="app.vinculo.core.calls.NexoraInCallService"
+            android:exported="true"
+            android:permission="android.permission.BIND_INCALL_SERVICE">
+            <meta-data
+                android:name="android.telecom.IN_CALL_SERVICE_UI"
+                android:value="true" />
+            <meta-data
+                android:name="android.telecom.IN_CALL_SERVICE_RINGING"
+                android:value="false" />
+            <intent-filter>
+                <action android:name="android.telecom.InCallService" />
+            </intent-filter>
+        </service>
+
+        <!-- Botones de las notificaciones de llamada (contestar, rechazar, colgar, altavoz). -->
+        <receiver
+            android:name="app.vinculo.core.calls.CallActionReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

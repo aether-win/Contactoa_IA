@@ -8,6 +8,7 @@ class VinculoApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this) // primero: así queda registrado cualquier error posterior
         container = AppContainer(this)
     }
 }

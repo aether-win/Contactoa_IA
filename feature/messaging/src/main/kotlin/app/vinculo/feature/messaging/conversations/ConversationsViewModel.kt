@@ -10,6 +10,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -81,6 +83,51 @@ class ConversationsViewModel(private val repository: MessagingRepository) : View
     fun retryPendingMms() = viewModelScope.launch { repository.retryPendingMms() }
     fun delete(c: Conversation) = viewModelScope.launch { repository.deleteConversation(c.threadId) }
 
+    // ------------------------------------------------------------------ selección múltiple
+
+    private val _selection = MutableStateFlow<Set<Long>>(emptySet())
+    /** Hilos seleccionados (vacío = sin modo selección). */
+    val selection: StateFlow<Set<Long>> = _selection.asStateFlow()
+
+    fun toggleSelection(threadId: Long) = _selection.update { if (threadId in it) it - threadId else it + threadId }
+    fun clearSelection() { _selection.value = emptySet() }
+    fun selectAllVisible() { _selection.value = state.value.conversations.map { it.threadId }.toSet() }
+
+    private fun selected(): List<Conversation> {
+        val ids = _selection.value
+        return state.value.conversations.filter { it.threadId in ids }
+    }
+
+    /** Borra todas las conversaciones seleccionadas con todos sus mensajes (la pantalla confirma antes). */
+    fun deleteSelected() = viewModelScope.launch {
+        val chosen = selected()
+        clearSelection()
+        chosen.forEach { repository.deleteConversation(it.threadId) }
+        _events.emit(ConversationEvent.Deleted(chosen.size))
+    }
+
+    /** Archiva las seleccionadas (o las desarchiva si todas estaban archivadas). */
+    fun archiveSelected() = viewModelScope.launch {
+        val chosen = selected()
+        val archive = chosen.any { !it.isArchived }
+        clearSelection()
+        chosen.forEach { repository.setArchived(it.threadId, archive) }
+    }
+
+    fun markReadSelected() = viewModelScope.launch {
+        val chosen = selected()
+        clearSelection()
+        chosen.forEach { repository.markRead(it.threadId) }
+    }
+
+    /** Fija las seleccionadas (o las desfija si todas estaban fijadas). */
+    fun pinSelected() = viewModelScope.launch {
+        val chosen = selected()
+        val pin = chosen.any { !it.isPinned }
+        clearSelection()
+        chosen.forEach { repository.setPinned(it.threadId, pin) }
+    }
+
     fun block(c: Conversation) = viewModelScope.launch {
         val ok = c.participants.all { repository.block(it.address) }
         _events.emit(if (ok) ConversationEvent.Blocked(c.title) else ConversationEvent.BlockFailed)
@@ -90,4 +137,5 @@ class ConversationsViewModel(private val repository: MessagingRepository) : View
 sealed interface ConversationEvent {
     data class Blocked(val name: String) : ConversationEvent
     data object BlockFailed : ConversationEvent
+    data class Deleted(val count: Int) : ConversationEvent
 }

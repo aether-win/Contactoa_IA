@@ -3,6 +3,11 @@ name: Compilar Vínculo
 # Solo se ejecuta a mano (pestaña Acciones → Ejecutar flujo de trabajo).
 on:
   workflow_dispatch:
+    inputs:
+      emulador:
+        description: "Ejecutar también las pruebas instrumentadas en un emulador (API 34)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,27 +29,159 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew --no-daemon --stacktrace test :app:assembleDebug 2>&1 | tee build.log
+          ./gradlew --no-daemon --continue test :app:assembleDebug :app:assemblePruebas :app:assembleDebugAndroidTest 2>&1 | tee build.log
+
+      # Promesa de NEXORA: la app no tiene permiso de Internet. Si aparece, la compilación falla.
+      - name: Comprobar permisos del APK (sin INTERNET)
+        run: |
+          AAPT2=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          for APK in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/pruebas/*.apk; do
+            "$AAPT2" dump permissions "$APK" | tee -a permisos.txt
+          done
+          if grep -q 'android.permission.INTERNET' permisos.txt; then
+            echo "ERROR: el APK declara android.permission.INTERNET" | tee -a permisos.txt
+            exit 1
+          fi
+
+      # APK recomendado para el teléfono: optimizado y con firma fija (se actualiza encima).
+      - name: Subir APK de pruebas (optimizado)
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexora-pruebas-apk
+          path: app/build/outputs/apk/pruebas/*.apk
+          if-no-files-found: error
+
+      # Se sube antes de publicar el registro: ese paso vacía la carpeta de trabajo.
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinculo-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # Informativo: no impide subir el APK. El resumen se publica como lint.txt.
+      - name: Lint (análisis estático de Android)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon --continue lintDebug 2>&1 | tee lint.log
+      - name: Reunir informes de Lint
+        if: always()
+        run: |
+          python3 - <<'PY' > lint.txt || true
+          import glob, xml.etree.ElementTree as ET
+          total = {}
+          for f in sorted(glob.glob('**/build/reports/lint-results-debug.xml', recursive=True)):
+              print('===', f)
+              for issue in ET.parse(f).getroot().iter('issue'):
+                  sev = issue.get('severity'); total[sev] = total.get(sev, 0) + 1
+                  loc = issue.find('location')
+                  where = (loc.get('file', '').split('Contactoa_IA/')[-1] + ':' + loc.get('line', '?')) if loc is not None else '?'
+                  print(f"{sev} [{issue.get('id')}] {where}: {issue.get('message')}")
+          print('RESUMEN', total)
+          PY
+          [ -s lint.txt ] || cp lint.log lint.txt 2>/dev/null || echo "sin informe" > lint.txt
 
       - name: Publicar el registro de compilación (para revisar errores)
         if: always()
         run: |
           git config user.name "vinculo-ci"
           git config user.email "vinculo-ci@users.noreply.github.com"
-          mkdir -p /tmp/reg && cp build.log /tmp/reg/build.log || echo "sin registro" > /tmp/reg/build.log
+          mkdir -p /tmp/reg
+          cp build.log /tmp/reg/build.log || echo "sin registro" > /tmp/reg/build.log
+          cp permisos.txt /tmp/reg/permisos.txt || echo "sin comprobar" > /tmp/reg/permisos.txt
+          cp lint.txt /tmp/reg/lint.txt || echo "sin lint" > /tmp/reg/lint.txt
           git fetch origin registro-compilacion || true
           git checkout --orphan registro-tmp
           git rm -rf --cached . > /dev/null
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp /tmp/reg/build.log build.log
+          cp /tmp/reg/permisos.txt permisos.txt
+          cp /tmp/reg/lint.txt lint.txt
           echo "${{ job.status }} ${{ github.sha }}" > estado.txt
-          git add build.log estado.txt
+          git add build.log permisos.txt lint.txt estado.txt
           git commit -m "Registro de compilación ${{ github.sha }}"
           git push -f origin HEAD:registro-compilacion
 
-      - name: Subir APK
-        if: success()
+  emulador:
+    # Solo si se pide: Run workflow → marcar «emulador».
+    if: ${{ github.event.inputs.emulador == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Activar KVM (aceleración del emulador)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Pruebas instrumentadas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          # La acción ejecuta cada línea por separado con sh: el código de salida se toma en la misma línea.
+          script: |
+            chmod +x gradlew
+            ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; adb logcat -d -b crash > cierres.txt 2>&1; adb logcat -d -s AndroidRuntime:E > errores.txt 2>&1; tail -n 40 emulador.log; exit $r
+
+      - name: Resumen de resultados (texto)
+        if: always()
+        run: |
+          python3 - <<'PY' > resultados.txt || true
+          import glob, xml.etree.ElementTree as ET
+          ok = fallos = 0
+          for f in sorted(glob.glob('**/build/outputs/androidTest-results/connected/**/*.xml', recursive=True)):
+              for case in ET.parse(f).getroot().iter('testcase'):
+                  name = case.get('classname', '') + '.' + case.get('name', '')
+                  problem = case.find('failure')
+                  if problem is None:
+                      problem = case.find('error')
+                  if problem is None:
+                      ok += 1; print('OK   ', name)
+                  else:
+                      fallos += 1; print('FALLO', name); print((problem.text or problem.get('message') or '')[:3000])
+          print(f'Resumen: {ok} correctas, {fallos} fallidas')
+          PY
+
+      - name: Subir informe de pruebas
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: vinculo-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: informe-pruebas-emulador
+          path: app/build/reports/androidTests/
+          if-no-files-found: warn
+
+      - name: Publicar el registro (rama registro-emulador)
+        if: always()
+        run: |
+          git config user.name "vinculo-ci"
+          git config user.email "vinculo-ci@users.noreply.github.com"
+          mkdir -p /tmp/reg
+          cp emulador.log /tmp/reg/emulador.log || echo "sin registro" > /tmp/reg/emulador.log
+          cp resultados.txt /tmp/reg/resultados.txt || echo "sin resultados" > /tmp/reg/resultados.txt
+          cp cierres.txt /tmp/reg/cierres.txt || echo "sin cierres" > /tmp/reg/cierres.txt
+          cp errores.txt /tmp/reg/errores.txt || echo "sin errores" > /tmp/reg/errores.txt
+          git fetch origin registro-emulador || true
+          git checkout --orphan registro-tmp
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/reg/emulador.log emulador.log
+          cp /tmp/reg/resultados.txt resultados.txt
+          cp /tmp/reg/cierres.txt cierres.txt
+          cp /tmp/reg/errores.txt errores.txt
+          echo "${{ job.status }} ${{ github.sha }} API 34" > estado.txt
+          git add emulador.log resultados.txt cierres.txt errores.txt estado.txt
+          git commit -m "Registro de pruebas en emulador ${{ github.sha }}"
+          git push -f origin HEAD:registro-emulador

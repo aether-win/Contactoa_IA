@@ -1,5 +1,19 @@
 package app.vinculo.feature.messaging.settings
 
+import app.vinculo.core.designsystem.component.NexoraScreen
+import androidx.compose.material3.ScaffoldDefaults
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.AppSettingsAlt
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import app.vinculo.core.messaging.scheduling.ExactSchedule
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +46,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -73,6 +88,26 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
     var newBlocked by remember { mutableStateOf("") }
     var pendingUri by remember { mutableStateOf<android.net.Uri?>(null) }
     var passwordFor by remember { mutableStateOf<PasswordFor?>(null) }
+    var editingNumber by remember { mutableStateOf(false) }
+    // Estado del funcionamiento en segundo plano; se vuelve a leer al volver de los ajustes del sistema.
+    var batteryFree by remember { mutableStateOf(ignoresBatteryOptimizations(context)) }
+    var exactAlarms by remember { mutableStateOf(ExactSchedule.canUseExact(context)) }
+    LifecycleResumeEffect(Unit) {
+        batteryFree = ignoresBatteryOptimizations(context)
+        exactAlarms = ExactSchedule.canUseExact(context)
+        onPauseOrDispose { }
+    }
+    var numberDraft by remember { mutableStateOf("") }
+    // «Leer de la SIM»: el permiso del número se pide solo aquí, cuando el usuario lo pide.
+    val numberPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        viewModel.detectOwnNumber()
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.detectedNumber.collect { found ->
+            if (found != null) numberDraft = found
+            else Toast.makeText(context, R.string.m_my_number_not_found, Toast.LENGTH_LONG).show()
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) { pendingUri = uri; passwordFor = PasswordFor.Export }
@@ -84,7 +119,8 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { e ->
             val text = when (e) {
-                is SettingsEvent.Exported -> context.getString(R.string.s_exported, e.count)
+                is SettingsEvent.Exported -> context.getString(R.string.s_exported, e.count) +
+                    if (e.omittedAttachments > 0) "\n" + context.getString(R.string.s_exported_omitted, e.omittedAttachments) else ""
                 is SettingsEvent.Restored -> context.getString(R.string.s_restored, e.count)
                 SettingsEvent.WrongPassword -> context.getString(R.string.s_wrong_password)
                 is SettingsEvent.Failed -> context.getString(R.string.s_failed, e.reason)
@@ -93,13 +129,11 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.s_title)) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.m_back)) } },
-            )
-        },
+    // Cabecera de Nexora que se pliega al desplazar (barra de sistema incluida en el contenido).
+    NexoraScreen(
+        title = stringResource(R.string.s_title),
+        navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.m_back)) } },
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
     ) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = padding.calculateTopPadding(), bottom = 32.dp),
@@ -114,6 +148,36 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                         if (on && !DeviceAuth.isAvailable(context)) {
                             Toast.makeText(context, R.string.m_lock_unavailable, Toast.LENGTH_LONG).show()
                         } else viewModel.setLock(on)
+                    }
+                    ListItem(
+                        modifier = Modifier.clickable { numberDraft = settings.myNumber; editingNumber = true },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { Icon(Icons.Rounded.Phone, null) },
+                        headlineContent = { Text(stringResource(R.string.m_my_number)) },
+                        supportingContent = {
+                            Text(settings.myNumber.ifBlank { stringResource(R.string.m_my_number_empty) } + "\n" + stringResource(R.string.m_my_number_hint))
+                        },
+                    )
+                }
+            }
+            item {
+                SectionCard(stringResource(R.string.s_background)) {
+                    Text(
+                        stringResource(R.string.s_background_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                    StatusRow(
+                        Icons.Rounded.BatteryChargingFull, R.string.s_battery,
+                        if (batteryFree) R.string.s_status_on else R.string.s_battery_off,
+                    ) { openBatterySettings(context, batteryFree) }
+                    StatusRow(
+                        Icons.Rounded.Alarm, R.string.s_exact,
+                        if (exactAlarms) R.string.s_status_on else R.string.s_exact_off,
+                    ) { openExactAlarmSettings(context) }
+                    StatusRow(Icons.Rounded.AppSettingsAlt, R.string.s_app_settings, R.string.s_app_settings_hint) {
+                        openAppSettings(context)
                     }
                 }
             }
@@ -162,11 +226,35 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                     )
-                    ActionRow(Icons.Rounded.Backup, R.string.s_export) { exportLauncher.launch("vinculo-sms-${LocalDate.now()}.vbk") }
+                    ActionRow(Icons.Rounded.Backup, R.string.s_export) { exportLauncher.launch("nexora-sms-${LocalDate.now()}.vbk") }
                     ActionRow(Icons.Rounded.Restore, R.string.s_restore) { restoreLauncher.launch(arrayOf("*/*")) }
                 }
             }
         }
+    }
+
+    if (editingNumber) {
+        AlertDialog(
+            onDismissRequest = { editingNumber = false },
+            title = { Text(stringResource(R.string.m_my_number)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.m_my_number_hint), style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        value = numberDraft, onValueChange = { numberDraft = it }, singleLine = true,
+                        label = { Text(stringResource(R.string.m_my_number)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    )
+                    TextButton(onClick = {
+                        numberPermission.launch(arrayOf(Manifest.permission.READ_PHONE_NUMBERS, Manifest.permission.READ_PHONE_STATE))
+                    }) { Text(stringResource(R.string.m_my_number_detect)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.setMyNumber(numberDraft); editingNumber = false }) { Text(stringResource(R.string.m_save)) }
+            },
+            dismissButton = { TextButton(onClick = { editingNumber = false }) { Text(stringResource(R.string.m_cancel)) } },
+        )
     }
 
     passwordFor?.let { mode ->
@@ -209,6 +297,44 @@ fun MessagingSettingsRoute(viewModel: MessagingSettingsViewModel, onBack: () -> 
             dismissButton = { TextButton(onClick = { passwordFor = null }) { Text(stringResource(R.string.m_cancel)) } },
         )
     }
+}
+
+@Composable
+private fun StatusRow(icon: ImageVector, title: Int, status: Int, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = { Icon(icon, null) },
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(status)) },
+    )
+}
+
+private fun ignoresBatteryOptimizations(context: Context): Boolean =
+    context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+
+private fun startSafely(context: Context, intent: Intent): Boolean =
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+
+/** Pide quitar Nexora de la optimización de batería; si ya está, abre la lista general. */
+private fun openBatterySettings(context: Context, alreadyFree: Boolean) {
+    val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+    if (alreadyFree || !startSafely(context, direct)) {
+        if (!startSafely(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) openAppSettings(context)
+    }
+}
+
+/** Android 12+: pantalla «Alarmas y recordatorios» de Nexora. Antes no hace falta permiso. */
+private fun openExactAlarmSettings(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+        if (!startSafely(context, intent)) openAppSettings(context)
+    }
+}
+
+/** Información de la app: batería del fabricante (Samsung «Sin restricciones»), permisos, etc. */
+private fun openAppSettings(context: Context) {
+    startSafely(context, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
 }
 
 @Composable

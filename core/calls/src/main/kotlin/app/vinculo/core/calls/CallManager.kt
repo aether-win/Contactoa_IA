@@ -1,0 +1,230 @@
+package app.vinculo.core.calls
+
+import android.os.Build
+import android.telecom.Call
+import android.telecom.CallAudioState
+import android.telecom.InCallService
+import android.telecom.PhoneAccountHandle
+import android.telecom.VideoProfile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Estado de una llamada, en términos que la interfaz entiende. */
+enum class CallPhase { Incoming, Dialing, Connecting, Active, Holding, Disconnecting, Ended, SelectSim }
+
+/** Instantánea de una llamada para pintar la pantalla y las notificaciones. */
+data class CallInfo(
+    val id: String,
+    val number: String,
+    val phase: CallPhase,
+    /** Momento (reloj de pared) en que se conectó; 0 si aún no. Para el cronómetro. */
+    val connectedAt: Long,
+    val isConference: Boolean,
+    val canHold: Boolean,
+    val canMerge: Boolean,
+    val canSwap: Boolean,
+    /** SIM entre las que elegir cuando [phase] es [CallPhase.SelectSim]. */
+    val simChoices: List<PhoneAccountHandle>,
+    /** Motivo legible al terminar (ocupado, rechazada…), si el sistema lo da. */
+    val endReason: String?,
+)
+
+/** Estado del audio de la llamada: silencio y salida (auricular, altavoz, Bluetooth, cable). */
+data class AudioInfo(
+    val muted: Boolean = false,
+    val route: Int = CallAudioState.ROUTE_EARPIECE,
+    val supportedRoutes: Int = CallAudioState.ROUTE_EARPIECE or CallAudioState.ROUTE_SPEAKER,
+) {
+    fun supports(route: Int) = supportedRoutes and route == route
+}
+
+/**
+ * Llamadas en curso. Lo alimenta [NexoraInCallService] (lo enlaza Android cuando Nexora es
+ * la app de teléfono predeterminada) y lo leen la pantalla de llamada y las notificaciones.
+ * Todas las órdenes (contestar, colgar, espera…) van a la API pública de Telecom.
+ */
+object CallManager {
+    private val _calls = MutableStateFlow<List<CallInfo>>(emptyList())
+    val calls: StateFlow<List<CallInfo>> = _calls.asStateFlow()
+
+    private val _audio = MutableStateFlow(AudioInfo())
+    val audio: StateFlow<AudioInfo> = _audio.asStateFlow()
+
+    /** Clase de la actividad de llamada (vive en :feature:incall; :core no la conoce). */
+    const val IN_CALL_ACTIVITY = "app.vinculo.feature.incall.InCallActivity"
+
+    internal var service: InCallService? = null
+    private val live = LinkedHashMap<String, Call>()
+    private val ids = HashMap<Call, String>()
+    private var counter = 0
+    internal var onChanged: (() -> Unit)? = null
+
+    private val callback = object : Call.Callback() {
+        override fun onStateChanged(call: Call, state: Int) = publish()
+        override fun onDetailsChanged(call: Call, details: Call.Details) = publish()
+        override fun onConferenceableCallsChanged(call: Call, conferenceableCalls: MutableList<Call>) = publish()
+        override fun onChildrenChanged(call: Call, children: MutableList<Call>) = publish()
+    }
+
+    internal fun added(call: Call) {
+        val id = "c${++counter}"
+        live[id] = call
+        ids[call] = id
+        call.registerCallback(callback)
+        publish()
+    }
+
+    internal fun removed(call: Call) {
+        call.unregisterCallback(callback)
+        ids.remove(call)?.let { live.remove(it) }
+        publish()
+    }
+
+    @Suppress("DEPRECATION")
+    internal fun audioChanged(state: CallAudioState?) {
+        state ?: return
+        _audio.value = AudioInfo(state.isMuted, state.route, state.supportedRouteMask)
+    }
+
+    internal fun clear() {
+        live.values.forEach { it.unregisterCallback(callback) }
+        live.clear()
+        ids.clear()
+        _calls.value = emptyList()
+    }
+
+    private fun publish() {
+        _calls.value = live.map { (id, call) -> snapshot(id, call) }
+            // Las llamadas que forman parte de una conferencia se muestran dentro de ella.
+            .filterNot { info -> live[info.id]?.parent != null }
+        onChanged?.invoke()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun stateOf(call: Call): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) call.details.state else call.state
+
+    private fun snapshot(id: String, call: Call): CallInfo {
+        val details = call.details
+        val phase = when (stateOf(call)) {
+            Call.STATE_RINGING -> CallPhase.Incoming
+            Call.STATE_NEW, Call.STATE_CONNECTING, Call.STATE_PULLING_CALL -> CallPhase.Connecting
+            Call.STATE_DIALING -> CallPhase.Dialing
+            Call.STATE_ACTIVE -> CallPhase.Active
+            Call.STATE_HOLDING -> CallPhase.Holding
+            Call.STATE_DISCONNECTING -> CallPhase.Disconnecting
+            Call.STATE_SELECT_PHONE_ACCOUNT -> CallPhase.SelectSim
+            else -> CallPhase.Ended
+        }
+        return CallInfo(
+            id = id,
+            number = details.handle?.schemeSpecificPart.orEmpty(),
+            phase = phase,
+            connectedAt = details.connectTimeMillis.takeIf { it > 0 } ?: 0L,
+            isConference = details.hasProperty(Call.Details.PROPERTY_CONFERENCE),
+            canHold = details.can(Call.Details.CAPABILITY_HOLD) || details.can(Call.Details.CAPABILITY_SUPPORT_HOLD),
+            canMerge = details.can(Call.Details.CAPABILITY_MERGE_CONFERENCE) || call.conferenceableCalls.isNotEmpty(),
+            canSwap = details.can(Call.Details.CAPABILITY_SWAP_CONFERENCE) || live.size > 1,
+            simChoices = if (phase == CallPhase.SelectSim) simChoices(call) else emptyList(),
+            endReason = details.disconnectCause?.label?.toString()?.takeIf(String::isNotBlank),
+        )
+    }
+
+    @Suppress("DEPRECATION")
+    private fun simChoices(call: Call): List<PhoneAccountHandle> {
+        val fromExtras = listOfNotNull(call.details.extras, call.details.intentExtras).firstNotNullOfOrNull { bundle ->
+            runCatching { bundle.getParcelableArrayList<PhoneAccountHandle>(Call.AVAILABLE_PHONE_ACCOUNTS) }.getOrNull()
+        }
+        return fromExtras.orEmpty()
+    }
+
+    private fun call(id: String): Call? = live[id]
+
+    // ------------------------------------------------------------------ órdenes
+
+    fun answer(id: String) {
+        call(id)?.answer(VideoProfile.STATE_AUDIO_ONLY)
+    }
+
+    /** Rechaza; con [message] envía además ese SMS al que llama (lo gestiona Android). */
+    fun reject(id: String, message: String? = null) {
+        val c = call(id) ?: return
+        if (message.isNullOrBlank()) c.reject(false, null) else c.reject(true, message)
+    }
+
+    fun hangUp(id: String) {
+        val c = call(id) ?: return
+        if (stateOf(c) == Call.STATE_RINGING) c.reject(false, null) else c.disconnect()
+    }
+
+    /** Cuelga todas (por ejemplo, desde la notificación). */
+    fun hangUpAll() = live.keys.toList().forEach(::hangUp)
+
+    fun setHold(id: String, hold: Boolean) {
+        val c = call(id) ?: return
+        if (hold) c.hold() else c.unhold()
+    }
+
+    /** Cambia entre dos llamadas: la activa pasa a espera y la otra se reanuda. */
+    fun swap() {
+        val calls = live.values.toList()
+        val active = calls.firstOrNull { stateOf(it) == Call.STATE_ACTIVE }
+        val held = calls.firstOrNull { stateOf(it) == Call.STATE_HOLDING }
+        if (active?.details?.can(Call.Details.CAPABILITY_SWAP_CONFERENCE) == true) {
+            active.swapConference(); return
+        }
+        active?.hold()
+        held?.unhold()
+    }
+
+    /** Une las llamadas en una conferencia (si el operador lo permite). */
+    fun merge() {
+        val calls = live.values.toList()
+        val active = calls.firstOrNull { stateOf(it) == Call.STATE_ACTIVE } ?: return
+        if (active.details.can(Call.Details.CAPABILITY_MERGE_CONFERENCE)) {
+            active.mergeConference()
+        } else {
+            active.conferenceableCalls.firstOrNull()?.let(active::conference)
+        }
+    }
+
+    fun selectSim(id: String, handle: PhoneAccountHandle) {
+        call(id)?.phoneAccountSelected(handle, false)
+    }
+
+    fun dtmfDown(id: String, digit: Char) {
+        call(id)?.playDtmfTone(digit)
+    }
+
+    fun dtmfUp(id: String) {
+        call(id)?.stopDtmfTone()
+    }
+
+    fun setMuted(muted: Boolean) {
+        service?.setMuted(muted)
+    }
+
+    @Suppress("DEPRECATION")
+    fun setRoute(route: Int) {
+        service?.setAudioRoute(route)
+    }
+
+    /** Alterna altavoz ↔ auricular (o Bluetooth/cable si es lo que había). */
+    fun toggleSpeaker() {
+        val audio = _audio.value
+        if (audio.route == CallAudioState.ROUTE_SPEAKER) {
+            setRoute(if (audio.supports(CallAudioState.ROUTE_WIRED_HEADSET)) CallAudioState.ROUTE_WIRED_HEADSET else CallAudioState.ROUTE_EARPIECE)
+        } else {
+            setRoute(CallAudioState.ROUTE_SPEAKER)
+        }
+    }
+
+    /** Llamada principal para mostrar: entrante primero, luego activa, luego la más reciente. */
+    fun primary(calls: List<CallInfo>): CallInfo? =
+        calls.firstOrNull { it.phase == CallPhase.Incoming }
+            ?: calls.firstOrNull { it.phase == CallPhase.SelectSim }
+            ?: calls.firstOrNull { it.phase == CallPhase.Active }
+            ?: calls.firstOrNull { it.phase == CallPhase.Dialing || it.phase == CallPhase.Connecting }
+            ?: calls.lastOrNull()
+}

@@ -1,6 +1,40 @@
 package app.vinculo.feature.phone
 
 import android.Manifest
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import app.vinculo.core.calls.DialerRole
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
+import android.content.ClipboardManager
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.PersonAddAlt1
+import androidx.compose.material3.AssistChip
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import app.vinculo.core.designsystem.component.NexoraGroupDivider
+import app.vinculo.core.designsystem.component.nexoraGroupItem
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -89,7 +123,13 @@ fun PhoneRoute(
     viewModel: PhoneViewModel,
     onOpenContact: (Long) -> Unit,
     onMessage: (String) -> Unit,
+    dialRequest: String? = null,
+    onDialRequestHandled: () -> Unit = {},
 ) {
+    // Otra app pidió marcar un número: se escribe en el marcador (sin llamar todavía).
+    LaunchedEffect(dialRequest) {
+        dialRequest?.let { viewModel.set(it); onDialRequestHandled() }
+    }
     val dialer by viewModel.dialer.collectAsStateWithLifecycle()
     val recents by viewModel.recents.collectAsStateWithLifecycle()
     val direct by viewModel.directCall.collectAsStateWithLifecycle()
@@ -98,7 +138,10 @@ fun PhoneRoute(
     var pendingCall by remember { mutableStateOf<String?>(null) }
 
     val callPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        pendingCall?.let { placeCall(context, it, direct = granted) }
+        pendingCall?.let { number ->
+            if (granted && DialerRole.isHeld(context) && DialerRole.placeCall(context, number)) Unit
+            else placeCall(context, number, direct = granted)
+        }
         pendingCall = null
     }
     var hasLog by remember { mutableStateOf(granted(context, Manifest.permission.READ_CALL_LOG)) }
@@ -108,8 +151,27 @@ fun PhoneRoute(
         onPauseOrDispose { }
     }
 
+    // ¿Es Nexora la app de teléfono predeterminada? Se vuelve a mirar al volver a la pantalla.
+    var isDialer by remember { mutableStateOf(DialerRole.isHeld(context)) }
+    var roleCardDismissed by rememberSaveable { mutableStateOf(false) }
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        isDialer = DialerRole.isHeld(context)
+    }
+    LifecycleResumeEffect(Unit) {
+        isDialer = DialerRole.isHeld(context)
+        onPauseOrDispose { }
+    }
+
     val call: (String) -> Unit = { number ->
-        if (number.isNotBlank()) {
+        // Como app de teléfono, la llamada se hace con Telecom y vuelve a la pantalla de Nexora.
+        if (number.isNotBlank() && isDialer) {
+            if (!granted(context, Manifest.permission.CALL_PHONE)) {
+                pendingCall = number
+                callPermission.launch(Manifest.permission.CALL_PHONE)
+            } else if (!DialerRole.placeCall(context, number)) {
+                placeCall(context, number, direct = true)
+            }
+        } else if (number.isNotBlank()) {
             if (direct && !granted(context, Manifest.permission.CALL_PHONE)) {
                 pendingCall = number
                 callPermission.launch(Manifest.permission.CALL_PHONE)
@@ -122,6 +184,21 @@ fun PhoneRoute(
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.p_title), style = MaterialTheme.typography.headlineMedium)
+            // Ofrecer ser la app de teléfono (pantalla de llamada propia). Se puede descartar.
+            AnimatedVisibility(visible = !isDialer && !roleCardDismissed) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+                        Text(stringResource(R.string.p_role_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.p_role_message), style = MaterialTheme.typography.bodySmall)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            TextButton(onClick = { roleCardDismissed = true }) { Text(stringResource(R.string.p_role_later)) }
+                            TextButton(onClick = { runCatching { roleLauncher.launch(DialerRole.requestIntent(context)) } }) {
+                                Text(stringResource(R.string.p_role_button))
+                            }
+                        }
+                    }
+                }
+            }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 val tabs = listOf(PhoneTab.Keypad to R.string.p_keypad, PhoneTab.Recents to R.string.p_recents)
                 tabs.forEachIndexed { i, (t, label) ->
@@ -142,6 +219,16 @@ fun PhoneRoute(
                     onClear = viewModel::clear,
                     onCall = { call(viewModel.current) },
                     onPickMatch = { c -> c.primaryPhone?.let { viewModel.set(it) } },
+                    onPaste = {
+                        if (!viewModel.paste(readClipboardText(context))) {
+                            Toast.makeText(context, R.string.p_paste_none, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onCreateContact = { createContact(context, viewModel.current) },
+                    onAddToContact = { addToContact(context, viewModel.current) },
+                    onMessage = { onMessage(viewModel.current) },
+                    onOpenContact = onOpenContact,
+                    onMoveCursor = viewModel::moveCursor,
                 )
                 PhoneTab.Recents -> if (!hasLog) {
                     EmptyState(
@@ -175,6 +262,123 @@ private fun placeCall(context: Context, number: String, direct: Boolean) {
     }
 }
 
+/** Texto del portapapeles (solo se lee cuando el usuario pulsa «Pegar»). */
+private fun readClipboardText(context: Context): String? {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null
+    val clip = clipboard.primaryClip ?: return null
+    if (clip.itemCount == 0) return null
+    return clip.getItemAt(0).coerceToText(context)?.toString()
+}
+
+/** Abre el editor de Nexora para crear un contacto con este número. */
+private fun createContact(context: Context, number: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
+                .putExtra(ContactsContract.Intents.Insert.PHONE, number)
+                .setPackage(context.packageName),
+        )
+    }
+}
+
+/** Abre el selector de Nexora para añadir el número a un contacto existente. */
+private fun addToContact(context: Context, number: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_INSERT_OR_EDIT)
+                .setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
+                .putExtra(ContactsContract.Intents.Insert.PHONE, number)
+                .setPackage(context.packageName),
+        )
+    }
+}
+
+/**
+ * true si hay texto en el portapapeles. Solo mira la descripción del contenido (no lo lee),
+ * así Android no muestra el aviso de «pegado desde el portapapeles» sin que el usuario lo pida.
+ */
+@Composable
+private fun rememberClipboardHasText(): Boolean {
+    val context = LocalContext.current
+    val clipboard = remember { context.getSystemService(ClipboardManager::class.java) }
+    var hasText by remember { mutableStateOf(false) }
+    fun check() {
+        hasText = runCatching {
+            clipboard?.primaryClipDescription?.let { it.hasMimeType("text/*") } == true
+        }.getOrDefault(false)
+    }
+    LifecycleResumeEffect(Unit) {
+        check()
+        onPauseOrDispose { }
+    }
+    DisposableEffect(clipboard) {
+        val listener = ClipboardManager.OnPrimaryClipChangedListener { check() }
+        clipboard?.addPrimaryClipChangedListener(listener)
+        onDispose { clipboard?.removePrimaryClipChangedListener(listener) }
+    }
+    return hasText
+}
+
+/**
+ * Número del marcador con cursor: tocar coloca el cursor en ese punto (las teclas escriben y
+ * borran ahí), mantener pulsado pega. No abre el teclado del sistema: se usa el del marcador.
+ * El tamaño de letra se reduce si el número es largo, para que siempre quepa entero.
+ */
+@Composable
+private fun EditableNumber(
+    number: String,
+    cursor: Int,
+    onMoveCursor: (Int) -> Unit,
+    onLongPress: () -> Unit,
+) {
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val cursorColor = MaterialTheme.colorScheme.primary
+    val blink = rememberInfiniteTransition(label = "cursor")
+    val cursorAlpha by blink.animateFloat(
+        initialValue = 1f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(tween(530, easing = Easing { if (it < 0.5f) 0f else 1f }), RepeatMode.Reverse),
+        label = "parpadeo",
+    )
+    val size = when {
+        number.length <= 12 -> 34.sp
+        number.length <= 15 -> 30.sp
+        number.length <= 19 -> 25.sp
+        else -> 20.sp
+    }
+    val pasteLabel = stringResource(R.string.p_paste)
+    Text(
+        number,
+        style = MaterialTheme.typography.headlineLarge.copy(fontSize = size, fontWeight = FontWeight.Medium),
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        onTextLayout = { layout = it },
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { onLongClick(label = pasteLabel) { onLongPress(); true } }
+            .pointerInput(number) {
+                detectTapGestures(
+                    onTap = { offset -> layout?.let { onMoveCursor(it.getOffsetForPosition(offset)) } },
+                    onLongPress = { onLongPress() },
+                )
+            }
+            .drawWithContent {
+                drawContent()
+                val l = layout ?: return@drawWithContent
+                if (number.isNotEmpty()) {
+                    val rect = l.getCursorRect(cursor.coerceIn(0, number.length))
+                    drawLine(
+                        color = cursorColor.copy(alpha = cursorAlpha),
+                        start = Offset(rect.left, rect.top + 4f),
+                        end = Offset(rect.left, rect.bottom - 4f),
+                        strokeWidth = 2.dp.toPx(),
+                    )
+                }
+            },
+    )
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Keypad(
@@ -184,59 +388,140 @@ private fun Keypad(
     onClear: () -> Unit,
     onCall: () -> Unit,
     onPickMatch: (app.vinculo.core.model.ContactSummary) -> Unit,
+    onPaste: () -> Unit = {},
+    onCreateContact: () -> Unit = {},
+    onAddToContact: () -> Unit = {},
+    onMessage: () -> Unit = {},
+    onOpenContact: (Long) -> Unit = {},
+    onMoveCursor: (Int) -> Unit = {},
 ) {
+    val haptics = LocalHapticFeedback.current
+    val clipboardHasText = rememberClipboardHasText()
     Column(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) {
-            items(state.matches, key = { it.id }) { c ->
-                ListItem(
-                    modifier = Modifier.clip(MaterialTheme.shapes.large).clickable { onPickMatch(c) },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-                    leadingContent = { ContactAvatar(c.displayName, c.photoThumbUri, size = 40.dp) },
-                    headlineContent = { Text(c.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = { Text(c.primaryPhone.orEmpty()) },
-                )
+        // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 4.dp)) {
+            itemsIndexed(state.matches, key = { _, c -> c.id }) { index, c ->
+                Column(
+                    Modifier
+                        .animateItem()
+                        .nexoraGroupItem(index, state.matches.size)
+                        .clickable { onPickMatch(c) },
+                ) {
+                    ListItem(
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { ContactAvatar(c.displayName, c.photoThumbUri, size = 40.dp) },
+                        headlineContent = { Text(c.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text(c.primaryPhone.orEmpty()) },
+                    )
+                    NexoraGroupDivider(index, state.matches.size)
+                }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                state.number,
-                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            if (state.number.isNotEmpty()) {
+
+        // Número: mantener pulsado para pegar. Vacío y con algo copiado: botón «Pegar».
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                AnimatedContent(
+                    targetState = state.number.isEmpty() && clipboardHasText,
+                    transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                    label = "pegar",
+                ) { showPaste ->
+                    if (showPaste) {
+                        AssistChip(
+                            onClick = onPaste,
+                            label = { Text(stringResource(R.string.p_paste)) },
+                            leadingIcon = { Icon(Icons.Rounded.ContentPaste, null, Modifier.size(18.dp)) },
+                        )
+                    } else {
+                        EditableNumber(
+                            number = state.number,
+                            cursor = state.cursor,
+                            onMoveCursor = onMoveCursor,
+                            onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress); onPaste() },
+                        )
+                    }
+                }
+            }
+            AnimatedVisibility(visible = state.number.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape).combinedClickable(onClick = onBackspace, onLongClick = onClear),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.AutoMirrored.Rounded.Backspace, stringResource(R.string.p_delete)) }
             }
         }
+
+        // Acciones del número: altura fija para que el teclado nunca se mueva.
+        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
+            AnimatedContent(
+                targetState = when {
+                    !state.hasDialableNumber -> 0
+                    state.savedAs != null -> 1
+                    else -> 2
+                },
+                transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
+                label = "acciones-numero",
+            ) { mode ->
+                when (mode) {
+                    1 -> state.savedAs?.let { saved ->
+                        AssistChip(
+                            onClick = { onOpenContact(saved.id) },
+                            label = { Text(stringResource(R.string.p_saved_as, saved.displayName), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            leadingIcon = { ContactAvatar(saved.displayName, saved.photoThumbUri, size = 20.dp) },
+                        )
+                    }
+                    2 -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AssistChip(
+                            onClick = onCreateContact,
+                            label = { Text(stringResource(R.string.p_create_contact)) },
+                            leadingIcon = { Icon(Icons.Rounded.PersonAdd, null, Modifier.size(18.dp)) },
+                        )
+                        AssistChip(
+                            onClick = onAddToContact,
+                            label = { Text(stringResource(R.string.p_add_existing)) },
+                            leadingIcon = { Icon(Icons.Rounded.PersonAddAlt1, null, Modifier.size(18.dp)) },
+                        )
+                        IconButton(onClick = onMessage) {
+                            Icon(Icons.AutoMirrored.Rounded.Message, stringResource(R.string.p_message))
+                        }
+                    }
+                    else -> Box(Modifier)
+                }
+            }
+        }
+
         val keys = listOf(
             '1' to "", '2' to "ABC", '3' to "DEF",
             '4' to "GHI", '5' to "JKL", '6' to "MNO",
             '7' to "PQRS", '8' to "TUV", '9' to "WXYZ",
             '*' to "", '0' to "+", '#' to "",
         )
-        Column(Modifier.padding(horizontal = 32.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(horizontal = 28.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             keys.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     row.forEach { (digit, letters) ->
                         Surface(
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1.6f)
+                                .aspectRatio(1.7f)
                                 .clip(CircleShape)
                                 .combinedClickable(
-                                    onClick = { onPress(digit) },
-                                    onLongClick = { if (digit == '0') onPress('+') else onPress(digit) },
+                                    onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onPress(digit)
+                                    },
+                                    onLongClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        if (digit == '0') onPress('+') else onPress(digit)
+                                    },
                                 ),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Text(digit.toString(), fontSize = 26.sp, fontWeight = FontWeight.Medium)
+                                Text(digit.toString(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
                                 if (letters.isNotEmpty()) {
                                     Text(letters, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -247,11 +532,17 @@ private fun Keypad(
             }
         }
         Box(Modifier.fillMaxWidth().padding(bottom = 16.dp, top = 4.dp), contentAlignment = Alignment.Center) {
+            val enabled = state.number.isNotBlank()
+            val scale by animateFloatAsState(if (enabled) 1f else 0.9f, label = "boton-llamar")
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(72.dp).clip(CircleShape).clickable(enabled = state.number.isNotBlank(), onClick = onCall),
+                color = if (enabled) Color(0xFF2EB872) else MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = Color.White,
+                modifier = Modifier
+                    .size(72.dp)
+                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .clip(CircleShape)
+                    .clickable(enabled = enabled, onClick = onCall),
             ) {
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Call, stringResource(R.string.p_call), modifier = Modifier.size(32.dp)) }
             }
@@ -288,7 +579,8 @@ private fun Recents(
                                 runCatching {
                                     context.startActivity(
                                         Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI)
-                                            .putExtra(ContactsContract.Intents.Insert.PHONE, e.number),
+                                            .putExtra(ContactsContract.Intents.Insert.PHONE, e.number)
+                                            .setPackage(context.packageName),
                                     )
                                 }
                             }

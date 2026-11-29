@@ -1,6 +1,6 @@
 # ADR-0009 — Teléfono sin ROLE_DIALER
 
-**Estado:** aceptada · **Fecha:** 2026-11-28
+**Estado:** sustituida en parte por ADR-0014 (Nexora puede ser la app de teléfono predeterminada con pantalla de llamada propia) · **Fecha:** 2026-11-28
 
 ## Contexto
 Para ser la app de teléfono predeterminada (`ROLE_DIALER`) Android exige implementar un `InCallService` completo: pantalla de llamada entrante y en curso, altavoz, silencio, espera, conferencias, Bluetooth, etc.
