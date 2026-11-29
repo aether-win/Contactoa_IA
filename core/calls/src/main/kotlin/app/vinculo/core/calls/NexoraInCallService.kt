@@ -47,7 +47,23 @@ class NexoraInCallService : InCallService() {
         // Al salir de la pantalla de llamada (Inicio, minimizar, otra app) con una llamada en
         // curso, la llamada sigue visible en la cápsula flotante.
         scope.launch {
-            CallUi.fullScreenVisible.collect { visible -> if (!visible) handler.postDelayed(::showOngoingCapsule, 800) }
+            CallUi.fullScreenVisible.collect { visible ->
+                if (!visible) {
+                    handler.postDelayed(::showOngoingCapsule, 800)
+                } else {
+                    // Ya se ve la pantalla de Nexora: fuera el aviso emergente del sistema (no doble).
+                    CallManager.calls.value.filter { it.phase == CallPhase.Incoming }.forEach { notifier.setIncomingQuiet(it.id, quiet = true) }
+                    notifier.update(CallManager.calls.value)
+                }
+            }
+        }
+        scope.launch {
+            CallUi.overlayVisible.collect { visible ->
+                if (visible) {
+                    CallManager.calls.value.filter { it.phase == CallPhase.Incoming }.forEach { notifier.setIncomingQuiet(it.id, quiet = true) }
+                    notifier.update(CallManager.calls.value)
+                }
+            }
         }
         CallManager.service = this
         CallManager.onChanged = ::onCallsChanged
@@ -100,8 +116,11 @@ class NexoraInCallService : InCallService() {
             "pantallaVisible=${CallUi.fullScreenVisible.value} ventana=${overlay != null} permiso=$canOverlay"
         CallUi.trace("entrante: " + CallUi.lastPresentation)
         when {
+            // Bloqueado: se abre la pantalla de Nexora (enciende la pantalla) y la notificación queda
+            // discreta para no salir doble. Si la pantalla no llega a abrirse, la vigilancia pasa
+            // al aviso de pantalla completa del sistema.
             locked -> {
-                notifier.setIncomingQuiet(id, quiet = false)
+                notifier.setIncomingQuiet(id, quiet = true)
                 openCallScreen()
             }
             s.incomingCallStyle == IncomingCallStyle.FullScreen || otherActive || CallUi.fullScreenVisible.value -> {

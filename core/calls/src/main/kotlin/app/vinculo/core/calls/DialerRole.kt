@@ -44,6 +44,17 @@ object DialerRole {
         return runCatching { telecom.placeCall(Uri.fromParts("tel", number, null), extras) }.isSuccess
     }
 
+    /**
+     * Marca las llamadas perdidas como vistas (registro de llamadas) y quita su aviso. Solo
+     * funciona siendo la app de teléfono predeterminada; si no, no hace nada.
+     */
+    @SuppressLint("MissingPermission")
+    fun clearMissedCalls(context: Context) {
+        if (!isHeld(context)) return
+        runCatching { context.getSystemService(TelecomManager::class.java)?.cancelMissedCallsNotification() }
+        MissedCalls.cancel(context)
+    }
+
     /** Nombre visible de una SIM (para elegir con cuál llamar). */
     @SuppressLint("MissingPermission")
     fun simLabel(context: Context, handle: PhoneAccountHandle): String {

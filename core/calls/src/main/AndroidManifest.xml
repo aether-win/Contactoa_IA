@@ -49,6 +49,20 @@
             </intent-filter>
         </service>
 
+        <!--
+          Llamadas perdidas: con este receptor Android deja de mostrar el aviso de la app de
+          teléfono del sistema y se lo pide a Nexora. Solo lo puede enviar el sistema
+          (MODIFY_PHONE_STATE, que tiene Telecom).
+        -->
+        <receiver
+            android:name="app.vinculo.core.calls.MissedCallReceiver"
+            android:exported="true"
+            android:permission="android.permission.MODIFY_PHONE_STATE">
+            <intent-filter>
+                <action android:name="android.telecom.action.SHOW_MISSED_CALLS_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
+
         <!-- Botones de las notificaciones de llamada (contestar, rechazar, colgar, altavoz). -->
         <receiver
             android:name="app.vinculo.core.calls.CallActionReceiver"

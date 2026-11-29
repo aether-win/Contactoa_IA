@@ -12,4 +12,9 @@
     <string name="c_hang_up">Colgar</string>
     <string name="c_speaker">Altavoz</string>
     <string name="c_unknown">Número privado</string>
+    <string name="c_channel_missed">Llamadas perdidas</string>
+    <string name="c_missed">Llamada perdida</string>
+    <string name="c_missed_many">%1$d llamadas perdidas</string>
+    <string name="c_call_back">Devolver llamada</string>
+    <string name="c_message">Mensaje</string>
 </resources>

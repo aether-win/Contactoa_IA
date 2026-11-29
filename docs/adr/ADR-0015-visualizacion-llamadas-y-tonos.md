@@ -34,6 +34,14 @@ Restricciones reales de Android:
   - Además cambia la notificación al aviso emergente del sistema con pantalla completa; repite el control a los 4 y a los 6,5 s.
   - Si el fabricante bloquea abrir la actividad, siempre queda el aviso con Contestar/Rechazar.
 - **Cápsula durante la llamada:** cuando la pantalla de llamada deja de verse (Inicio, minimizar, otra app) con una llamada en curso, el servicio muestra la cápsula, sea cual sea el estilo de llamada entrante. Se puede desactivar.
+- **Sin avisos dobles:**
+  - Con la pantalla apagada se abre solo la pantalla de Nexora; la notificación queda discreta.
+  - En cuanto se ve la pantalla o la ventana flotante de Nexora, el aviso emergente del sistema se retira. Así no salen la pantalla y la notificación a la vez.
+- **Llamadas perdidas:**
+  - Receptor de `ACTION_SHOW_MISSED_CALLS_NOTIFICATION`, protegido con `MODIFY_PHONE_STATE`, que solo tiene el sistema. Con él, Telecom deja de pedir el aviso a la app de teléfono del sistema y se lo pide a Nexora.
+  - El aviso tiene «Devolver llamada» y «Mensaje».
+  - Al abrir Teléfono en Nexora se marcan como vistas (`cancelMissedCallsNotification`).
+  - **A verificar en Samsung:** One UI puede seguir mostrando su propio aviso.
 - **Registro de la última llamada:** modo, volumen y presentación, sin datos personales, en Ajustes de llamadas, para diagnosticar en el teléfono real.
   - Android no deja a las apps cambiar la fuerza de vibración del sistema. La «Vibración intensa» usa amplitud máxima y pulsos más largos.
 - **Tonos desde vídeos:** de un vídeo se extrae solo la pista de sonido sin volver a codificarla (`MediaExtractor` + `MediaMuxer`): AAC → .m4a, Opus → .ogg, Vorbis → .webm.
