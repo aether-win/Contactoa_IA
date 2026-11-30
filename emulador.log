@@ -1,0 +1,891 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core:calls:preBuild UP-TO-DATE
+> Task :core:calls:preDebugBuild UP-TO-DATE
+> Task :core:vcard:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:vcard:processResources NO-SOURCE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :core:data:preDebugBuild UP-TO-DATE
+> Task :app:extractDebugSupportedLocales FROM-CACHE
+> Task :core:data:extractDebugSupportedLocales FROM-CACHE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :core:calls:extractDebugSupportedLocales
+> Task :app:mapDebugSourceSetPaths
+> Task :core:designsystem:extractDebugSupportedLocales
+> Task :feature:contacts:preBuild UP-TO-DATE
+> Task :feature:contacts:preDebugBuild UP-TO-DATE
+> Task :core:messaging:preBuild UP-TO-DATE
+> Task :core:messaging:preDebugBuild UP-TO-DATE
+> Task :feature:detail:preBuild UP-TO-DATE
+> Task :feature:detail:preDebugBuild UP-TO-DATE
+> Task :feature:contacts:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:detail:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:editor:preBuild UP-TO-DATE
+> Task :feature:editor:preDebugBuild UP-TO-DATE
+> Task :feature:groups:preBuild UP-TO-DATE
+> Task :feature:groups:preDebugBuild UP-TO-DATE
+> Task :core:messaging:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:incall:preBuild UP-TO-DATE
+> Task :feature:incall:preDebugBuild UP-TO-DATE
+> Task :feature:groups:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:messaging:preBuild UP-TO-DATE
+> Task :feature:messaging:preDebugBuild UP-TO-DATE
+> Task :feature:incall:extractDebugSupportedLocales
+> Task :feature:phone:preBuild UP-TO-DATE
+> Task :feature:phone:preDebugBuild UP-TO-DATE
+> Task :feature:editor:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:settings:preBuild UP-TO-DATE
+> Task :feature:settings:preDebugBuild UP-TO-DATE
+> Task :feature:messaging:extractDebugSupportedLocales
+> Task :feature:settings:extractDebugSupportedLocales
+> Task :app:generateDebugResources FROM-CACHE
+> Task :feature:phone:extractDebugSupportedLocales
+> Task :core:data:processDebugNavigationResources FROM-CACHE
+> Task :core:calls:processDebugNavigationResources
+> Task :core:designsystem:processDebugNavigationResources
+> Task :core:messaging:processDebugNavigationResources FROM-CACHE
+> Task :feature:contacts:processDebugNavigationResources FROM-CACHE
+> Task :feature:editor:processDebugNavigationResources FROM-CACHE
+> Task :feature:detail:processDebugNavigationResources FROM-CACHE
+> Task :feature:groups:processDebugNavigationResources FROM-CACHE
+> Task :feature:incall:processDebugNavigationResources
+> Task :feature:messaging:processDebugNavigationResources
+> Task :feature:phone:processDebugNavigationResources
+> Task :core:calls:generateDebugResources
+> Task :core:calls:packageDebugResources
+> Task :feature:settings:processDebugNavigationResources
+> Task :core:data:generateDebugResources FROM-CACHE
+> Task :core:data:packageDebugResources FROM-CACHE
+> Task :app:generateDebugLocaleConfig FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :core:data:parseDebugLocalResources FROM-CACHE
+> Task :core:model:processResources NO-SOURCE
+> Task :core:data:generateDebugRFile FROM-CACHE
+> Task :core:data:javaPreCompileDebug FROM-CACHE
+> Task :core:designsystem:generateDebugResources
+> Task :app:processDebugNavigationResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :core:designsystem:packageDebugResources
+> Task :core:calls:javaPreCompileDebug FROM-CACHE
+> Task :core:mmspdu:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:mmspdu:compileKotlin FROM-CACHE
+> Task :core:calls:parseDebugLocalResources
+> Task :core:designsystem:parseDebugLocalResources
+> Task :core:designsystem:javaPreCompileDebug FROM-CACHE
+> Task :core:mmspdu:compileJava NO-SOURCE
+> Task :core:mmspdu:processResources NO-SOURCE
+> Task :core:mmspdu:classes UP-TO-DATE
+> Task :core:calls:generateDebugRFile
+> Task :core:designsystem:generateDebugRFile
+> Task :core:messaging:generateDebugResources FROM-CACHE
+> Task :feature:contacts:generateDebugResources FROM-CACHE
+> Task :feature:contacts:packageDebugResources FROM-CACHE
+> Task :core:messaging:packageDebugResources FROM-CACHE
+> Task :feature:contacts:parseDebugLocalResources FROM-CACHE
+> Task :core:mmspdu:jar
+> Task :core:messaging:parseDebugLocalResources FROM-CACHE
+> Task :feature:detail:generateDebugResources FROM-CACHE
+> Task :feature:contacts:generateDebugRFile FROM-CACHE
+> Task :core:messaging:generateDebugRFile FROM-CACHE
+> Task :feature:contacts:javaPreCompileDebug FROM-CACHE
+> Task :feature:detail:packageDebugResources FROM-CACHE
+> Task :feature:editor:generateDebugResources FROM-CACHE
+> Task :feature:detail:parseDebugLocalResources FROM-CACHE
+> Task :feature:detail:generateDebugRFile FROM-CACHE
+> Task :feature:detail:javaPreCompileDebug FROM-CACHE
+> Task :feature:editor:packageDebugResources FROM-CACHE
+> Task :feature:groups:generateDebugResources FROM-CACHE
+> Task :feature:editor:parseDebugLocalResources FROM-CACHE
+> Task :core:messaging:javaPreCompileDebug FROM-CACHE
+> Task :feature:incall:generateDebugResources
+> Task :feature:groups:packageDebugResources FROM-CACHE
+> Task :feature:editor:generateDebugRFile FROM-CACHE
+> Task :feature:groups:parseDebugLocalResources FROM-CACHE
+> Task :feature:editor:javaPreCompileDebug FROM-CACHE
+> Task :feature:messaging:generateDebugResources
+> Task :feature:groups:generateDebugRFile FROM-CACHE
+> Task :feature:groups:javaPreCompileDebug FROM-CACHE
+> Task :feature:phone:generateDebugResources
+> Task :feature:incall:packageDebugResources
+> Task :feature:messaging:packageDebugResources
+> Task :feature:incall:javaPreCompileDebug FROM-CACHE
+> Task :feature:phone:packageDebugResources
+> Task :feature:messaging:parseDebugLocalResources
+> Task :feature:messaging:javaPreCompileDebug FROM-CACHE
+> Task :feature:incall:parseDebugLocalResources
+> Task :feature:messaging:generateDebugRFile
+> Task :feature:phone:javaPreCompileDebug FROM-CACHE
+> Task :feature:phone:parseDebugLocalResources
+> Task :feature:settings:generateDebugResources
+> Task :feature:incall:generateDebugRFile
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :feature:phone:generateDebugRFile
+> Task :core:calls:writeDebugAarMetadata
+> Task :core:data:writeDebugAarMetadata
+> Task :core:designsystem:writeDebugAarMetadata
+> Task :feature:contacts:writeDebugAarMetadata
+> Task :core:messaging:writeDebugAarMetadata
+> Task :feature:detail:writeDebugAarMetadata
+> Task :feature:editor:writeDebugAarMetadata
+> Task :feature:groups:writeDebugAarMetadata
+> Task :feature:incall:writeDebugAarMetadata
+> Task :feature:messaging:writeDebugAarMetadata
+> Task :feature:settings:packageDebugResources
+> Task :feature:phone:writeDebugAarMetadata
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :core:calls:extractDeepLinksDebug FROM-CACHE
+> Task :feature:settings:parseDebugLocalResources
+> Task :feature:settings:generateDebugRFile
+> Task :feature:settings:javaPreCompileDebug FROM-CACHE
+> Task :feature:settings:writeDebugAarMetadata
+> Task :core:data:extractDeepLinksDebug FROM-CACHE
+> Task :core:data:processDebugManifest FROM-CACHE
+> Task :core:designsystem:extractDeepLinksDebug FROM-CACHE
+> Task :core:calls:processDebugManifest
+> Task :core:messaging:extractDeepLinksDebug FROM-CACHE
+> Task :core:designsystem:processDebugManifest FROM-CACHE
+> Task :feature:contacts:extractDeepLinksDebug FROM-CACHE
+> Task :core:messaging:processDebugManifest FROM-CACHE
+> Task :feature:detail:extractDeepLinksDebug FROM-CACHE
+> Task :feature:contacts:processDebugManifest FROM-CACHE
+> Task :feature:editor:extractDeepLinksDebug FROM-CACHE
+> Task :feature:detail:processDebugManifest FROM-CACHE
+> Task :feature:groups:extractDeepLinksDebug FROM-CACHE
+> Task :feature:editor:processDebugManifest FROM-CACHE
+> Task :feature:incall:extractDeepLinksDebug FROM-CACHE
+> Task :feature:groups:processDebugManifest FROM-CACHE
+> Task :feature:messaging:extractDeepLinksDebug FROM-CACHE
+> Task :feature:incall:processDebugManifest FROM-CACHE
+> Task :feature:phone:extractDeepLinksDebug FROM-CACHE
+> Task :feature:messaging:processDebugManifest FROM-CACHE
+> Task :feature:settings:extractDeepLinksDebug FROM-CACHE
+> Task :feature:phone:processDebugManifest FROM-CACHE
+> Task :feature:settings:processDebugManifest FROM-CACHE
+> Task :core:calls:mapDebugSourceSetPaths
+> Task :core:data:mapDebugSourceSetPaths
+> Task :core:data:compileDebugLibraryResources FROM-CACHE
+> Task :core:designsystem:mapDebugSourceSetPaths
+> Task :core:designsystem:compileDebugLibraryResources
+> Task :core:messaging:mapDebugSourceSetPaths
+> Task :core:messaging:compileDebugLibraryResources FROM-CACHE
+> Task :feature:contacts:mapDebugSourceSetPaths
+> Task :feature:contacts:compileDebugLibraryResources FROM-CACHE
+> Task :feature:detail:mapDebugSourceSetPaths
+> Task :feature:detail:compileDebugLibraryResources FROM-CACHE
+> Task :feature:editor:mapDebugSourceSetPaths
+> Task :feature:editor:compileDebugLibraryResources FROM-CACHE
+> Task :feature:groups:mapDebugSourceSetPaths
+> Task :feature:groups:compileDebugLibraryResources FROM-CACHE
+> Task :feature:incall:mapDebugSourceSetPaths
+> Task :feature:incall:compileDebugLibraryResources
+> Task :feature:messaging:mapDebugSourceSetPaths
+> Task :feature:messaging:compileDebugLibraryResources
+> Task :feature:phone:mapDebugSourceSetPaths
+> Task :feature:phone:compileDebugLibraryResources
+> Task :feature:settings:mapDebugSourceSetPaths
+> Task :feature:settings:compileDebugLibraryResources
+> Task :core:calls:generateDebugAssets UP-TO-DATE
+> Task :core:calls:mergeDebugAssets
+> Task :core:data:generateDebugAssets UP-TO-DATE
+> Task :core:data:mergeDebugAssets
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAssets
+> Task :core:messaging:generateDebugAssets UP-TO-DATE
+> Task :core:messaging:mergeDebugAssets
+> Task :feature:contacts:generateDebugAssets UP-TO-DATE
+> Task :feature:contacts:mergeDebugAssets
+> Task :feature:detail:generateDebugAssets UP-TO-DATE
+> Task :core:calls:compileDebugLibraryResources
+> Task :feature:editor:generateDebugAssets UP-TO-DATE
+> Task :feature:detail:mergeDebugAssets
+> Task :feature:groups:generateDebugAssets UP-TO-DATE
+> Task :feature:editor:mergeDebugAssets
+> Task :feature:incall:generateDebugAssets UP-TO-DATE
+> Task :feature:groups:mergeDebugAssets
+> Task :feature:incall:mergeDebugAssets
+> Task :feature:phone:generateDebugAssets UP-TO-DATE
+> Task :feature:messaging:generateDebugAssets UP-TO-DATE
+> Task :feature:messaging:mergeDebugAssets
+> Task :feature:phone:mergeDebugAssets
+> Task :feature:settings:generateDebugAssets UP-TO-DATE
+> Task :feature:settings:mergeDebugAssets
+> Task :core:calls:mergeDebugJniLibFolders
+> Task :core:calls:mergeDebugNativeLibs NO-SOURCE
+> Task :core:data:mergeDebugJniLibFolders
+> Task :core:data:mergeDebugNativeLibs NO-SOURCE
+> Task :core:calls:copyDebugJniLibsProjectOnly
+> Task :core:data:copyDebugJniLibsProjectOnly
+> Task :core:designsystem:mergeDebugJniLibFolders
+> Task :core:messaging:mergeDebugJniLibFolders
+> Task :core:messaging:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:copyDebugJniLibsProjectOnly
+> Task :core:messaging:copyDebugJniLibsProjectOnly
+> Task :feature:contacts:mergeDebugJniLibFolders
+> Task :feature:detail:mergeDebugJniLibFolders
+> Task :feature:contacts:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:detail:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:contacts:copyDebugJniLibsProjectOnly
+> Task :feature:detail:copyDebugJniLibsProjectOnly
+> Task :feature:editor:mergeDebugJniLibFolders
+> Task :feature:groups:mergeDebugJniLibFolders
+> Task :feature:editor:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:editor:copyDebugJniLibsProjectOnly
+> Task :feature:groups:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:incall:mergeDebugJniLibFolders
+> Task :feature:groups:copyDebugJniLibsProjectOnly
+> Task :feature:incall:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:incall:copyDebugJniLibsProjectOnly
+> Task :feature:messaging:mergeDebugJniLibFolders
+> Task :feature:messaging:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:phone:mergeDebugJniLibFolders
+> Task :feature:messaging:copyDebugJniLibsProjectOnly
+> Task :feature:phone:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:phone:copyDebugJniLibsProjectOnly
+> Task :core:calls:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:settings:mergeDebugJniLibFolders
+> Task :core:calls:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:settings:mergeDebugNativeLibs NO-SOURCE
+> Task :core:calls:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:settings:copyDebugJniLibsProjectOnly
+> Task :core:data:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:calls:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:data:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:calls:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :core:calls:generateDebugAndroidTestRFile FROM-CACHE
+> Task :core:data:packageDebugAndroidTestResources FROM-CACHE
+> Task :core:data:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:calls:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:calls:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:data:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :core:data:generateDebugAndroidTestRFile FROM-CACHE
+> Task :core:data:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:data:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:calls:mergeDebugAndroidTestAssets
+> Task :core:data:mergeDebugAndroidTestAssets
+> Task :core:calls:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:data:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:data:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:calls:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:data:checkDebugAndroidTestDuplicateClasses
+> Task :core:calls:checkDebugAndroidTestDuplicateClasses
+> Task :core:calls:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:data:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:calls:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :core:data:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :core:calls:checkDebugAndroidTestAarMetadata
+> Task :core:data:checkDebugAndroidTestAarMetadata
+> Task :core:calls:mapDebugAndroidTestSourceSetPaths
+> Task :core:data:mapDebugAndroidTestSourceSetPaths
+> Task :core:calls:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:data:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:data:mergeDebugAndroidTestResources FROM-CACHE
+> Task :core:data:mergeDebugAndroidTestManifest
+> Task :core:calls:mergeDebugAndroidTestManifest
+> Task :core:calls:processDebugAndroidTestManifest
+> Task :core:calls:mergeDebugAndroidTestJniLibFolders
+> Task :core:calls:mergeDebugAndroidTestResources
+> Task :core:data:processDebugAndroidTestManifest
+> Task :app:checkDebugAarMetadata
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResources FROM-CACHE
+> Task :app:packageDebugAndroidTestResources FROM-CACHE
+> Task :app:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :app:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :app:generateDebugAndroidTestRFile FROM-CACHE
+> Task :app:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :core:calls:validateSigningDebugAndroidTest
+> Task :app:mergeDebugResources
+> Task :core:data:processDebugAndroidTestResources FROM-CACHE
+> Task :app:mergeDebugAssets
+> Task :core:data:mergeDebugAndroidTestJniLibFolders
+> Task :core:data:validateSigningDebugAndroidTest
+> Task :core:calls:writeDebugAndroidTestSigningConfigVersions
+> Task :core:data:writeDebugAndroidTestSigningConfigVersions
+> Task :core:designsystem:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:designsystem:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:designsystem:packageDebugAndroidTestResources FROM-CACHE
+> Task :core:designsystem:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:designsystem:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :core:designsystem:generateDebugAndroidTestRFile FROM-CACHE
+> Task :core:designsystem:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:designsystem:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAndroidTestAssets
+> Task :core:designsystem:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:designsystem:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:calls:processDebugAndroidTestResources
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:generateDebugGlobalSynthetics FROM-CACHE
+> Task :core:designsystem:checkDebugAndroidTestDuplicateClasses
+> Task :core:designsystem:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:mergeDebugJniLibFolders
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:checkDebugDuplicateClasses
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:processDebugResources
+> Task :core:designsystem:checkDebugAndroidTestAarMetadata
+> Task :core:designsystem:mapDebugAndroidTestSourceSetPaths
+> Task :core:designsystem:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets FROM-CACHE
+> Task :app:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :app:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :core:messaging:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:messaging:generateDebugAndroidTestResources FROM-CACHE
+> Task :core:messaging:packageDebugAndroidTestResources FROM-CACHE
+> Task :core:messaging:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:messaging:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :core:messaging:generateDebugAndroidTestRFile FROM-CACHE
+> Task :core:messaging:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :core:messaging:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:messaging:mergeDebugAndroidTestAssets
+> Task :core:messaging:compressDebugAndroidTestAssets FROM-CACHE
+> Task :core:messaging:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :core:messaging:checkDebugAndroidTestDuplicateClasses
+> Task :core:messaging:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :core:messaging:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :core:messaging:checkDebugAndroidTestAarMetadata
+> Task :core:designsystem:mergeDebugAndroidTestManifest
+> Task :core:designsystem:processDebugAndroidTestManifest
+> Task :core:designsystem:mergeDebugAndroidTestJniLibFolders
+> Task :core:designsystem:validateSigningDebugAndroidTest
+> Task :core:designsystem:writeDebugAndroidTestSigningConfigVersions
+> Task :core:messaging:mapDebugAndroidTestSourceSetPaths
+> Task :core:messaging:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:messaging:mergeDebugAndroidTestResources FROM-CACHE
+> Task :core:designsystem:mergeDebugAndroidTestResources
+> Task :core:messaging:mergeDebugAndroidTestManifest
+> Task :core:messaging:processDebugAndroidTestManifest
+> Task :core:messaging:processDebugAndroidTestResources FROM-CACHE
+> Task :core:messaging:mergeDebugAndroidTestJniLibFolders
+> Task :core:messaging:validateSigningDebugAndroidTest
+> Task :core:messaging:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:contacts:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:contacts:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:contacts:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:contacts:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:contacts:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:contacts:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:contacts:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:contacts:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :core:designsystem:processDebugAndroidTestResources
+> Task :feature:detail:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:detail:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:detail:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:detail:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:detail:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:detail:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:detail:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:detail:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:contacts:mergeDebugAndroidTestAssets
+> Task :feature:contacts:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:contacts:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:detail:mergeDebugAndroidTestAssets
+> Task :feature:contacts:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:contacts:checkDebugAndroidTestDuplicateClasses
+> Task :feature:detail:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:contacts:checkDebugAndroidTestAarMetadata
+> Task :feature:detail:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:detail:checkDebugAndroidTestDuplicateClasses
+> Task :feature:detail:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:contacts:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:contacts:mapDebugAndroidTestSourceSetPaths
+> Task :feature:contacts:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:detail:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:detail:checkDebugAndroidTestAarMetadata
+> Task :feature:detail:mapDebugAndroidTestSourceSetPaths
+> Task :feature:detail:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:contacts:mergeDebugAndroidTestResources
+> Task :feature:contacts:mergeDebugAndroidTestManifest
+> Task :feature:contacts:processDebugAndroidTestManifest
+> Task :feature:detail:mergeDebugAndroidTestResources
+> Task :feature:contacts:mergeDebugAndroidTestJniLibFolders
+> Task :feature:contacts:validateSigningDebugAndroidTest
+> Task :feature:contacts:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:detail:mergeDebugAndroidTestManifest
+> Task :feature:detail:processDebugAndroidTestManifest
+> Task :feature:contacts:processDebugAndroidTestResources
+> Task :feature:detail:mergeDebugAndroidTestJniLibFolders
+> Task :feature:detail:validateSigningDebugAndroidTest
+> Task :feature:detail:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:editor:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:editor:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:editor:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:editor:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:editor:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:editor:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:editor:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:editor:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:editor:mergeDebugAndroidTestAssets
+> Task :feature:editor:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:editor:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:editor:checkDebugAndroidTestDuplicateClasses
+> Task :feature:editor:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:editor:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:detail:processDebugAndroidTestResources
+> Task :feature:groups:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:groups:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:editor:checkDebugAndroidTestAarMetadata
+> Task :feature:groups:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:editor:mapDebugAndroidTestSourceSetPaths
+> Task :feature:groups:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:editor:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:groups:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:groups:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:groups:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:groups:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:groups:mergeDebugAndroidTestAssets
+> Task :feature:groups:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:groups:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:groups:checkDebugAndroidTestDuplicateClasses
+> Task :feature:groups:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:groups:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:editor:mergeDebugAndroidTestManifest
+> Task :feature:editor:processDebugAndroidTestManifest
+> Task :feature:editor:mergeDebugAndroidTestJniLibFolders
+> Task :feature:editor:validateSigningDebugAndroidTest
+> Task :feature:editor:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:groups:checkDebugAndroidTestAarMetadata
+> Task :feature:groups:mapDebugAndroidTestSourceSetPaths
+> Task :feature:groups:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:editor:mergeDebugAndroidTestResources
+> Task :feature:editor:processDebugAndroidTestResources
+> Task :feature:groups:mergeDebugAndroidTestManifest
+> Task :feature:groups:processDebugAndroidTestManifest
+> Task :feature:groups:mergeDebugAndroidTestJniLibFolders
+> Task :feature:groups:validateSigningDebugAndroidTest
+> Task :feature:groups:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:incall:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:incall:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:incall:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:incall:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:incall:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:incall:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:incall:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:incall:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:incall:mergeDebugAndroidTestAssets
+> Task :feature:incall:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:incall:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:incall:checkDebugAndroidTestDuplicateClasses
+> Task :feature:incall:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:incall:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:groups:mergeDebugAndroidTestResources
+> Task :feature:incall:checkDebugAndroidTestAarMetadata
+> Task :feature:incall:mapDebugAndroidTestSourceSetPaths
+> Task :feature:incall:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :core:model:compileKotlin
+> Task :feature:groups:processDebugAndroidTestResources
+> Task :feature:messaging:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:messaging:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:messaging:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:messaging:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:messaging:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:messaging:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:incall:mergeDebugAndroidTestManifest
+> Task :feature:incall:processDebugAndroidTestManifest
+> Task :feature:incall:mergeDebugAndroidTestJniLibFolders
+> Task :feature:incall:validateSigningDebugAndroidTest
+> Task :feature:incall:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:messaging:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:messaging:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:messaging:mergeDebugAndroidTestAssets
+> Task :feature:messaging:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:messaging:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:messaging:checkDebugAndroidTestDuplicateClasses
+> Task :feature:messaging:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:messaging:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:incall:mergeDebugAndroidTestResources
+> Task :feature:messaging:checkDebugAndroidTestAarMetadata
+> Task :feature:messaging:mapDebugAndroidTestSourceSetPaths
+> Task :feature:messaging:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:incall:processDebugAndroidTestResources
+> Task :feature:phone:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:phone:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:phone:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:phone:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:phone:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:phone:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:phone:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:phone:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:phone:mergeDebugAndroidTestAssets
+> Task :feature:phone:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:phone:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:phone:checkDebugAndroidTestDuplicateClasses
+> Task :feature:phone:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :feature:phone:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:messaging:mergeDebugAndroidTestManifest
+> Task :feature:messaging:processDebugAndroidTestManifest
+> Task :feature:messaging:mergeDebugAndroidTestJniLibFolders
+> Task :feature:messaging:validateSigningDebugAndroidTest
+> Task :feature:messaging:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:phone:checkDebugAndroidTestAarMetadata
+> Task :feature:phone:mapDebugAndroidTestSourceSetPaths
+> Task :feature:phone:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:messaging:mergeDebugAndroidTestResources
+> Task :feature:messaging:processDebugAndroidTestResources
+> Task :feature:phone:mergeDebugAndroidTestManifest
+> Task :feature:phone:processDebugAndroidTestManifest
+> Task :feature:phone:mergeDebugAndroidTestJniLibFolders
+> Task :feature:phone:validateSigningDebugAndroidTest
+> Task :feature:phone:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:settings:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:settings:generateDebugAndroidTestResources FROM-CACHE
+> Task :feature:settings:packageDebugAndroidTestResources FROM-CACHE
+> Task :feature:settings:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:settings:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :feature:phone:mergeDebugAndroidTestResources
+> Task :feature:settings:generateDebugAndroidTestRFile FROM-CACHE
+> Task :feature:settings:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :feature:settings:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :feature:settings:mergeDebugAndroidTestAssets
+> Task :feature:settings:compressDebugAndroidTestAssets FROM-CACHE
+> Task :feature:settings:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :feature:settings:checkDebugAndroidTestDuplicateClasses
+> Task :feature:settings:desugarDebugAndroidTestFileDependencies FROM-CACHE
+
+> Task :core:model:compileKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/model/src/main/kotlin/app/vinculo/core/model/PhoneNumbers.kt:64:36 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/model/src/main/kotlin/app/vinculo/core/model/PhoneNumbers.kt:67:40 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/model/src/main/kotlin/app/vinculo/core/model/PhoneNumbers.kt:71:47 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :feature:settings:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :feature:phone:processDebugAndroidTestResources
+> Task :core:model:compileJava NO-SOURCE
+> Task :core:model:classes UP-TO-DATE
+> Task :feature:settings:checkDebugAndroidTestAarMetadata
+> Task :core:model:jar
+> Task :core:designsystem:mergeExtDexDebugAndroidTest
+> Task :core:vcard:compileKotlin
+> Task :core:vcard:compileJava NO-SOURCE
+> Task :core:vcard:classes UP-TO-DATE
+> Task :core:vcard:jar
+> Task :core:calls:mergeDebugAndroidTestNativeLibs
+> Task :app:mergeDebugNativeLibs
+
+> Task :core:calls:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :core:data:mergeDebugAndroidTestNativeLibs
+
+> Task :core:data:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :core:designsystem:mergeDebugAndroidTestNativeLibs
+> Task :core:messaging:mergeDebugAndroidTestNativeLibs
+
+> Task :core:messaging:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :core:designsystem:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:contacts:mergeDebugAndroidTestNativeLibs
+> Task :feature:detail:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:contacts:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:detail:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:editor:mergeDebugAndroidTestNativeLibs
+> Task :feature:groups:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:groups:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:editor:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:incall:mergeDebugAndroidTestNativeLibs
+> Task :feature:messaging:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:incall:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:messaging:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:settings:mapDebugAndroidTestSourceSetPaths
+> Task :feature:settings:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :feature:phone:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:phone:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:settings:mergeDebugAndroidTestManifest
+> Task :feature:settings:processDebugAndroidTestManifest
+> Task :feature:settings:mergeDebugAndroidTestJniLibFolders
+> Task :feature:settings:mergeDebugAndroidTestNativeLibs
+
+> Task :feature:settings:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:settings:validateSigningDebugAndroidTest
+> Task :feature:settings:writeDebugAndroidTestSigningConfigVersions
+> Task :feature:settings:mergeDebugAndroidTestResources
+> Task :feature:settings:processDebugAndroidTestResources
+
+> Task :core:designsystem:compileDebugKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/designsystem/src/main/kotlin/app/vinculo/core/designsystem/component/CodeVisuals.kt:44:39 'val Icons.Rounded.PhoneCallback: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PhoneCallback.
+
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:compressDebugJavaRes
+> Task :core:designsystem:bundleLibRuntimeToDirDebug
+> Task :core:designsystem:bundleLibCompileToJarDebug
+> Task :core:designsystem:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:designsystem:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:designsystem:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:designsystem:mergeDebugAndroidTestJavaResource
+> Task :core:designsystem:dexBuilderDebugAndroidTest
+> Task :core:designsystem:mergeProjectDexDebugAndroidTest
+> Task :core:designsystem:mergeLibDexDebugAndroidTest
+> Task :core:designsystem:packageDebugAndroidTest
+> Task :core:designsystem:createDebugAndroidTestApkListingFileRedirect
+> Task :core:designsystem:connectedDebugAndroidTest
+
+> Task :core:data:compileDebugKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/data/src/main/kotlin/app/vinculo/core/data/SimCards.kt:125:65 'fun addOnSubscriptionsChangedListener(p0: SubscriptionManager.OnSubscriptionsChangedListener!): Unit' is deprecated. Deprecated in Java.
+
+> Task :core:data:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:data:compressDebugJavaRes FROM-CACHE
+> Task :core:data:bundleLibCompileToJarDebug
+> Task :core:data:bundleLibRuntimeToDirDebug
+> Task :feature:detail:compileDebugKotlin
+> Task :feature:detail:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:detail:bundleLibCompileToJarDebug
+> Task :feature:contacts:compileDebugKotlin
+> Task :feature:contacts:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:contacts:bundleLibCompileToJarDebug
+> Task :core:calls:compileDebugKotlin
+> Task :core:calls:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:calls:bundleLibCompileToJarDebug
+> Task :feature:groups:compileDebugKotlin
+> Task :feature:groups:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:groups:bundleLibCompileToJarDebug
+
+> Task :feature:editor:compileDebugKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/feature/editor/src/main/kotlin/app/vinculo/feature/editor/PhoneNumberField.kt:231:49 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :feature:editor:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:editor:bundleLibCompileToJarDebug
+> Task :core:messaging:kspDebugKotlin
+
+> Task :feature:incall:compileDebugKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/feature/incall/src/main/kotlin/app/vinculo/feature/incall/InCallScreen.kt:527:44 'val Icons.Rounded.CallMerge: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.CallMerge.
+
+> Task :feature:incall:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:incall:bundleLibCompileToJarDebug
+> Task :core:calls:compressDebugJavaRes FROM-CACHE
+> Task :feature:contacts:compressDebugJavaRes FROM-CACHE
+> Task :feature:detail:compressDebugJavaRes FROM-CACHE
+> Task :feature:editor:compressDebugJavaRes FROM-CACHE
+> Task :feature:groups:compressDebugJavaRes FROM-CACHE
+> Task :feature:incall:compressDebugJavaRes FROM-CACHE
+> Task :feature:contacts:bundleLibRuntimeToDirDebug
+> Task :feature:detail:bundleLibRuntimeToDirDebug
+> Task :feature:editor:bundleLibRuntimeToDirDebug
+> Task :feature:groups:bundleLibRuntimeToDirDebug
+> Task :feature:incall:bundleLibRuntimeToDirDebug
+> Task :core:calls:bundleLibRuntimeToDirDebug
+> Task :feature:phone:compileDebugKotlin
+> Task :feature:phone:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:phone:bundleLibCompileToJarDebug
+> Task :feature:phone:compressDebugJavaRes
+> Task :feature:phone:bundleLibRuntimeToDirDebug
+> Task :core:calls:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:calls:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:calls:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:calls:mergeDebugAndroidTestJavaResource
+> Task :core:calls:mergeLibDexDebugAndroidTest
+> Task :core:calls:dexBuilderDebugAndroidTest
+> Task :core:calls:mergeProjectDexDebugAndroidTest
+> Task :core:calls:packageDebugAndroidTest
+> Task :core:calls:createDebugAndroidTestApkListingFileRedirect
+> Task :core:calls:connectedDebugAndroidTest
+> Task :core:data:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:data:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:data:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:data:mergeDebugAndroidTestJavaResource
+> Task :core:data:mergeLibDexDebugAndroidTest
+> Task :core:data:dexBuilderDebugAndroidTest FROM-CACHE
+> Task :core:data:mergeProjectDexDebugAndroidTest FROM-CACHE
+> Task :core:data:packageDebugAndroidTest
+> Task :core:data:createDebugAndroidTestApkListingFileRedirect
+> Task :core:data:connectedDebugAndroidTest
+> Task :feature:contacts:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:contacts:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:contacts:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:detail:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:detail:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:detail:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:contacts:mergeDebugAndroidTestJavaResource
+> Task :feature:detail:mergeDebugAndroidTestJavaResource
+> Task :feature:contacts:dexBuilderDebugAndroidTest
+> Task :feature:contacts:mergeLibDexDebugAndroidTest
+> Task :feature:contacts:mergeProjectDexDebugAndroidTest
+> Task :feature:detail:mergeLibDexDebugAndroidTest
+> Task :feature:detail:dexBuilderDebugAndroidTest
+> Task :feature:detail:mergeProjectDexDebugAndroidTest
+> Task :feature:detail:packageDebugAndroidTest
+> Task :feature:detail:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:detail:connectedDebugAndroidTest
+> Task :feature:contacts:packageDebugAndroidTest
+> Task :feature:editor:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:editor:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:contacts:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:editor:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:contacts:connectedDebugAndroidTest
+> Task :feature:editor:mergeDebugAndroidTestJavaResource
+> Task :feature:editor:dexBuilderDebugAndroidTest
+> Task :feature:editor:mergeLibDexDebugAndroidTest
+> Task :feature:groups:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:groups:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:groups:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:editor:mergeProjectDexDebugAndroidTest
+> Task :feature:groups:mergeDebugAndroidTestJavaResource
+> Task :feature:groups:mergeLibDexDebugAndroidTest
+> Task :feature:settings:compileDebugKotlin
+> Task :feature:settings:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:groups:dexBuilderDebugAndroidTest
+> Task :feature:settings:bundleLibCompileToJarDebug
+> Task :feature:settings:compressDebugJavaRes
+> Task :feature:groups:mergeProjectDexDebugAndroidTest
+> Task :feature:settings:bundleLibRuntimeToDirDebug
+> Task :feature:editor:packageDebugAndroidTest
+> Task :feature:editor:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:editor:connectedDebugAndroidTest
+> Task :feature:incall:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:incall:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:incall:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:incall:mergeDebugAndroidTestJavaResource
+> Task :feature:groups:packageDebugAndroidTest
+> Task :feature:groups:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:groups:connectedDebugAndroidTest
+> Task :feature:incall:dexBuilderDebugAndroidTest
+> Task :feature:incall:mergeLibDexDebugAndroidTest
+> Task :feature:incall:mergeProjectDexDebugAndroidTest
+> Task :feature:phone:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:phone:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:phone:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:phone:mergeDebugAndroidTestJavaResource
+
+> Task :core:messaging:compileDebugKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/messaging/src/main/kotlin/app/vinculo/core/messaging/notifications/MessageNotifier.kt:86:86 'static field USAGE_NOTIFICATION_COMMUNICATION_INSTANT: Int' is deprecated. Deprecated in Java.
+
+> Task :feature:phone:mergeLibDexDebugAndroidTest
+> Task :feature:incall:packageDebugAndroidTest
+> Task :feature:incall:createDebugAndroidTestApkListingFileRedirect
+> Task :core:messaging:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:phone:dexBuilderDebugAndroidTest
+> Task :feature:incall:connectedDebugAndroidTest
+> Task :core:messaging:bundleLibCompileToJarDebug
+> Task :feature:settings:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:messaging:compressDebugJavaRes FROM-CACHE
+> Task :feature:settings:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:phone:mergeProjectDexDebugAndroidTest
+> Task :core:messaging:kspDebugAndroidTestKotlin NO-SOURCE
+> Task :core:messaging:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :core:messaging:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :core:messaging:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:messaging:bundleLibRuntimeToDirDebug
+> Task :core:messaging:mergeDebugAndroidTestJavaResource
+> Task :core:messaging:dexBuilderDebugAndroidTest FROM-CACHE
+> Task :core:messaging:mergeLibDexDebugAndroidTest
+> Task :core:messaging:mergeProjectDexDebugAndroidTest FROM-CACHE
+> Task :feature:settings:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :core:messaging:packageDebugAndroidTest
+> Task :core:messaging:createDebugAndroidTestApkListingFileRedirect
+> Task :core:messaging:connectedDebugAndroidTest
+> Task :feature:settings:mergeDebugAndroidTestJavaResource
+> Task :feature:settings:dexBuilderDebugAndroidTest
+> Task :feature:settings:mergeProjectDexDebugAndroidTest
+> Task :feature:settings:mergeLibDexDebugAndroidTest
+> Task :feature:phone:packageDebugAndroidTest
+> Task :feature:phone:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:phone:connectedDebugAndroidTest
+> Task :feature:settings:packageDebugAndroidTest
+> Task :feature:settings:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:settings:connectedDebugAndroidTest
+> Task :feature:messaging:compileDebugKotlin
+> Task :feature:messaging:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:messaging:compressDebugJavaRes FROM-CACHE
+> Task :feature:messaging:bundleLibCompileToJarDebug
+> Task :feature:messaging:compileDebugAndroidTestKotlin NO-SOURCE
+> Task :feature:messaging:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :feature:messaging:compressDebugAndroidTestJavaRes NO-SOURCE
+> Task :feature:messaging:mergeDebugAndroidTestJavaResource
+> Task :feature:messaging:bundleLibRuntimeToDirDebug
+> Task :feature:messaging:dexBuilderDebugAndroidTest
+> Task :feature:messaging:mergeProjectDexDebugAndroidTest
+> Task :app:mergeLibDexDebugAndroidTest FROM-CACHE
+> Task :feature:messaging:mergeLibDexDebugAndroidTest
+> Task :app:mergeLibDexDebug
+> Task :feature:messaging:packageDebugAndroidTest
+> Task :feature:messaging:createDebugAndroidTestApkListingFileRedirect
+> Task :feature:messaging:connectedDebugAndroidTest
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:compressDebugJavaRes FROM-CACHE
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:mergeDebugJavaResource
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugAndroidTestJavaRes FROM-CACHE
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+
+> Task :app:connectedDebugAndroidTest
+Running tests on devices: test(AVD) - 14
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1796010460463.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Contactoa_IA/Contactoa_IA/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 5m 5s
+677 actionable tasks: 421 executed, 256 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
