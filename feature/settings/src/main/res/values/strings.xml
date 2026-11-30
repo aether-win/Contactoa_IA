@@ -229,8 +229,8 @@
     <string name="mn_err_busy">Ya hay una consulta en curso. Espera a que termine.</string>
     <string name="sc_send">Envío de menús USSD</string>
     <string name="sc_send_app">Usar la app %1$s</string>
-    <string name="sc_send_app_on">Los menús (Tigo Money, saldo…) se entregan a %1$s, que los envía y muestra. En Samsung evita el aviso «Problema de conexión o código incorrecto de MMI».</string>
-    <string name="sc_send_app_off">Nexora envía los menús directamente. En algunos Samsung aparece además el aviso «Problema de conexión…»; si te pasa, activa esta opción.</string>
+    <string name="sc_send_app_on">Los menús (Tigo Money, saldo…) se entregan a %1$s, que puede pedir ser la app de teléfono predeterminada.</string>
+    <string name="sc_send_app_off">Nexora envía los menús directamente (recomendado). En algunos Samsung puede aparecer además el aviso «Problema de conexión…», aunque el menú funciona.</string>
     <string name="sc_log">Registro de envíos</string>
     <string name="sc_log_hint">Últimos códigos enviados, por dónde y qué contestó Android. Solo se guarda en este teléfono. Cópialo si quieres que se revise un fallo.</string>
     <string name="sc_log_empty">Todavía no se ha enviado ningún código.</string>

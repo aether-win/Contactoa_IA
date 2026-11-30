@@ -1,6 +1,6 @@
 # ADR-0020: Menús USSD a través de la app de Teléfono del fabricante (Samsung)
 
-**Estado:** aceptada · **Fecha:** 2026-11-29 · Complementa ADR-0019.
+**Estado:** aceptada, con el valor por defecto revisado · **Fecha:** 2026-11-29 · Complementa ADR-0019.
 
 ## Contexto
 En un Samsung con dos SIM Tigo, enviar `*555#` desde Nexora (Telecom, `placeCall` con la cuenta de la SIM) **sí** abre el menú de Tigo Money, pero a la vez aparece el aviso del sistema «Problema de conexión o código incorrecto de MMI». Desde la app Teléfono de Samsung no aparece el aviso.
@@ -32,3 +32,15 @@ En un Samsung con dos SIM Tigo, enviar `*555#` desde Nexora (Telecom, `placeCall
 ## Limitaciones
 - Con la entrega al marcador, Android no deja elegir la SIM: la app Teléfono usa su SIM predeterminada o pregunta.
 - Si la app Teléfono no acepta `ACTION_CALL`, hace falta una pulsación más.
+
+## Revisión (29-nov-2026, 21:40)
+En el Samsung, entregar el código al Teléfono de Samsung le obligaba a volver a ser la app predeterminada, y eso no es lo que quiere el titular. Por decisión suya:
+- Nexora vuelve a enviar los menús directamente (Telecom), como en ADR-0019, **en todos los equipos**.
+- La entrega al Teléfono del fabricante queda como opción, desactivada por defecto.
+- Se mantiene el registro de envíos.
+- El aviso «Problema de conexión…» que puede mostrar Samsung junto al menú es de su telefonía y Nexora no puede quitarlo con las vías públicas de Android.
+
+## Resultado de la prueba del titular (21:45)
+Probó `*555#` con la app Teléfono de Google y después con Nexora, y el aviso ya no apareció en ninguna de las dos. Se descarta que lo cause Nexora. Lo más probable es un fallo momentáneo de la red de Tigo o una sesión USSD anterior que seguía abierta (ADR-0019, causa 2).
+
+Google envía estos códigos con el mismo `TelecomManager.placeCall` que usa Nexora (código fuente de AOSP Dialer: `TelecomUtil.placeCall`).

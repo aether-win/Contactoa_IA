@@ -92,8 +92,8 @@ data class AppSettings(
      */
     val simOperators: Map<Int, String> = emptyMap(),
     /**
-     * Menús USSD (Tigo Money…) por la app de Teléfono del fabricante. null = automático: sí en
-     * Samsung, donde el envío desde otra app muestra además «Problema de conexión…» (ADR-0020).
+     * Menús USSD (Tigo Money…) por la app de Teléfono del fabricante. null/false = Nexora los
+     * envía directamente (por defecto, decisión del usuario); true solo si se activa a mano.
      */
     val ussdMenusViaSystemApp: Boolean? = null,
 ) {

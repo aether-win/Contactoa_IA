@@ -113,10 +113,10 @@ class PhoneViewModel(
     val recents: StateFlow<List<CallEntry>?> = callLog.observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Menús USSD por la app de Teléfono del fabricante (automático: sí en Samsung). */
+    /** Menús USSD por la app de Teléfono del fabricante: solo si el usuario lo activa (por defecto, Nexora). */
     val menusViaSystemApp: StateFlow<Boolean> = settings.settings
-        .map { it.ussdMenusViaSystemApp ?: android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true))
+        .map { it.ussdMenusViaSystemApp == true }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val directCall: StateFlow<Boolean> = settings.settings.map { it.directCall }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
