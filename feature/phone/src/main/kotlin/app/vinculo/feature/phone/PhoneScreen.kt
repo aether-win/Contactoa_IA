@@ -587,6 +587,7 @@ private fun Keypad(
     var bottomPx by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val rootMax = maxHeight
+    val rootWidth = maxWidth
     Column(Modifier.fillMaxSize()) {
         // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -693,6 +694,10 @@ private fun Keypad(
             '7' to "PQRS", '8' to "TUV", '9' to "WXYZ",
             '*' to "", '0' to "+", '#' to "",
         )
+        // Altura de las teclas adaptable: la de siempre (ancho/1,7) si cabe; en pantallas bajas se
+        // reduce para que la fila de «Códigos» y llamar nunca quede fuera de la pantalla.
+        val keyWidth = (rootWidth - 56.dp - 28.dp) / 3
+        val keyHeight = minOf(keyWidth / 1.7f, (rootMax - KEYPAD_FIXED_HEIGHT) / 4).coerceAtLeast(36.dp)
         Column(Modifier.padding(horizontal = 28.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             keys.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -702,7 +707,7 @@ private fun Keypad(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1.7f)
+                                .height(keyHeight)
                                 .clip(CircleShape)
                                 .combinedClickable(
                                     onClick = {
@@ -717,8 +722,9 @@ private fun Keypad(
                                 ),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Text(digit.toString(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
-                                if (letters.isNotEmpty()) {
+                                Text(digit.toString(), fontSize = if (keyHeight < 50.dp) 22.sp else 28.sp, fontWeight = FontWeight.Medium)
+                                // En teclas muy bajas se omiten las letras para que el número no se corte.
+                                if (letters.isNotEmpty() && keyHeight >= 54.dp) {
                                     Text(letters, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -790,6 +796,9 @@ private fun Keypad(
         }
     }
 }
+
+/** Alto fijo del marcador sin las teclas: número 64 + acciones 48 + márgenes 36 + fila de llamar 100. */
+private val KEYPAD_FIXED_HEIGHT = 248.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

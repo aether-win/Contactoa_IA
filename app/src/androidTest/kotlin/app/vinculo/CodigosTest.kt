@@ -223,7 +223,7 @@ class CodigosTest {
         val imei = CodeRunner.run(context, "*#06#", null)
         assertTrue(imei is CodeOutcome.Failed && imei.error == CodeError.Restricted)
         // Código mal formado: no se envía nada.
-        val invalido = CodeRunner.run(context, "*12#3#", null)
+        val invalido = CodeRunner.run(context, "*12a#", null)
         assertTrue(invalido is CodeOutcome.Failed && invalido.error in setOf(CodeError.Invalid, CodeError.MissingHash))
         val sinAlmohadilla = CodeRunner.run(context, "*594", null, UssdRoute.InApp)
         Log.i("NexoraDiagnostico", "*594 sin # -> $sinAlmohadilla")
