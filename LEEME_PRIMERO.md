@@ -10,6 +10,7 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 - **Tigo Money** (`*555#`) en favoritos.
 - **Marcador:** botón «Códigos» junto al de llamar y panel rediseñado.
 - **Mis números:** «Cambiar» arreglado, con edición validada por SIM y origen del número.
+- **Pruebas:** 136 JVM y 34/34 instrumentadas. Las pruebas con red real quedan pendientes.
 
 **29-nov-2026 (rama `codigos`, fusionada en `main`):**
 - **Códigos del operador** (ADR-0018):

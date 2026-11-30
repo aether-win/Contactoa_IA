@@ -226,7 +226,12 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 | `*555#` repetido al instante | `Busy`: no se duplicó |
 | `*#21#` | `HandedOff(Telecom)` |
 
-**Hallazgos de las pruebas (corregidos):** en pantallas bajas, el teclado de altura fija empujaba la fila de llamar fuera de la pantalla. Ahora la altura de las teclas se adapta y, si son muy bajas, se omiten las letras.
+**Hallazgos de las pruebas (corregidos):**
+- En pantallas bajas (o con la tarjeta «usar como app de teléfono» arriba), el teclado de altura fija empujaba la fila de «Códigos» y llamar fuera de la pantalla. Ahora la altura de las teclas se adapta (sin letras si son muy bajas). Si ni así cabe, el marcador se desplaza y empieza mostrando la parte de abajo.
+- En esas pantallas el panel quedaba de 140 dp. Ahora puede cubrir la fila de llamar mientras está abierto (se cierra al tocar fuera o al elegir).
+- El aviso USSD del sistema que abre un envío real se quedaba delante de la siguiente prueba. La prueba del motor ahora lo cierra.
+
+**Resultado final:** 136 pruebas JVM y 34/34 instrumentadas correctas en el emulador API 34.
 
 **No se pudo probar aquí:**
 - `*594#` y `*555#` con red Tigo real;
