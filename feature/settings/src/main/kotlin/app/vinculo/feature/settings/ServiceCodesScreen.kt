@@ -373,6 +373,7 @@ private fun CodeEditor(initial: ServiceCode, onSave: (ServiceCode) -> Unit, onDe
     var icon by remember { mutableStateOf(initial.icon) }
     var color by remember { mutableStateOf(initial.color) }
     var favorite by remember { mutableStateOf(initial.favorite) }
+    var inApp by remember { mutableStateOf(initial.inApp) }
     val analysis = MmiClassifier.analyze(code)
     val validCode = analysis.kind in setOf(CodeKind.Ussd, CodeKind.Supplementary, CodeKind.ShortNumber, CodeKind.DialerSecret, CodeKind.DeviceInfo, CodeKind.PhoneNumber)
     val canSave = name.isNotBlank() && validCode
@@ -443,6 +444,20 @@ private fun CodeEditor(initial: ServiceCode, onSave: (ServiceCode) -> Unit, onDe
                 Text(stringResource(R.string.sc_favorite), modifier = Modifier.weight(1f))
                 Switch(checked = favorite, onCheckedChange = { favorite = it })
             }
+            // Solo para USSD: pedir la respuesta con la API (un único mensaje) o usar el sistema.
+            if (analysis.kind == CodeKind.Ussd) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.sc_in_app))
+                        Text(
+                            stringResource(if (inApp) R.string.sc_in_app_on else R.string.sc_in_app_off),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = inApp, onCheckedChange = { inApp = it }, modifier = Modifier.testTag("editor_en_app"))
+                }
+            }
             if (initial.builtIn && initial.source.isNotBlank()) {
                 Text(stringResource(R.string.sc_source, initial.source), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -460,6 +475,7 @@ private fun CodeEditor(initial: ServiceCode, onSave: (ServiceCode) -> Unit, onDe
                             initial.copy(
                                 name = name.trim(), code = analysis.code, description = description.trim(), category = category,
                                 icon = icon, color = color, favorite = favorite,
+                                inApp = inApp && analysis.kind == CodeKind.Ussd,
                             ),
                         )
                     },

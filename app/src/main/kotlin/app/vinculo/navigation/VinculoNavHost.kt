@@ -283,7 +283,7 @@ fun VinculoNavHost(
                     dialRequest = dialRequest,
                     onDialRequestHandled = { dialRequest = null },
                     onManageCodes = { nav.navigate(Routes.SERVICE_CODES) },
-                    onSaveSimNumber = { slot, number -> scope.launch { container.settingsRepository.setSimNumber(slot, number) } },
+                    onSaveSimNumber = { slot, number -> scope.launch { container.settingsRepository.setSimNumber(slot, number, app.vinculo.core.model.NumberOrigin.Operator) } },
                 )
             }
 

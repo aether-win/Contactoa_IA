@@ -56,7 +56,7 @@
     <string name="cr_copy">Copiar</string>
     <string name="cr_close">Cerrar</string>
     <string name="cr_retry">Reintentar</string>
-    <string name="cr_try_system">Probar con el diálogo del sistema</string>
+    <string name="cr_try_system">Abrir con el diálogo del sistema</string>
     <string name="cr_open_system_dialer">Abrir en el marcador del sistema</string>
     <string name="cr_no_system_dialer">No hay otro marcador en este teléfono</string>
     <string name="cr_save_number">Guardar %1$s como número de la SIM %2$d</string>
@@ -75,8 +75,8 @@
     <string name="cr_e_no_sim_text">Inserta una SIM o activa una eSIM para enviar códigos al operador.</string>
     <string name="cr_e_sim_not_ready">La SIM no está lista</string>
     <string name="cr_e_sim_not_ready_text">La SIM está bloqueada (PIN) o todavía se está activando. Prueba en unos segundos o con la otra SIM.</string>
-    <string name="cr_e_rejected">El operador no lo aceptó</string>
-    <string name="cr_e_rejected_text">La red devolvió un error. Puede que el código no exista para tu operador, que esté en otra SIM o que haya un fallo de conexión.</string>
+    <string name="cr_e_rejected">Android no entregó la respuesta</string>
+    <string name="cr_e_rejected_text">Android indica un fallo sin dar el motivo. Lo más habitual: el operador contestó con un menú (Android no entrega los menús a las apps) o seguía abierta otra consulta USSD. También puede ser que la red no lo aceptara. El diálogo del sistema sí muestra y continúa los menús.</string>
     <string name="cr_e_unavailable">Servicio no disponible</string>
     <string name="cr_e_unavailable_text">Sin cobertura, en modo avión o el operador no ofrece este servicio ahora.</string>
     <string name="cr_e_not_confirmed">Sin confirmación</string>
@@ -87,4 +87,13 @@
     <string name="cr_e_not_dialer_text">Los códigos del sistema (*#*#…#*#*) solo los puede enviar la app de teléfono predeterminada.</string>
     <string name="cr_e_failed">No se pudo enviar</string>
     <string name="cr_e_failed_text">Android rechazó el envío. Prueba de nuevo o ábrelo en el marcador del sistema.</string>
+    <string name="cr_wait">espera %1$d s</string>
+    <string name="cr_e_radio_off">Sin señal de radio</string>
+    <string name="cr_e_radio_off_text">El modo avión está activado o la radio de esta SIM está apagada. No se envió nada.</string>
+    <string name="cr_e_busy">Ya se está enviando</string>
+    <string name="cr_e_busy_text">Hay un código en curso o acabas de enviar el mismo. Para no duplicar la solicitud no se envió otra vez.</string>
+    <string name="cr_e_choose_sim">Elige la SIM</string>
+    <string name="cr_e_choose_sim_text">Hay dos SIM y ninguna es la predeterminada para llamadas. Elige una en el panel «Códigos».</string>
+    <string name="cr_handed_toast">Enviado por la SIM %1$d. Android mostrará la respuesta del operador.</string>
+    <string name="cr_handed_toast_default">Enviado. Android mostrará la respuesta del operador.</string>
 </resources>

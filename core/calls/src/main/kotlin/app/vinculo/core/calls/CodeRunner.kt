@@ -1,5 +1,13 @@
 package app.vinculo.core.calls
 
+import java.util.concurrent.atomic.AtomicBoolean
+import app.vinculo.core.model.UssdRoute
+import app.vinculo.core.model.CodeRouting
+import app.vinculo.core.model.CodePath
+import android.telecom.PhoneAccount
+import android.telephony.ServiceState
+import android.provider.Settings
+import android.os.SystemClock
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ComponentName
@@ -39,8 +47,19 @@ enum class CodeMethod {
 
 /** Errores que se pueden diagnosticar. */
 enum class CodeError {
-    Invalid, MissingHash, TooLong, NoPermission, NoSim, SimNotReady, OperatorRejected, ServiceUnavailable,
-    NotConfirmed, Restricted, NotDefaultDialer, ExecutionFailed,
+    Invalid, MissingHash, TooLong, NoPermission, NoSim, SimNotReady,
+    /**
+     * La API USSD devolvió USSD_RETURN_FAILURE. Android no da el motivo: puede ser un menú del
+     * operador (la API los informa como fallo), otra sesión USSD aún abierta, o un rechazo real.
+     */
+    UssdFailed,
+    ServiceUnavailable, NotConfirmed, Restricted, NotDefaultDialer, ExecutionFailed,
+    /** Modo avión o radio apagada: no se envía nada. */
+    RadioOff,
+    /** Ya hay un código en curso o se acaba de enviar el mismo: no se duplica. */
+    Busy,
+    /** Hay varias SIM y no se sabe por cuál enviarlo. */
+    ChooseSim,
 }
 
 sealed interface CodeOutcome {
@@ -64,14 +83,26 @@ sealed interface CodeOutcome {
  */
 object CodeRunner {
     private const val USSD_TIMEOUT_MS = 35_000L
+    /** Mismo código otra vez antes de este tiempo = doble pulsación: no se envía dos veces. */
+    private const val DUPLICATE_WINDOW_MS = 3_000L
 
-    /** [sim] null = la SIM predeterminada de Android para llamadas/USSD. */
-    suspend fun run(context: Context, input: String, sim: SimLine?, forceSystemDialog: Boolean = false): CodeOutcome {
+    private val inFlight = AtomicBoolean(false)
+    @Volatile private var lastSent: Pair<String, Long>? = null
+
+    /** Momento del último USSD_RETURN_FAILURE (para que la interfaz espere antes de reintentar). */
+    @Volatile var lastUssdFailureAt: Long = 0L
+        private set
+
+    /**
+     * Envía [input] por [sim] (null = la única SIM, o la predeterminada de voz).
+     * [route] decide los USSD: [UssdRoute.InApp] solo para códigos de respuesta única.
+     */
+    suspend fun run(context: Context, input: String, sim: SimLine?, route: UssdRoute = UssdRoute.System): CodeOutcome {
         val app = context.applicationContext
         val analysis = MmiClassifier.analyze(input)
         val code = analysis.code
-        when (analysis.kind) {
-            CodeKind.Invalid -> return CodeOutcome.Failed(
+        when (CodeRouting.pathFor(analysis.kind, route)) {
+            CodePath.Invalid -> return CodeOutcome.Failed(
                 when (analysis.problem) {
                     CodeProblem.MissingHash -> CodeError.MissingHash
                     CodeProblem.TooLong -> CodeError.TooLong
@@ -79,8 +110,7 @@ object CodeRunner {
                 },
                 canOpenSystemDialer = false, sim = sim,
             )
-            CodeKind.Empty -> return CodeOutcome.Failed(CodeError.Invalid, false, sim)
-            CodeKind.DeviceInfo -> return CodeOutcome.Failed(CodeError.Restricted, canOpenSystemDialer = hasSystemDialer(app), sim = sim)
+            CodePath.SystemDialerOnly -> return CodeOutcome.Failed(CodeError.Restricted, canOpenSystemDialer = hasSystemDialer(app), sim = sim)
             else -> Unit
         }
         if (ContextCompat.checkSelfPermission(app, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
@@ -88,21 +118,49 @@ object CodeRunner {
         }
         if (analysis.kind == CodeKind.DialerSecret) return secret(app, code, sim)
 
-        val sims = SimCards.lines(app)
-        if (SimCards.canReadSims(app) && sims.isEmpty()) return CodeOutcome.Failed(CodeError.NoSim, false, sim)
-        if (sim != null && !sim.ready) return CodeOutcome.Failed(CodeError.SimNotReady, false, sim)
-
-        return when (analysis.kind) {
-            CodeKind.Ussd -> if (forceSystemDialog) viaTelecom(app, code, sim) else ussd(app, code, sim)
-            CodeKind.Supplementary, CodeKind.ShortNumber, CodeKind.PhoneNumber -> viaTelecom(app, code, sim)
-            else -> CodeOutcome.Failed(CodeError.Invalid, false, sim)
+        val lines = SimCards.lines(app)
+        if (SimCards.canReadSims(app) && lines.isEmpty()) return CodeOutcome.Failed(CodeError.NoSim, false, sim)
+        // SIM explícita; si no, la única; si hay dos, la predeterminada de voz o se pide elegir.
+        val target = sim ?: lines.singleOrNull() ?: run {
+            val voice = SubscriptionManager.getDefaultVoiceSubscriptionId()
+            lines.firstOrNull { it.subscriptionId == voice }
         }
+        if (target == null && lines.size > 1) return CodeOutcome.Failed(CodeError.ChooseSim, false, null)
+        if (target != null && !target.ready) return CodeOutcome.Failed(CodeError.SimNotReady, false, target)
+        if (radioOff(app, target)) return CodeOutcome.Failed(CodeError.RadioOff, false, target)
+
+        // Sin duplicados: una petición a la vez y nunca el mismo código dos veces seguidas.
+        val now = SystemClock.elapsedRealtime()
+        lastSent?.let { (last, at) -> if (last == code && now - at < DUPLICATE_WINDOW_MS) return CodeOutcome.Failed(CodeError.Busy, false, target) }
+        if (!inFlight.compareAndSet(false, true)) return CodeOutcome.Failed(CodeError.Busy, false, target)
+        lastSent = code to now
+        try {
+            return when (CodeRouting.pathFor(analysis.kind, route)) {
+                CodePath.UssdApi -> ussd(app, code, target)
+                CodePath.Telecom -> viaTelecom(app, code, target)
+                else -> CodeOutcome.Failed(CodeError.Invalid, false, target)
+            }
+        } finally {
+            inFlight.set(false)
+        }
+    }
+
+    /** Modo avión o radio de la SIM apagada (estado POWER_OFF). Ante la duda, no bloquea. */
+    @SuppressLint("MissingPermission")
+    private fun radioOff(context: Context, sim: SimLine?): Boolean {
+        val airplane = runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1 }.getOrDefault(false)
+        if (airplane) return true
+        val base = context.getSystemService(TelephonyManager::class.java) ?: return false
+        val tm = sim?.let { runCatching { base.createForSubscriptionId(it.subscriptionId) }.getOrNull() } ?: base
+        val state = runCatching { tm.serviceState?.state }.getOrNull() ?: return false
+        return state == ServiceState.STATE_POWER_OFF
     }
 
     @SuppressLint("MissingPermission")
     private suspend fun ussd(context: Context, code: String, sim: SimLine?): CodeOutcome {
         val base = context.getSystemService(TelephonyManager::class.java)
             ?: return CodeOutcome.Failed(CodeError.ExecutionFailed, hasSystemDialer(context), sim)
+        // Siempre por la suscripción de la SIM elegida: sin ella, Android usa la predeterminada.
         val subId = sim?.subscriptionId ?: SubscriptionManager.getDefaultVoiceSubscriptionId()
         val telephony = if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
             runCatching { base.createForSubscriptionId(subId) }.getOrDefault(base)
@@ -116,7 +174,12 @@ object CodeRunner {
                     }
 
                     override fun onReceiveUssdResponseFailed(t: TelephonyManager, request: String, failureCode: Int) {
-                        val error = if (failureCode == TelephonyManager.USSD_ERROR_SERVICE_UNAVAIL) CodeError.ServiceUnavailable else CodeError.OperatorRejected
+                        val error = if (failureCode == TelephonyManager.USSD_ERROR_SERVICE_UNAVAIL) {
+                            CodeError.ServiceUnavailable
+                        } else {
+                            lastUssdFailureAt = SystemClock.elapsedRealtime()
+                            CodeError.UssdFailed
+                        }
                         if (cont.isActive) cont.resume(CodeOutcome.Failed(error, hasSystemDialer(context), sim))
                     }
                 }
@@ -168,8 +231,12 @@ object CodeRunner {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && telephony != null) {
             handles.firstOrNull { h -> runCatching { telephony.getSubscriptionId(h) }.getOrNull() == sim.subscriptionId }?.let { return it }
         }
-        // Antes de Android 11: el id de la cuenta suele ser el id de suscripción o el ICCID.
-        return handles.firstOrNull { it.id == sim.subscriptionId.toString() } ?: handles.getOrNull(sim.slot)
+        // Antes de Android 11: el id de la cuenta suele ser el id de suscripción o el ICCID. En el
+        // último recurso solo cuentan las cuentas de SIM (no SIP ni apps de VoIP).
+        val simHandles = handles.filter { h ->
+            runCatching { telecom.getPhoneAccount(h)?.hasCapabilities(PhoneAccount.CAPABILITY_SIM_SUBSCRIPTION) }.getOrNull() == true
+        }
+        return handles.firstOrNull { it.id == sim.subscriptionId.toString() } ?: simHandles.getOrNull(sim.slot)
     }
 
     // ------------------------------------------------------------------ marcador del sistema

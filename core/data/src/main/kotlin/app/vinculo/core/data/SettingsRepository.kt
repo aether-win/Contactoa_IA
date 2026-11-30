@@ -84,6 +84,8 @@ data class AppSettings(
 
     /** Números propios escritos a mano por ranura de SIM («0» = SIM 1, «1» = SIM 2). */
     val simNumbers: Map<Int, String> = emptyMap(),
+    /** Origen de cada número guardado (a mano o confirmado del operador). Sin entrada = a mano. */
+    val simNumberOrigins: Map<Int, app.vinculo.core.model.NumberOrigin> = emptyMap(),
     /**
      * Operador elegido a mano por ranura (clave de OperatorRegistry) cuando la detección
      * automática falla. Sin entrada = automático.
@@ -133,6 +135,13 @@ class SettingsRepository(context: Context) {
             otpOtherApps = p[KEY_OTP_OTHERS] ?: true,
             simNumbers = buildMap {
                 for (slot in 0..3) p[stringPreferencesKey("numero_sim_$slot")]?.takeIf(String::isNotBlank)?.let { put(slot, it) }
+            },
+            simNumberOrigins = buildMap {
+                for (slot in 0..3) {
+                    p[stringPreferencesKey("origen_numero_sim_$slot")]
+                        ?.let { runCatching { app.vinculo.core.model.NumberOrigin.valueOf(it) }.getOrNull() }
+                        ?.let { put(slot, it) }
+                }
             },
             simOperators = buildMap {
                 for (slot in 0..3) p[stringPreferencesKey("operador_sim_$slot")]?.takeIf(String::isNotBlank)?.let { put(slot, it) }
@@ -202,10 +211,17 @@ class SettingsRepository(context: Context) {
     }
 
     /** Número de la SIM de la ranura [slot] (0 = SIM 1) escrito a mano; vacío lo borra. */
-    suspend fun setSimNumber(slot: Int, number: String) {
+    suspend fun setSimNumber(slot: Int, number: String, origin: app.vinculo.core.model.NumberOrigin = app.vinculo.core.model.NumberOrigin.Manual) {
         store.edit { p ->
             val key = stringPreferencesKey("numero_sim_$slot")
-            if (number.isBlank()) p.remove(key) else p[key] = number.trim()
+            val originKey = stringPreferencesKey("origen_numero_sim_$slot")
+            if (number.isBlank()) {
+                p.remove(key)
+                p.remove(originKey)
+            } else {
+                p[key] = number.trim()
+                p[originKey] = origin.name
+            }
         }
     }
 

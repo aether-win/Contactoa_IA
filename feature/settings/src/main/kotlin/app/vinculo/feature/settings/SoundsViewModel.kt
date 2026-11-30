@@ -66,7 +66,8 @@ class SoundsViewModel(
     fun setProximity(on: Boolean) = viewModelScope.launch { settings.setProximitySensor(on) }
     fun setAnimations(on: Boolean) = viewModelScope.launch { settings.setCallAnimations(on) }
     fun setQuickReplies(list: List<String>) = viewModelScope.launch { settings.setCallQuickReplies(list) }
-    fun setSimNumber(slot: Int, number: String) = viewModelScope.launch { settings.setSimNumber(slot, number) }
+    fun setSimNumber(slot: Int, number: String, origin: app.vinculo.core.model.NumberOrigin = app.vinculo.core.model.NumberOrigin.Manual) =
+        viewModelScope.launch { settings.setSimNumber(slot, number, origin) }
 
     fun choose(kind: ToneKind, uri: String) = viewModelScope.launch {
         if (kind == ToneKind.Call) settings.setCallRingtone(uri) else settings.setMessageTone(uri)
