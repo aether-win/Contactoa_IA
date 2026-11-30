@@ -212,17 +212,20 @@ class CodigosTest {
         assertEquals(1, ajustes)
     }
 
-    /** Con el rol de SMS: un mensaje sin leer queda leído y el proveedor lo confirma. Sin rol: no se toca. */
+    /**
+     * «Marcar todos como leídos» con el proveedor real. Sin el rol de SMS, Android no deja escribir:
+     * el resultado debe decirlo y no tocar nada. Con el rol (si el dispositivo ya lo tiene) se
+     * inserta un SMS sin leer y se comprueba que queda leído. El rol no se concede aquí: hacerlo
+     * desde la consola reinicia el proceso de la app y corta la ejecución de las pruebas.
+     */
     @Test
     fun marcarTodosComoLeidosReal() = runBlocking {
-        val pkg = context.packageName
-        val ui = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation
-        val teniaRol = SmsRole.isHeld(context)
-        ui.executeShellCommand("cmd role add-role-holder android.app.role.SMS $pkg").close()
-        val limite = System.currentTimeMillis() + 8_000
-        while (!SmsRole.isHeld(context) && System.currentTimeMillis() < limite) Thread.sleep(250)
-        assumeTrue("no se pudo hacer a Nexora app de SMS en este dispositivo", SmsRole.isHeld(context))
-
+        if (!SmsRole.isHeld(context)) {
+            val r = container.messaging.repository.markAllRead()
+            Log.i("NexoraDiagnostico", "Marcar todos sin rol de SMS -> $r")
+            assertEquals(MarkAllReadResult.NeedsDefaultSmsApp, r)
+            return@runBlocking
+        }
         val valores = ContentValues().apply {
             put(Telephony.Sms.ADDRESS, "+50499887766")
             put(Telephony.Sms.BODY, "Prueba sin leer")
@@ -234,16 +237,15 @@ class CodigosTest {
         assumeTrue("el proveedor de SMS no aceptó el mensaje de prueba", uri != null)
         try {
             val r = container.messaging.repository.markAllRead()
+            Log.i("NexoraDiagnostico", "Marcar todos con rol de SMS -> $r")
             assertTrue("resultado: $r", r is MarkAllReadResult.Done)
             context.contentResolver.query(uri!!, arrayOf(Telephony.Sms.READ), null, null, null)!!.use { c ->
                 assertTrue(c.moveToFirst())
                 assertEquals(1, c.getInt(0))
             }
-            // Segunda vez: no queda nada sin leer.
             assertEquals(MarkAllReadResult.NothingUnread, container.messaging.repository.markAllRead())
         } finally {
             context.contentResolver.delete(uri!!, null, null)
-            if (!teniaRol) ui.executeShellCommand("cmd role remove-role-holder android.app.role.SMS $pkg").close()
         }
     }
 }
