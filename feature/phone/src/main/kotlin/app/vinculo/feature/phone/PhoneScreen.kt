@@ -225,7 +225,7 @@ fun PhoneRoute(
         }
     }
 
-    val call: (String) -> Unit = { number ->
+    val call: (String) -> Unit = call@{ number ->
         if (MmiClassifier.isCode(number)) {
             sendCode(number)
             return@call

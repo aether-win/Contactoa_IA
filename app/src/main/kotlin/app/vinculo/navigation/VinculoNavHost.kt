@@ -90,6 +90,8 @@ import app.vinculo.feature.phone.PhoneViewModel
 import app.vinculo.feature.settings.CallSettingsRoute
 import app.vinculo.feature.settings.DuplicatesRoute
 import app.vinculo.feature.settings.MyNumbersRoute
+import app.vinculo.feature.settings.ServiceCodesRoute
+import app.vinculo.feature.settings.ServiceCodesViewModel
 import app.vinculo.feature.settings.SoundsViewModel
 import app.vinculo.feature.settings.TonePickerRoute
 import app.vinculo.core.data.ToneKind
@@ -433,6 +435,7 @@ fun VinculoNavHost(
                     onBack = { nav.popBackStack() },
                     onOpenTone = { nav.navigate(Routes.tone(it)) },
                     onOpenMyNumbers = { nav.navigate(Routes.MY_NUMBERS) },
+                    onOpenServiceCodes = { nav.navigate(Routes.SERVICE_CODES) },
                 )
             }
             composable(Routes.TONE, arguments = listOf(navArgument("tipo") { type = NavType.StringType })) { entry ->
@@ -443,6 +446,12 @@ fun VinculoNavHost(
             composable(Routes.MY_NUMBERS) {
                 val vm: SoundsViewModel = viewModel(factory = viewModelFactory { initializer { SoundsViewModel(container.settingsRepository, container.tones) } })
                 MyNumbersRoute(vm, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.SERVICE_CODES) {
+                val vm: ServiceCodesViewModel = viewModel(factory = viewModelFactory {
+                    initializer { ServiceCodesViewModel(app.vinculo.core.data.ServiceCodeStore.get(context), container.settingsRepository, app.vinculo.core.data.SimCards.observe(context)) }
+                })
+                ServiceCodesRoute(vm, onBack = { nav.popBackStack() })
             }
 
             // ------------------------------------------------------------ Ajustes
@@ -459,6 +468,7 @@ fun VinculoNavHost(
                     onOpenCallSettings = { nav.navigate(Routes.CALL_SETTINGS) },
                     onOpenMessageTone = { nav.navigate(Routes.tone(ToneKind.Message)) },
                     onOpenMyNumbers = { nav.navigate(Routes.MY_NUMBERS) },
+                    onOpenServiceCodes = { nav.navigate(Routes.SERVICE_CODES) },
                     importUri = entry.string("importar")?.let(Uri::parse),
                 )
             }

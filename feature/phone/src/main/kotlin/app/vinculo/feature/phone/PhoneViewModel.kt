@@ -71,8 +71,13 @@ class PhoneViewModel(
     val codesPanel: StateFlow<CodesPanelState> = combine(sims, settings.settings, codes) { lines, s, all ->
         CodesPanelState(
             sims = lines.map { line ->
-                val manual = s.simOperators[line.slot]?.let(OperatorRegistry::byKey)
-                SimCodes(line, manual ?: line.operator, manual != null)
+                // «ninguno» = el usuario eligió no usar biblioteca de operador para esta SIM.
+                val chosen = s.simOperators[line.slot]
+                val manual = chosen?.let(OperatorRegistry::byKey)
+                when {
+                    chosen == "ninguno" -> SimCodes(line, null, true)
+                    else -> SimCodes(line, manual ?: line.operator, manual != null)
+                }
             },
             codes = all,
         )

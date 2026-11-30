@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.SensorOccupied
+import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -93,6 +94,7 @@ fun CallSettingsRoute(
     onBack: () -> Unit,
     onOpenTone: (ToneKind) -> Unit,
     onOpenMyNumbers: () -> Unit,
+    onOpenServiceCodes: () -> Unit = {},
 ) {
     val s by viewModel.appSettings.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -214,6 +216,7 @@ fun CallSettingsRoute(
             item {
                 SectionCard(stringResource(R.string.cs_phone)) {
                     SettingRow(Icons.Rounded.SimCard, stringResource(R.string.mn_title), stringResource(R.string.mn_hint), onOpenMyNumbers)
+                    SettingRow(Icons.Rounded.Dialpad, stringResource(R.string.sc_title), stringResource(R.string.sc_hint), onOpenServiceCodes)
                     SettingRow(
                         Icons.Rounded.PhoneAndroid,
                         stringResource(R.string.cs_default_app),

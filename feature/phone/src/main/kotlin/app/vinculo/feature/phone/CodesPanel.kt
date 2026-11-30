@@ -125,7 +125,7 @@ internal fun CodesPanel(
                     }
                 }
             }
-            if (current != null && current.operator == null) {
+            if (current != null && current.operator == null && !current.manual) {
                 Text(
                     stringResource(R.string.cp_unknown_operator),
                     style = MaterialTheme.typography.bodySmall,
