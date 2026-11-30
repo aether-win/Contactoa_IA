@@ -807,7 +807,7 @@ private fun Keypad(
 /** Alto fijo del marcador sin las teclas: número 64 + acciones 48 + márgenes 36 + fila de llamar 100. */
 private val KEYPAD_FIXED_HEIGHT = 248.dp
 /** Cuatro filas de teclas al mínimo (36 dp) con su separación. */
-private val MIN_KEYS_HEIGHT = 4 * 36.dp + 24.dp
+private val MIN_KEYS_HEIGHT = 36.dp * 4 + 24.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
