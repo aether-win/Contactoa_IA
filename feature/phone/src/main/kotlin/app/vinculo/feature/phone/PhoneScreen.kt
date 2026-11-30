@@ -776,7 +776,10 @@ private fun Keypad(
         }
     }
     // El panel se despliega hacia arriba justo encima de la fila de «Códigos» y llamar.
-    val panelBottom = with(density) { bottomPx.toDp() }
+    // En pantallas muy bajas, si encima de la fila no caben ni 200 dp, el panel puede cubrirla
+    // (se cierra al tocar fuera o al elegir, y la fila vuelve a quedar libre).
+    val rowHeight = with(density) { bottomPx.toDp() }
+    val panelBottom = if (rootMax - rowHeight < 212.dp) 0.dp else rowHeight
     // Hasta el 62 % del marcador (o 240 dp en pantallas bajas), sin pasar del espacio libre.
     val panelMax = (rootMax - panelBottom - 12.dp).coerceAtMost(maxOf(rootMax * 0.62f, 240.dp)).coerceAtLeast(0.dp)
     // Tocar fuera del panel (también sobre el teclado) solo lo cierra, sin marcar ninguna tecla.
