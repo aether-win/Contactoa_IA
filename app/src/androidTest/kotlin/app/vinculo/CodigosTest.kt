@@ -264,6 +264,7 @@ class CodigosTest {
     }
 
     private fun comprobarPosicion() {
+        compose.waitForIdle()
         val codigos = compose.onNodeWithTag("boton_codigos").assertIsDisplayed().getUnclippedBoundsInRoot()
         val llamar = compose.onNodeWithTag("boton_llamar").assertIsDisplayed().getUnclippedBoundsInRoot()
         val cero = compose.onNode(hasText("0") and hasClickAction()).getUnclippedBoundsInRoot()

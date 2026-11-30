@@ -1,5 +1,7 @@
 package app.vinculo.feature.phone
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.slideInVertically
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -588,9 +590,14 @@ private fun Keypad(
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val rootMax = maxHeight
     val rootWidth = maxWidth
-    Column(Modifier.fillMaxSize()) {
+    // Respaldo para pantallas muy bajas (o con avisos arriba): si ni con las teclas al mínimo
+    // cabe el marcador, se desplaza y empieza mostrando la parte de abajo (teclado y llamar).
+    val scrollable = rootMax < KEYPAD_FIXED_HEIGHT + MIN_KEYS_HEIGHT
+    val scroll = rememberScrollState()
+    LaunchedEffect(scrollable, scroll.maxValue) { if (scrollable) scroll.scrollTo(scroll.maxValue) }
+    Column(Modifier.fillMaxSize().then(if (scrollable) Modifier.verticalScroll(scroll) else Modifier)) {
         // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        if (!scrollable) Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp)) {
             itemsIndexed(state.matches, key = { _, c -> c.id }) { index, c ->
                 Column(
@@ -799,6 +806,8 @@ private fun Keypad(
 
 /** Alto fijo del marcador sin las teclas: número 64 + acciones 48 + márgenes 36 + fila de llamar 100. */
 private val KEYPAD_FIXED_HEIGHT = 248.dp
+/** Cuatro filas de teclas al mínimo (36 dp) con su separación. */
+private val MIN_KEYS_HEIGHT = 4 * 36.dp + 24.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

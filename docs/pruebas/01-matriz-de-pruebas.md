@@ -190,3 +190,47 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 - cambio de SIM en caliente;
 - «Detectar con `*594#`» en Mis números;
 - «Marcar todos como leídos» siendo la app de SMS predeterminada.
+
+## 8. Corrección MMI/USSD, Tigo Money y Mis números (ADR-0019)
+
+**Tipos de prueba:**
+- *Código (JVM)*: lógica pura, sin Android.
+- *Instrumentada*: emulador API 34, interfaz real y APIs reales de Android, pero sin operador.
+- *Real de telefonía*: teléfono con SIM. **No se pudo hacer**: no hay dispositivo ni SIM en el entorno.
+
+**JVM (`CodeRoutingTest`, 6 pruebas):**
+- Tigo Money es favorito, de la biblioteca Tigo, con icono de dinero, y va por el sistema;
+- solo `*594#`, `#594#` y `*129#` van por la API; `#123#` y los códigos desconocidos van por el sistema;
+- camino según el tipo de código;
+- los guardados antiguos (12 campos) toman el modo de su versión integrada y reciben Tigo Money al fusionar;
+- prioridad de lo guardado sobre lo que lee la SIM, con aviso si no coinciden;
+- validación de números hondureños e internacionales.
+
+**Instrumentadas nuevas (`CodigosTest`):**
+
+| Prueba | Qué comprueba |
+|---|---|
+| `tigoMoneyEnFavoritos` | Con una SIM Tigo, Tigo Money sale en Favoritos. Al tocarlo se escribe `*555#`, el panel se cierra y no se envía nada. |
+| `botonCodigosJuntoAlDeLlamar` | «Códigos» queda a la izquierda del de llamar, en la misma fila, debajo del teclado y bajo la columna del `*`. El de llamar sigue centrado bajo el 0. |
+| `botonCodigosEnPantallaPequena` | Lo mismo en 320×568 dp; el panel se abre con al menos 150 dp de alto. |
+| `misNumerosCambiarConDosSim` | En 320 dp de ancho, «Cambiar» está en horizontal (una línea). Edita la SIM 2 sin tocar la SIM 1, rechaza un número corto, guarda en E.164, acepta un número de España en la SIM 1 y cada SIM conserva el suyo. |
+| `numerosPorSimPersisten` | El número y su origen de cada SIM se guardan por separado en disco, y borrar uno no afecta al otro. |
+| `motorUssdRegistraElResultadoReal` | Envía con el motor real (resultados abajo). Repetir `*555#` al instante no se reenvía (`Busy`); `*#06#` está restringido; un código con letras no se envía. |
+
+**Resultado del motor en el emulador** (módem simulado, sin operador):
+
+| Código | Resultado |
+|---|---|
+| `*594#` por la API | `NotConfirmed`: no hubo respuesta en 35 s y no se dio por hecho |
+| `*555#` por el sistema | `HandedOff(Telecom)` por la SIM 1 |
+| `*555#` repetido al instante | `Busy`: no se duplicó |
+| `*#21#` | `HandedOff(Telecom)` |
+
+**Hallazgos de las pruebas (corregidos):** en pantallas bajas, el teclado de altura fija empujaba la fila de llamar fuera de la pantalla. Ahora la altura de las teclas se adapta y, si son muy bajas, se omiten las letras.
+
+**No se pudo probar aquí:**
+- `*594#` y `*555#` con red Tigo real;
+- dos SIM físicas;
+- Samsung con VoLTE;
+- modo avión;
+- quitar permisos en ejecución: al revocarlos Android reinicia la app y corta las pruebas.
