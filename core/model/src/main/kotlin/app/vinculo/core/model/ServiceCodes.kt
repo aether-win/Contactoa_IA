@@ -31,6 +31,12 @@ data class ServiceCode(
     val hidden: Boolean = false,
     val builtIn: Boolean = false,
     val source: String = "",
+    /**
+     * true = el operador contesta con un único mensaje (p. ej. «Tu número es…») y Nexora puede
+     * pedirlo con la API USSD y mostrarlo. false (por defecto) = se envía por el sistema, que
+     * es el único que puede mostrar y continuar menús interactivos (ADR-0019).
+     */
+    val inApp: Boolean = false,
 )
 
 /** Operador móvil identificado. [library] = biblioteca de códigos (null si no hay). */
@@ -102,22 +108,25 @@ object OperatorRegistry {
 object BuiltInCodes {
     private fun c(
         id: String, lib: String, cat: CodeCategory, name: String, desc: String, code: String,
-        icon: CodeIcon, color: CodeColor, src: String, fav: Boolean = false,
-    ) = ServiceCode(id, lib, cat, name, desc, code, icon, color, favorite = fav, builtIn = true, source = src)
+        icon: CodeIcon, color: CodeColor, src: String, fav: Boolean = false, inApp: Boolean = false,
+    ) = ServiceCode(id, lib, cat, name, desc, code, icon, color, favorite = fav, builtIn = true, source = src, inApp = inApp)
 
     val all: List<ServiceCode> = listOf(
         // Tigo Honduras
         c("tigo_numero", OperatorRegistry.TIGO_HN, CodeCategory.Number, "Mi número", "Muestra el número de esta SIM", "*594#",
-            CodeIcon.Number, CodeColor.Indigo, "tunota.com (2025), phonetravelwiz.com", fav = true),
+            CodeIcon.Number, CodeColor.Indigo, "tunota.com (2025), phonetravelwiz.com", fav = true, inApp = true),
         c("tigo_numero_alt", OperatorRegistry.TIGO_HN, CodeCategory.Number, "Mi número (alternativo)", "Otra forma de consultar el número", "#594#",
-            CodeIcon.Number, CodeColor.Lavender, "phonetravelwiz.com"),
+            CodeIcon.Number, CodeColor.Lavender, "phonetravelwiz.com", inApp = true),
+        // Menú USSD interactivo de la billetera: siempre por el sistema (se responde con opciones).
+        c("tigo_money", OperatorRegistry.TIGO_HN, CodeCategory.Finance, "Tigo Money", "Menú de tu billetera Tigo Money", "*555#",
+            CodeIcon.Money, CodeColor.Teal, "ayuda.tigo.com.hn (Centro de ayuda de Tigo Honduras)", fav = true),
         c("tigo_saldo", OperatorRegistry.TIGO_HN, CodeCategory.Balance, "Saldo", "Consulta el saldo de la línea", "#123#",
             CodeIcon.Balance, CodeColor.Green, "ding.com, bossrevolution.com", fav = true),
         c("tigo_atencion", OperatorRegistry.TIGO_HN, CodeCategory.Support, "Atención al cliente", "Llama al servicio al cliente de Tigo", "*611",
             CodeIcon.Support, CodeColor.Teal, "ding.com, bossrevolution.com, tunota.com"),
         // Claro Honduras
         c("claro_numero", OperatorRegistry.CLARO_HN, CodeCategory.Number, "Mi número", "Muestra el número de esta SIM", "*129#",
-            CodeIcon.Number, CodeColor.Indigo, "tunota.com (2025)", fav = true),
+            CodeIcon.Number, CodeColor.Indigo, "tunota.com (2025)", fav = true, inApp = true),
         c("claro_saldo", OperatorRegistry.CLARO_HN, CodeCategory.Balance, "Saldo", "Consulta el saldo de la línea", "*120#",
             CodeIcon.Balance, CodeColor.Coral, "bossrevolution.com", fav = true),
         // Servicios suplementarios GSM (3GPP TS 22.030), en cualquier operador que los ofrezca.
@@ -156,7 +165,7 @@ object ServiceCodeFormat {
             append(
                 listOf(
                     c.id, c.library, c.category.name, c.name, c.description, c.code, c.icon.name, c.color.name,
-                    c.favorite.toString(), c.hidden.toString(), c.builtIn.toString(), c.source,
+                    c.favorite.toString(), c.hidden.toString(), c.builtIn.toString(), c.source, c.inApp.toString(),
                 ).joinToString(FIELD.toString(), transform = ::clean),
             ).append('\n')
         }
@@ -176,6 +185,8 @@ object ServiceCodeFormat {
                     id = f[0], library = f[1], category = CodeCategory.valueOf(f[2]), name = f[3], description = f[4], code = f[5],
                     icon = CodeIcon.valueOf(f[6]), color = CodeColor.valueOf(f[7]),
                     favorite = f[8].toBoolean(), hidden = f[9].toBoolean(), builtIn = f[10].toBoolean(), source = f[11],
+                    // Guardados antes del campo 13: los integrados toman el modo de su versión actual.
+                    inApp = f.getOrNull(12)?.toBoolean() ?: BuiltInCodes.all.firstOrNull { it.id == f[0] }?.inApp ?: false,
                 )
             }.getOrNull()
         }

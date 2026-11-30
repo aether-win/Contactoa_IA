@@ -106,3 +106,44 @@ object UssdText {
         return null
     }
 }
+
+/** Cómo se envía un USSD: con la API (Nexora recibe un único mensaje) o por el sistema (menús). */
+enum class UssdRoute { InApp, System }
+
+/** Camino de ejecución elegido para un código. */
+enum class CodePath {
+    /** TelephonyManager.sendUssdRequest: solo respuestas de un mensaje. */
+    UssdApi,
+    /** Telecom (como una llamada): la red lo procesa y el sistema muestra resultado o menú. */
+    Telecom,
+    /** Código secreto del teléfono (*#*#…#*#*). */
+    SecretCode,
+    /** Restringido a apps del sistema (IMEI): solo el marcador del sistema. */
+    SystemDialerOnly,
+    Invalid,
+}
+
+/**
+ * Reglas de enrutado (ADR-0019), puras para poder probarlas en JVM.
+ *
+ * Por qué no todo va por la API USSD: en Android (GsmCdmaPhone/GsmMmiCode) una respuesta que
+ * pide otra opción del usuario (un menú) deja la sesión en PENDING y la API la notifica como
+ * USSD_RETURN_FAILURE sin texto; además, mientras haya una sesión abierta, cualquier otra
+ * petición por la API falla al instante. El sistema sí sabe mostrar y continuar menús.
+ */
+object CodeRouting {
+    /** Modo del código según la biblioteca: el del primer código igual; si no se conoce, sistema. */
+    fun routeFor(code: String, library: List<ServiceCode>): UssdRoute {
+        val normalized = MmiClassifier.analyze(code).code
+        val match = library.firstOrNull { MmiClassifier.analyze(it.code).code == normalized }
+        return if (match?.inApp == true) UssdRoute.InApp else UssdRoute.System
+    }
+
+    fun pathFor(kind: CodeKind, route: UssdRoute): CodePath = when (kind) {
+        CodeKind.Ussd -> if (route == UssdRoute.InApp) CodePath.UssdApi else CodePath.Telecom
+        CodeKind.Supplementary, CodeKind.ShortNumber, CodeKind.PhoneNumber -> CodePath.Telecom
+        CodeKind.DialerSecret -> CodePath.SecretCode
+        CodeKind.DeviceInfo -> CodePath.SystemDialerOnly
+        CodeKind.Invalid, CodeKind.Empty -> CodePath.Invalid
+    }
+}

@@ -5,6 +5,13 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 **Repositorio:** https://github.com/aether-win/Contactoa_IA
 
 ## Estado
+**29-nov-2026, noche (rama `codigos2`, fusionada en `main`):**
+- **Corrección MMI/USSD** (ADR-0019). Causa del fallo intermitente: Android informa los menús USSD como fallo y deja la sesión abierta, lo que bloquea los códigos siguientes. Ahora los menús van por el sistema.
+- **Tigo Money** (`*555#`) en favoritos.
+- **Marcador:** botón «Códigos» junto al de llamar y panel rediseñado.
+- **Mis números:** «Cambiar» arreglado, con edición validada por SIM y origen del número.
+- **Pruebas:** 136 JVM y 34/34 instrumentadas. Las pruebas con red real quedan pendientes.
+
 **29-nov-2026 (rama `codigos`, fusionada en `main`):**
 - **Códigos del operador** (ADR-0018):
   - botón «Códigos» en el marcador, con un panel por SIM;
@@ -37,7 +44,7 @@ Antes (28-nov): Nexora como **app de teléfono** (ADR-0014). Para el teléfono s
 | `docs/continuar/03-LIMITACIONES-Y-SOLUCIONES.md` | Lo imposible o difícil y cómo resolverlo |
 | `docs/continuar/04-CONTINUAR-EN-OTRA-CUENTA-DE-CLAUDE.md` | Cómo llegar al repositorio desde otra cuenta y mensaje para pegar |
 | `docs/prompts-originales/` | Las instrucciones originales del titular |
-| `docs/01…04`, `docs/mensajeria/`, `docs/adr/` (ADR-0001…0018) | Análisis, especificación, arquitectura, hoja de ruta, decisiones |
+| `docs/01…04`, `docs/mensajeria/`, `docs/adr/` (ADR-0001…0019) | Análisis, especificación, arquitectura, hoja de ruta, decisiones |
 | `THIRD_PARTY_LICENSES.md`, `AUTORIA.md`, `LICENSE` | Licencias y autoría |
 | `herramientas/pruebas-jvm/ejecutar.sh` | Pruebas sin SDK de Android (descubre solas las clases `*Test`) |
 | `docs/pruebas/01-matriz-de-pruebas.md` | Qué está probado, con qué resultado, y qué falta en dispositivo |

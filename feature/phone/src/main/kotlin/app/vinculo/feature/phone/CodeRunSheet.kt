@@ -1,5 +1,12 @@
 package app.vinculo.feature.phone
 
+import app.vinculo.core.calls.CodeRunner
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import android.os.SystemClock
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedContent
@@ -200,10 +207,22 @@ private fun Outcome(
                     Text(stringResource(errorText(o.error)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (o.error in setOf(CodeError.OperatorRejected, CodeError.ServiceUnavailable, CodeError.NotConfirmed, CodeError.ExecutionFailed)) {
-                FilledTonalButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cr_retry)) }
-                // El diálogo USSD del sistema a veces funciona donde la consulta directa no.
-                OutlinedButton(onClick = onSystemDialog, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cr_try_system)) }
+            // Tras un fallo de la API puede seguir abierta la sesión USSD anterior: se espera
+            // unos segundos antes de permitir otro envío (sin reintentos automáticos).
+            val wait = rememberCooldown(CodeRunner.lastUssdFailureAt, COOLDOWN_MS)
+            val waitLabel = if (wait > 0) " · " + stringResource(R.string.cr_wait, wait) else ""
+            when (o.error) {
+                CodeError.UssdFailed -> {
+                    Button(onClick = onSystemDialog, enabled = wait == 0, modifier = Modifier.fillMaxWidth().testTag("abrir_dialogo_sistema")) {
+                        Text(stringResource(R.string.cr_try_system) + waitLabel)
+                    }
+                    OutlinedButton(onClick = onRetry, enabled = wait == 0, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cr_retry)) }
+                }
+                CodeError.ServiceUnavailable, CodeError.NotConfirmed, CodeError.ExecutionFailed -> {
+                    FilledTonalButton(onClick = onRetry, enabled = wait == 0, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cr_retry) + waitLabel) }
+                    OutlinedButton(onClick = onSystemDialog, enabled = wait == 0, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cr_try_system)) }
+                }
+                else -> Unit
             }
             if (o.canOpenSystemDialer) {
                 OutlinedButton(onClick = onOpenSystemDialer, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cr_open_system_dialer)) }
@@ -223,8 +242,11 @@ private fun errorTitle(e: CodeError): Int = when (e) {
     CodeError.NoPermission -> R.string.cr_e_permission
     CodeError.NoSim -> R.string.cr_e_no_sim
     CodeError.SimNotReady -> R.string.cr_e_sim_not_ready
-    CodeError.OperatorRejected -> R.string.cr_e_rejected
+    CodeError.UssdFailed -> R.string.cr_e_rejected
     CodeError.ServiceUnavailable -> R.string.cr_e_unavailable
+    CodeError.RadioOff -> R.string.cr_e_radio_off
+    CodeError.Busy -> R.string.cr_e_busy
+    CodeError.ChooseSim -> R.string.cr_e_choose_sim
     CodeError.NotConfirmed -> R.string.cr_e_not_confirmed
     CodeError.Restricted -> R.string.cr_e_restricted
     CodeError.NotDefaultDialer -> R.string.cr_e_not_dialer
@@ -238,10 +260,29 @@ private fun errorText(e: CodeError): Int = when (e) {
     CodeError.NoPermission -> R.string.cr_e_permission_text
     CodeError.NoSim -> R.string.cr_e_no_sim_text
     CodeError.SimNotReady -> R.string.cr_e_sim_not_ready_text
-    CodeError.OperatorRejected -> R.string.cr_e_rejected_text
+    CodeError.UssdFailed -> R.string.cr_e_rejected_text
     CodeError.ServiceUnavailable -> R.string.cr_e_unavailable_text
+    CodeError.RadioOff -> R.string.cr_e_radio_off_text
+    CodeError.Busy -> R.string.cr_e_busy_text
+    CodeError.ChooseSim -> R.string.cr_e_choose_sim_text
     CodeError.NotConfirmed -> R.string.cr_e_not_confirmed_text
     CodeError.Restricted -> R.string.cr_e_restricted_text
     CodeError.NotDefaultDialer -> R.string.cr_e_not_dialer_text
     CodeError.ExecutionFailed -> R.string.cr_e_failed_text
+}
+
+private const val COOLDOWN_MS = 4_000L
+
+/** Segundos que faltan desde [since] (reloj elapsedRealtime) hasta cumplir [millis]; 0 = listo. */
+@Composable
+private fun rememberCooldown(since: Long, millis: Long): Int {
+    fun left() = if (since == 0L) 0 else ((millis - (SystemClock.elapsedRealtime() - since)).coerceAtLeast(0) + 999).toInt() / 1000
+    var seconds by remember(since) { mutableIntStateOf(left()) }
+    LaunchedEffect(since) {
+        while (seconds > 0) {
+            delay(250)
+            seconds = left()
+        }
+    }
+    return seconds
 }

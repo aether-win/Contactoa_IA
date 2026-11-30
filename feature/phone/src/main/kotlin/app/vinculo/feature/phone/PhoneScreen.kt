@@ -1,5 +1,16 @@
 package app.vinculo.feature.phone
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.slideInVertically
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import app.vinculo.core.model.CodePath
+import app.vinculo.core.calls.CodeMethod
+import app.vinculo.core.calls.CodeOutcome
+import app.vinculo.core.model.CodeRouting
+import app.vinculo.core.model.UssdRoute
 import android.Manifest
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
@@ -198,11 +209,31 @@ fun PhoneRoute(
     var pendingCode by remember { mutableStateOf<Pair<String, SimCodes?>?>(null) }
     val scope = rememberCoroutineScope()
 
+    /**
+     * Envía un código. Los USSD de respuesta única de la biblioteca (p. ej. *594#) se piden con la
+     * API y la respuesta se ve aquí; el resto (menús como *555#, códigos desconocidos) va por el
+     * sistema, que es quien puede mostrar y continuar los menús del operador.
+     */
     fun execute(code: String, sim: SimCodes?, systemDialog: Boolean = false) {
-        codeRun = CodeRun.Running(code, sim)
+        val library = codesPanel.codesFor(sim) + codesPanel.codes
+        val route = if (systemDialog) UssdRoute.System else CodeRouting.routeFor(code, library)
+        // Solo la consulta por la API tarda (espera la respuesta): ahí se ve «Enviando…».
+        val waits = CodeRouting.pathFor(MmiClassifier.analyze(code).kind, route) == CodePath.UssdApi
+        codeRun = if (waits) CodeRun.Running(code, sim) else null
         scope.launch {
-            val outcome = CodeRunner.run(context, code, sim?.sim, forceSystemDialog = systemDialog)
-            codeRun = CodeRun.Done(code, sim, outcome)
+            val outcome = CodeRunner.run(context, code, sim?.sim, route)
+            if (outcome is CodeOutcome.HandedOff && outcome.method == CodeMethod.Telecom) {
+                // El sistema muestra la respuesta o el menú encima: aquí solo un aviso breve.
+                codeRun = null
+                val slot = (outcome.sim ?: sim?.sim)?.slot
+                Toast.makeText(
+                    context,
+                    if (slot != null) context.getString(R.string.cr_handed_toast, slot + 1) else context.getString(R.string.cr_handed_toast_default),
+                    Toast.LENGTH_LONG,
+                ).show()
+            } else {
+                codeRun = CodeRun.Done(code, sim, outcome)
+            }
         }
     }
     val codePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -487,32 +518,46 @@ private fun EditableNumber(
 
 /** Botón «Códigos»: píldora con texto si no hay número; solo el icono si lo hay. */
 @Composable
-private fun CodesButton(open: Boolean, compact: Boolean, onClick: () -> Unit) {
+private fun CodesButton(open: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(
-        if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+        if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
         label = "boton-codigos",
     )
     val fg by animateColorAsState(
-        if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-        label = "boton-codigos-texto",
+        if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+        label = "boton-codigos-icono",
     )
-    Surface(
-        shape = CircleShape,
-        color = bg,
-        contentColor = fg,
-        modifier = Modifier.height(40.dp).clip(CircleShape).clickable(onClick = onClick).testTag("boton_codigos")
-            .semantics { contentDescription = "Códigos" },
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "codigos-pulsado")
+    val label = stringResource(R.string.cp_button)
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag("boton_codigos")
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            Modifier.animateContentSize(spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow)).padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = bg,
+            contentColor = fg,
+            modifier = Modifier.size(52.dp).graphicsLayer { scaleX = scale; scaleY = scale },
         ) {
-            Icon(Icons.Rounded.Pin, null, Modifier.size(20.dp))
-            if (!compact) {
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.cp_button), style = MaterialTheme.typography.labelLarge)
+            Box(contentAlignment = Alignment.Center) {
+                AnimatedContent(
+                    targetState = open,
+                    transitionSpec = { (fadeIn(tween(140)) + scaleIn(initialScale = 0.7f)) togetherWith (fadeOut(tween(100)) + scaleOut(targetScale = 0.7f)) },
+                    label = "icono-codigos",
+                ) { isOpen ->
+                    Icon(if (isOpen) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.Pin, null, Modifier.size(24.dp))
+                }
             }
         }
+        Spacer(Modifier.height(4.dp))
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
@@ -544,9 +589,15 @@ private fun Keypad(
     var bottomPx by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val rootMax = maxHeight
-    Column(Modifier.fillMaxSize()) {
+    val rootWidth = maxWidth
+    // Respaldo para pantallas muy bajas (o con avisos arriba): si ni con las teclas al mínimo
+    // cabe el marcador, se desplaza y empieza mostrando la parte de abajo (teclado y llamar).
+    val scrollable = rootMax < KEYPAD_FIXED_HEIGHT + MIN_KEYS_HEIGHT
+    val scroll = rememberScrollState()
+    LaunchedEffect(scrollable, scroll.maxValue) { if (scrollable) scroll.scrollTo(scroll.maxValue) }
+    Column(Modifier.fillMaxSize().then(if (scrollable) Modifier.verticalScroll(scroll) else Modifier)) {
         // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        if (!scrollable) Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp)) {
             itemsIndexed(state.matches, key = { _, c -> c.id }) { index, c ->
                 Column(
@@ -567,13 +618,14 @@ private fun Keypad(
         }
         }
 
-        Column(Modifier.fillMaxWidth().onSizeChanged { bottomPx = it.height }) {
+        Column(Modifier.fillMaxWidth()) {
         // Número: mantener pulsado para pegar. Vacío y con algo copiado: botón «Pegar».
         Row(
             Modifier.fillMaxWidth().height(64.dp).padding(start = 12.dp, end = 24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CodesButton(open = codesOpen, compact = state.number.isNotEmpty(), onClick = onToggleCodes)
+            // Hueco simétrico al botón de borrar, para que el número quede centrado.
+            Spacer(Modifier.width(48.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 AnimatedContent(
                     targetState = state.number.isEmpty() && clipboardHasText,
@@ -649,6 +701,10 @@ private fun Keypad(
             '7' to "PQRS", '8' to "TUV", '9' to "WXYZ",
             '*' to "", '0' to "+", '#' to "",
         )
+        // Altura de las teclas adaptable: la de siempre (ancho/1,7) si cabe; en pantallas bajas se
+        // reduce para que la fila de «Códigos» y llamar nunca quede fuera de la pantalla.
+        val keyWidth = (rootWidth - 56.dp - 28.dp) / 3
+        val keyHeight = minOf(keyWidth / 1.7f, (rootMax - KEYPAD_FIXED_HEIGHT) / 4).coerceAtLeast(36.dp)
         Column(Modifier.padding(horizontal = 28.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             keys.chunked(3).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -658,7 +714,7 @@ private fun Keypad(
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1.7f)
+                                .height(keyHeight)
                                 .clip(CircleShape)
                                 .combinedClickable(
                                     onClick = {
@@ -673,8 +729,9 @@ private fun Keypad(
                                 ),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                Text(digit.toString(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
-                                if (letters.isNotEmpty()) {
+                                Text(digit.toString(), fontSize = if (keyHeight < 50.dp) 22.sp else 28.sp, fontWeight = FontWeight.Medium)
+                                // En teclas muy bajas se omiten las letras para que el número no se corte.
+                                if (letters.isNotEmpty() && keyHeight >= 54.dp) {
                                     Text(letters, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -683,27 +740,48 @@ private fun Keypad(
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().padding(bottom = 16.dp, top = 4.dp), contentAlignment = Alignment.Center) {
-            val enabled = state.number.isNotBlank()
-            val scale by animateFloatAsState(if (enabled) 1f else 0.9f, label = "boton-llamar")
-            Surface(
-                shape = CircleShape,
-                color = if (enabled) Color(0xFF2EB872) else MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = Color.White,
-                modifier = Modifier
-                    .size(72.dp)
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
-                    .clip(CircleShape)
-                    .clickable(enabled = enabled, onClick = onCall),
-            ) {
-                Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Call, stringResource(R.string.p_call), modifier = Modifier.size(32.dp)) }
+        // Fila inferior con la misma rejilla de 3 columnas que el teclado: «Códigos» bajo la
+        // columna izquierda y el botón de llamada en el centro, en su posición de siempre.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 28.dp, end = 28.dp, top = 4.dp, bottom = 16.dp)
+                .onSizeChanged { bottomPx = it.height }
+                .testTag("fila_llamar"),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                CodesButton(open = codesOpen, onClick = onToggleCodes)
             }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                val enabled = state.number.isNotBlank()
+                val scale by animateFloatAsState(if (enabled) 1f else 0.9f, label = "boton-llamar")
+                Surface(
+                    shape = CircleShape,
+                    color = if (enabled) Color(0xFF2EB872) else MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = Color.White,
+                    modifier = Modifier
+                        .size(72.dp)
+                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .clip(CircleShape)
+                        .clickable(enabled = enabled, onClick = onCall)
+                        .testTag("boton_llamar"),
+                ) {
+                    Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Call, stringResource(R.string.p_call), modifier = Modifier.size(32.dp)) }
+                }
+            }
+            Spacer(Modifier.weight(1f))
         }
         }
     }
-    val bottom = with(density) { bottomPx.toDp() }
-    val minPanel = 300.dp.coerceAtMost(rootMax - 16.dp)
-    val panelBottom = bottom.coerceAtMost(rootMax - minPanel - 8.dp).coerceAtLeast(0.dp)
+    // El panel se despliega hacia arriba justo encima de la fila de «Códigos» y llamar.
+    // En pantallas muy bajas, si encima de la fila no caben ni 200 dp, el panel puede cubrirla
+    // (se cierra al tocar fuera o al elegir, y la fila vuelve a quedar libre).
+    val rowHeight = with(density) { bottomPx.toDp() }
+    val panelBottom = if (rootMax - rowHeight < 212.dp) 0.dp else rowHeight
+    // Hasta el 62 % del marcador (o 240 dp en pantallas bajas), sin pasar del espacio libre.
+    val panelMax = (rootMax - panelBottom - 12.dp).coerceAtMost(maxOf(rootMax * 0.62f, 240.dp)).coerceAtLeast(0.dp)
     // Tocar fuera del panel (también sobre el teclado) solo lo cierra, sin marcar ninguna tecla.
     if (codesOpen) {
         Box(
@@ -718,17 +796,22 @@ private fun Keypad(
             visible = codesOpen,
             modifier = Modifier.align(Alignment.BottomStart).padding(bottom = panelBottom),
             // Se despliega desde el botón «Códigos» (abajo a la izquierda).
-            enter = fadeIn(tween(160)) + scaleIn(
-                spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
-                initialScale = 0.6f,
-                transformOrigin = TransformOrigin(0.08f, 1f),
-            ),
-            exit = fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 0.7f, transformOrigin = TransformOrigin(0.08f, 1f)),
+            enter = fadeIn(tween(150)) + scaleIn(
+                spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+                initialScale = 0.85f,
+                transformOrigin = TransformOrigin(0.17f, 1f),
+            ) + slideInVertically(spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)) { it / 10 },
+            exit = fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.9f, transformOrigin = TransformOrigin(0.17f, 1f)),
         ) {
-            codesPanel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().heightIn(max = (rootMax - panelBottom - 8.dp).coerceAtLeast(0.dp)))
+            codesPanel(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().heightIn(max = panelMax))
         }
     }
 }
+
+/** Alto fijo del marcador sin las teclas: número 64 + acciones 48 + márgenes 36 + fila de llamar 100. */
+private val KEYPAD_FIXED_HEIGHT = 248.dp
+/** Cuatro filas de teclas al mínimo (36 dp) con su separación. */
+private val MIN_KEYS_HEIGHT = 36.dp * 4 + 24.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

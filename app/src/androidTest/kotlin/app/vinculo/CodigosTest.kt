@@ -1,6 +1,30 @@
 package app.vinculo
 
 import android.Manifest
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.compose.ui.test.assertTextContains
+import kotlin.math.abs
+import kotlinx.coroutines.flow.first
+import app.vinculo.feature.settings.MyNumbersScreen
+import app.vinculo.core.model.UssdRoute
+import app.vinculo.core.model.NumberOrigin
+import app.vinculo.core.data.AppSettings
+import app.vinculo.core.calls.CodeError
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.Box
 import android.content.ContentValues
 import android.provider.Telephony
 import android.util.Log
@@ -122,8 +146,9 @@ class CodigosTest {
         compose.setContent { VinculoTheme(darkTheme = true) { PhoneRoute(vm, {}, {}) } }
         compose.onNodeWithTag("boton_codigos").performClick()
         compose.onNodeWithTag("panel_codigos").assertIsDisplayed()
-        // Toque abajo del todo (sobre el teclado), fuera del panel.
-        compose.onNodeWithTag("fuera_panel").performTouchInput { click(Offset(centerX, bottom - 6f)) }
+        // Toque fuera del panel: en el margen lateral izquierdo (el panel deja 16 dp a cada lado),
+        // a media altura, encima del teclado.
+        compose.onNodeWithTag("fuera_panel").performTouchInput { click(Offset(4f, centerY)) }
         compose.waitUntil(3_000) { compose.onAllNodes(hasTestTag("panel_codigos")).fetchSemanticsNodes().isEmpty() }
         assertEquals("", vm.dialer.value.number)
     }
@@ -180,20 +205,180 @@ class CodigosTest {
     }
 
     /**
-     * Motor real en el emulador: se envía un USSD por la API oficial y se registra lo que Android
-     * contestó, sin suponer nada. Solo se exige coherencia: una «respuesta» siempre trae texto.
+     * Motor real en el emulador (sin operador real). Se registra lo que contestó Android, sin
+     * suponer nada; solo se exige coherencia: una «respuesta» siempre trae texto.
      */
     @Test
     fun motorUssdRegistraElResultadoReal() = runBlocking {
-        val resultado = CodeRunner.run(context, "*123#", null)
-        Log.i("NexoraDiagnostico", "USSD *123# en emulador -> $resultado")
-        if (resultado is CodeOutcome.Response) assertTrue(resultado.text.isNotBlank())
+        val numero = CodeRunner.run(context, "*594#", null, UssdRoute.InApp)
+        Log.i("NexoraDiagnostico", "USSD *594# por la API en emulador -> $numero")
+        if (numero is CodeOutcome.Response) assertTrue(numero.text.isNotBlank())
+        Thread.sleep(3_100) // fuera de la ventana anti-duplicados
+        val money = CodeRunner.run(context, "*555#", null, UssdRoute.System)
+        Log.i("NexoraDiagnostico", "USSD *555# por el sistema en emulador -> $money")
+        // Doble pulsación: el mismo código otra vez enseguida no se envía.
+        val doble = CodeRunner.run(context, "*555#", null, UssdRoute.System)
+        Log.i("NexoraDiagnostico", "*555# repetido al instante -> $doble")
+        assertTrue("se duplicó el envío: $doble", doble is CodeOutcome.Failed && doble.error == CodeError.Busy)
         val mmi = CodeRunner.run(context, "*#21#", null)
         Log.i("NexoraDiagnostico", "MMI *#21# en emulador -> $mmi")
         // *#06# (IMEI) siempre se deriva: Android no deja leerlo a otras apps.
         val imei = CodeRunner.run(context, "*#06#", null)
-        Log.i("NexoraDiagnostico", "IMEI *#06# en emulador -> $imei")
-        assertFalse(imei is CodeOutcome.Response)
+        assertTrue(imei is CodeOutcome.Failed && imei.error == CodeError.Restricted)
+        // Código mal formado: no se envía nada.
+        val invalido = CodeRunner.run(context, "*12a#", null)
+        assertTrue(invalido is CodeOutcome.Failed && invalido.error in setOf(CodeError.Invalid, CodeError.MissingHash))
+        val sinAlmohadilla = CodeRunner.run(context, "*594", null, UssdRoute.InApp)
+        Log.i("NexoraDiagnostico", "*594 sin # -> $sinAlmohadilla")
+        cerrarAvisosDelSistema()
+    }
+
+    /** Los códigos enviados por el sistema abren su aviso USSD/MMI: se cierra para no tapar otras pruebas. */
+    private fun cerrarAvisosDelSistema() {
+        val device = UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
+        repeat(3) {
+            Thread.sleep(1_500)
+            device.findObject(By.text(java.util.regex.Pattern.compile("(?i)(OK|Aceptar|Cerrar|Cancel|Cancelar|Dismiss)")))?.click() ?: device.pressBack()
+        }
+        Thread.sleep(500)
+    }
+
+    /** Tigo Money aparece en Favoritos con Tigo y al elegirlo se escribe *555# sin enviarse. */
+    @Test
+    fun tigoMoneyEnFavoritos() {
+        compose.setContent { VinculoTheme(darkTheme = true) { PhoneRoute(phoneViewModel(), {}, {}) } }
+        compose.onNodeWithTag("boton_codigos").performClick()
+        compose.onNodeWithTag("panel_codigos").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(app.vinculo.feature.phone.R.string.cp_favorites)).assertIsDisplayed()
+        compose.onNodeWithTag("codigo_tigo_money").assertIsDisplayed().performClick()
+        compose.waitUntil(3_000) { compose.onAllNodes(hasTestTag("panel_codigos")).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(3_000) { compose.onAllNodes(hasText("*555#")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodes(hasTestTag("hoja_codigo")).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** «Códigos» abajo a la izquierda, en la fila del botón de llamar y debajo del teclado. */
+    @Test
+    fun botonCodigosJuntoAlDeLlamar() {
+        compose.setContent { VinculoTheme(darkTheme = true) { PhoneRoute(phoneViewModel(), {}, {}) } }
+        comprobarPosicion()
+    }
+
+    /** Lo mismo en una pantalla pequeña (320×568 dp): sin solaparse y el panel cabe. */
+    @Test
+    fun botonCodigosEnPantallaPequena() {
+        compose.setContent {
+            VinculoTheme(darkTheme = true) {
+                Box(Modifier.requiredSize(320.dp, 568.dp)) { PhoneRoute(phoneViewModel(), {}, {}) }
+            }
+        }
+        comprobarPosicion()
+        compose.onNodeWithTag("boton_codigos").performClick()
+        compose.onNodeWithTag("panel_codigos").assertIsDisplayed().assertHeightIsAtLeast(150.dp)
+    }
+
+    private fun comprobarPosicion() {
+        compose.waitForIdle()
+        val codigos = compose.onNodeWithTag("boton_codigos").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val llamar = compose.onNodeWithTag("boton_llamar").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val cero = compose.onNode(hasText("0") and hasClickAction()).getUnclippedBoundsInRoot()
+        val asterisco = compose.onNode(hasText("*") and hasClickAction()).getUnclippedBoundsInRoot()
+        // A la izquierda del de llamar, sin tocarlo.
+        assertTrue("Códigos no está a la izquierda", codigos.right <= llamar.left)
+        // En la misma fila (centros verticales casi iguales).
+        val centroC = (codigos.top + codigos.bottom) / 2
+        val centroL = (llamar.top + llamar.bottom) / 2
+        assertTrue("no están alineados: $centroC vs $centroL", abs(centroC.value - centroL.value) < 8f)
+        // Debajo del teclado, sin solaparse, y bajo la columna izquierda (la del *).
+        assertTrue("se solapa con el teclado", codigos.top >= cero.bottom)
+        val centroX = (codigos.left + codigos.right) / 2
+        assertTrue("no está bajo la columna izquierda", centroX > asterisco.left && centroX < asterisco.right)
+        // El botón de llamar sigue centrado bajo el 0.
+        val centroLlamarX = (llamar.left + llamar.right) / 2
+        assertTrue("llamar no está centrado", centroLlamarX > cero.left && centroLlamarX < cero.right)
+    }
+
+    private fun simDePrueba(slot: Int, sub: Int) = SimLine(
+        slot = slot, subscriptionId = sub, name = "Daniel" + if (slot == 1) " 2" else "", carrier = "TIGO", detectedNumber = "",
+        color = 0, mcc = "708", mnc = "02", countryIso = "hn", operator = OperatorRegistry.byKey(OperatorRegistry.TIGO_HN),
+    )
+
+    /**
+     * «Mis números» con dos SIM: «Cambiar» se ve en horizontal (también en 320 dp), edita la SIM
+     * correcta, valida y guarda en E.164, y cada SIM conserva su número.
+     */
+    @Test
+    fun misNumerosCambiarConDosSim() {
+        val guardados = mutableListOf<Triple<Int, String, NumberOrigin>>()
+        var ajustes by mutableStateOf(
+            AppSettings(simNumbers = mapOf(0 to "+50493301482", 1 to "+50493301464"), simNumberOrigins = mapOf(0 to NumberOrigin.Manual, 1 to NumberOrigin.Manual)),
+        )
+        val lineas = listOf(simDePrueba(0, 11), simDePrueba(1, 12))
+        compose.setContent {
+            VinculoTheme(darkTheme = true) {
+                Box(Modifier.requiredSize(320.dp, 1200.dp)) {
+                    MyNumbersScreen(
+                        lines = lineas, hasPermission = true, settings = ajustes, detectCodeFor = { "*594#" },
+                        onRequestPermission = {}, onBack = {}, onDetect = {},
+                        onSave = { slot, numero, origen ->
+                            guardados += Triple(slot, numero, origen)
+                            ajustes = ajustes.copy(simNumbers = ajustes.simNumbers + (slot to numero), simNumberOrigins = ajustes.simNumberOrigins + (slot to origen))
+                        },
+                    )
+                }
+            }
+        }
+        // «Cambiar» en horizontal: más ancho que alto y una sola línea de texto.
+        listOf(0, 1).forEach { slot ->
+            val b = compose.onNodeWithTag("cambiar_$slot").assertIsDisplayed().getUnclippedBoundsInRoot()
+            assertTrue("botón Cambiar comprimido: ${b.right - b.left} × ${b.bottom - b.top}", (b.right - b.left) >= 56.dp && (b.bottom - b.top) <= 90.dp)
+        }
+        compose.onAllNodesWithText(context.getString(SettingsR.string.mn_edit), useUnmergedTree = true).fetchSemanticsNodes().forEach { n ->
+            val alto = with(compose.density) { n.size.height.toDp() }
+            assertTrue("el texto «Cambiar» ocupa varias líneas ($alto)", alto < 28.dp)
+        }
+        // Editar la SIM 2: muestra su número y guarda en E.164 solo para la ranura 1.
+        compose.onNodeWithTag("cambiar_1").performClick()
+        compose.onNodeWithTag("editor_numero_1").assertIsDisplayed()
+        compose.onNodeWithTag("campo_numero").assertTextContains("+504 9330-1464")
+        compose.onNodeWithTag("campo_numero").performTextReplacement("9999")
+        compose.onNodeWithTag("guardar_numero").assertIsNotEnabled()
+        compose.onNodeWithTag("campo_numero").performTextReplacement("9330 1499")
+        compose.onNodeWithTag("guardar_numero").assertIsEnabled().performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(Triple(1, "+50493301499", NumberOrigin.Manual)), guardados)
+        compose.onNodeWithTag("numero_sim_1").assertTextEquals("+504 9330-1499")
+        compose.onNodeWithTag("numero_sim_0").assertTextEquals("+504 9330-1482")
+        // Editar la SIM 1 con un número internacional.
+        compose.onNodeWithTag("cambiar_0").performClick()
+        compose.onNodeWithTag("campo_numero").performTextReplacement("+34 612 34 56 78")
+        compose.onNodeWithTag("guardar_numero").performClick()
+        compose.waitForIdle()
+        assertEquals(Triple(0, "+34612345678", NumberOrigin.Manual), guardados.last())
+        compose.onNodeWithTag("numero_sim_1").assertTextEquals("+504 9330-1499")
+    }
+
+    /** El número de cada SIM se guarda en disco por separado, con su origen. */
+    @Test
+    fun numerosPorSimPersisten() = runBlocking {
+        val repo = container.settingsRepository
+        val antes = repo.settings.first()
+        try {
+            repo.setSimNumber(0, "+50493301482", NumberOrigin.Manual)
+            repo.setSimNumber(1, "+50493301464", NumberOrigin.Operator)
+            val leido = repo.settings.first()
+            assertEquals("+50493301482", leido.simNumbers[0])
+            assertEquals("+50493301464", leido.simNumbers[1])
+            assertEquals(NumberOrigin.Manual, leido.simNumberOrigins[0])
+            assertEquals(NumberOrigin.Operator, leido.simNumberOrigins[1])
+            repo.setSimNumber(1, "")
+            val borrado = repo.settings.first()
+            assertEquals(null, borrado.simNumbers[1])
+            assertEquals("+50493301482", borrado.simNumbers[0])
+        } finally {
+            (0..1).forEach { slot ->
+                repo.setSimNumber(slot, antes.simNumbers[slot].orEmpty(), antes.simNumberOrigins[slot] ?: NumberOrigin.Manual)
+            }
+        }
     }
 
     /** Menú ⋮ de Mensajes: «Marcar todos como leídos» y «Ajustes». */

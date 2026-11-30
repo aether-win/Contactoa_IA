@@ -79,7 +79,7 @@ class ServiceCodesTest {
         val ids = BuiltInCodes.all.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
         BuiltInCodes.all.forEach { assertTrue("${it.id} sin fuente", it.source.isNotBlank()) }
-        assertEquals(setOf("*594#", "#594#", "#123#", "*611"), BuiltInCodes.of(OperatorRegistry.TIGO_HN).map { it.code }.toSet())
+        assertEquals(setOf("*594#", "#594#", "*555#", "#123#", "*611"), BuiltInCodes.of(OperatorRegistry.TIGO_HN).map { it.code }.toSet())
         assertEquals(setOf("*129#", "*120#"), BuiltInCodes.of(OperatorRegistry.CLARO_HN).map { it.code }.toSet())
     }
 
