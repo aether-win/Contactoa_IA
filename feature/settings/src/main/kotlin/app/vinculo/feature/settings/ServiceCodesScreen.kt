@@ -155,8 +155,7 @@ fun ServiceCodesRoute(viewModel: ServiceCodesViewModel, onBack: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var showLog by remember { mutableStateOf(false) }
     val systemApp = remember { app.vinculo.core.calls.CodeRunner.systemDialerLabel(context) }
-    val isSamsung = remember { android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true) }
-    val viaApp = settings.ussdMenusViaSystemApp ?: isSamsung
+    val viaApp = settings.ussdMenusViaSystemApp == true
 
     NexoraScreen(
         title = stringResource(R.string.sc_title),
