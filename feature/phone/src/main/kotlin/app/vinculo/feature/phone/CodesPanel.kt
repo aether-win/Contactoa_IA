@@ -149,7 +149,7 @@ internal fun CodesPanel(
                         modifier = Modifier.padding(24.dp),
                     )
                 } else {
-                    LazyColumn(contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 12.dp)) {
+                    LazyColumn(modifier = Modifier.testTag("lista_codigos"), contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 12.dp)) {
                         items(rows, key = { r -> if (r is PanelRow.Item) "c_" + r.code.id else "h_" + (r as PanelRow.Header).title + r.favorites }) { row ->
                             when (row) {
                                 is PanelRow.Header -> SectionTitle(row)

@@ -565,7 +565,7 @@ private fun Keypad(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onCloseCodes,
-                ),
+                ).testTag("fuera_panel"),
             )
         }
         androidx.compose.animation.AnimatedVisibility(

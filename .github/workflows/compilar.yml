@@ -138,7 +138,7 @@ jobs:
             chmod +x gradlew
             adb logcat -c
             nohup sh -c 'adb logcat -s NexoraPrueba:I | while read -r l; do case "$l" in *NEXORA_LLAMAR*) adb emu gsm call 5551234 ;; *NEXORA_CANCELAR*) adb emu gsm cancel 5551234 ;; esac; done' > vigia.log 2>&1 < /dev/null &
-            ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; adb logcat -d -b crash > cierres.txt 2>&1; adb logcat -d -s AndroidRuntime:E > errores.txt 2>&1; tail -n 40 emulador.log; exit $r
+            ./gradlew --no-daemon connectedDebugAndroidTest > emulador.log 2>&1; r=$?; adb logcat -d -b crash > cierres.txt 2>&1; adb logcat -d -s AndroidRuntime:E > errores.txt 2>&1; adb logcat -d -s NexoraDiagnostico:I > diagnostico.txt 2>&1; tail -n 40 emulador.log; exit $r
 
       - name: Resumen de resultados (texto)
         if: always()
@@ -175,6 +175,7 @@ jobs:
           mkdir -p /tmp/reg
           cp emulador.log /tmp/reg/emulador.log || echo "sin registro" > /tmp/reg/emulador.log
           cp resultados.txt /tmp/reg/resultados.txt || echo "sin resultados" > /tmp/reg/resultados.txt
+          cp diagnostico.txt /tmp/reg/diagnostico.txt || echo "sin diagnóstico" > /tmp/reg/diagnostico.txt
           cp cierres.txt /tmp/reg/cierres.txt || echo "sin cierres" > /tmp/reg/cierres.txt
           cp errores.txt /tmp/reg/errores.txt || echo "sin errores" > /tmp/reg/errores.txt
           git fetch origin registro-emulador || true
@@ -185,7 +186,8 @@ jobs:
           cp /tmp/reg/resultados.txt resultados.txt
           cp /tmp/reg/cierres.txt cierres.txt
           cp /tmp/reg/errores.txt errores.txt
+          cp /tmp/reg/diagnostico.txt diagnostico.txt
           echo "${{ job.status }} ${{ github.sha }} API 34" > estado.txt
-          git add emulador.log resultados.txt cierres.txt errores.txt estado.txt
+          git add emulador.log resultados.txt cierres.txt errores.txt diagnostico.txt estado.txt
           git commit -m "Registro de pruebas en emulador ${{ github.sha }}"
           git push -f origin HEAD:registro-emulador
