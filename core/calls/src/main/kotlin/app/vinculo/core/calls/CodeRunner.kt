@@ -43,6 +43,10 @@ enum class CodeMethod {
     SecretCode,
     /** Marcador del sistema, con el código ya escrito. */
     SystemDialer,
+    /** La app de Teléfono del fabricante recibió el código y lo envía ella. */
+    SystemApp,
+    /** La app de Teléfono del fabricante se abrió con el código escrito: falta pulsar llamar. */
+    SystemAppPrefilled,
 }
 
 /** Errores que se pueden diagnosticar. */
@@ -135,11 +139,15 @@ object CodeRunner {
         if (!inFlight.compareAndSet(false, true)) return CodeOutcome.Failed(CodeError.Busy, false, target)
         lastSent = code to now
         try {
-            return when (CodeRouting.pathFor(analysis.kind, route)) {
+            val path = CodeRouting.pathFor(analysis.kind, route)
+            val outcome = when (path) {
                 CodePath.UssdApi -> ussd(app, code, target)
                 CodePath.Telecom -> viaTelecom(app, code, target)
+                CodePath.SystemDialerApp -> viaSystemApp(app, code, target)
                 else -> CodeOutcome.Failed(CodeError.Invalid, false, target)
             }
+            CodeLog.add(app, code, target, path.name, outcome)
+            return outcome
         } finally {
             inFlight.set(false)
         }
@@ -213,6 +221,32 @@ object CodeRunner {
         return if (ok) CodeOutcome.HandedOff(CodeMethod.Telecom, sim) else CodeOutcome.Failed(CodeError.ExecutionFailed, hasSystemDialer(context), sim)
     }
 
+    /**
+     * Entrega el código a la app de Teléfono del fabricante (en Samsung, la que procesa los menús
+     * USSD sin el aviso de error). Si esa app acepta ACTION_CALL lo envía ella; si no, se abre
+     * con el código escrito y el usuario pulsa llamar. Nunca se da por enviado sin más.
+     */
+    @SuppressLint("MissingPermission")
+    private fun viaSystemApp(context: Context, code: String, sim: SimLine?): CodeOutcome {
+        val target = systemDialers(context).firstOrNull() ?: return viaTelecom(context, code, sim)
+        val uri = Uri.fromParts("tel", code, null)
+        val handle = sim?.let { phoneAccountFor(context, it) }
+        val call = Intent(Intent.ACTION_CALL, uri).setPackage(target.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .apply { handle?.let { putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) } }
+        @Suppress("DEPRECATION")
+        val accepts = runCatching { context.packageManager.resolveActivity(call, 0) }.getOrNull() != null
+        if (accepts && runCatching { context.startActivity(call) }.isSuccess) return CodeOutcome.HandedOff(CodeMethod.SystemApp, sim)
+        val dial = Intent(Intent.ACTION_DIAL, uri).setComponent(target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return if (runCatching { context.startActivity(dial) }.isSuccess) {
+            CodeOutcome.HandedOff(CodeMethod.SystemAppPrefilled, sim)
+        } else {
+            CodeOutcome.Failed(CodeError.ExecutionFailed, false, sim)
+        }
+    }
+
+    /** ¿Hay app de Teléfono del fabricante a la que entregar los menús? */
+    fun hasSystemApp(context: Context): Boolean = hasSystemDialer(context)
+
     @SuppressLint("MissingPermission")
     private fun secret(context: Context, code: String, sim: SimLine?): CodeOutcome {
         val digits = MmiClassifier.secretDigits(code) ?: return CodeOutcome.Failed(CodeError.Invalid, false, sim)
@@ -253,6 +287,15 @@ object CodeRunner {
     }
 
     fun hasSystemDialer(context: Context): Boolean = systemDialers(context).isNotEmpty()
+
+    /** Nombre visible de la app de Teléfono del sistema («Teléfono»), si la hay. */
+    fun systemDialerLabel(context: Context): String? {
+        val target = systemDialers(context).firstOrNull() ?: return null
+        return runCatching {
+            val pm = context.packageManager
+            pm.getApplicationInfo(target.packageName, 0).loadLabel(pm).toString()
+        }.getOrNull()
+    }
 
     /** Abre el marcador del sistema con el código escrito (sin enviarlo). */
     fun openInSystemDialer(context: Context, code: String): Boolean {

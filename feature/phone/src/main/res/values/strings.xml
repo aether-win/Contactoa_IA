@@ -96,4 +96,7 @@
     <string name="cr_e_choose_sim_text">Hay dos SIM y ninguna es la predeterminada para llamadas. Elige una en el panel «Códigos».</string>
     <string name="cr_handed_toast">Enviado por la SIM %1$d. Android mostrará la respuesta del operador.</string>
     <string name="cr_handed_toast_default">Enviado. Android mostrará la respuesta del operador.</string>
+    <string name="cr_system_app">Teléfono</string>
+    <string name="cr_handed_app">Código entregado a la app %1$s, que muestra la respuesta del operador.</string>
+    <string name="cr_handed_app_prefilled">Se abrió %1$s con el código escrito: pulsa llamar allí para enviarlo.</string>
 </resources>

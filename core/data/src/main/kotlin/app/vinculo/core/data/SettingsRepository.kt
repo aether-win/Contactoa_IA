@@ -91,6 +91,11 @@ data class AppSettings(
      * automática falla. Sin entrada = automático.
      */
     val simOperators: Map<Int, String> = emptyMap(),
+    /**
+     * Menús USSD (Tigo Money…) por la app de Teléfono del fabricante. null = automático: sí en
+     * Samsung, donde el envío desde otra app muestra además «Problema de conexión…» (ADR-0020).
+     */
+    val ussdMenusViaSystemApp: Boolean? = null,
 ) {
     companion object {
         const val SILENT_TONE = "silencio"
@@ -143,6 +148,7 @@ class SettingsRepository(context: Context) {
                         ?.let { put(slot, it) }
                 }
             },
+            ussdMenusViaSystemApp = p[stringPreferencesKey("menus_ussd_sistema")]?.toBooleanStrictOrNull(),
             simOperators = buildMap {
                 for (slot in 0..3) p[stringPreferencesKey("operador_sim_$slot")]?.takeIf(String::isNotBlank)?.let { put(slot, it) }
             },
@@ -203,6 +209,14 @@ class SettingsRepository(context: Context) {
     }
 
     /** Operador de la ranura [slot] elegido a mano; vacío = detección automática. */
+    /** null vuelve al modo automático. */
+    suspend fun setUssdMenusViaSystemApp(value: Boolean?) {
+        store.edit { p ->
+            val key = stringPreferencesKey("menus_ussd_sistema")
+            if (value == null) p.remove(key) else p[key] = value.toString()
+        }
+    }
+
     suspend fun setSimOperator(slot: Int, operatorKey: String) {
         store.edit { p ->
             val key = stringPreferencesKey("operador_sim_$slot")
