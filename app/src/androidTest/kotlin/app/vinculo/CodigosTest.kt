@@ -227,6 +227,7 @@ class CodigosTest {
         assertTrue(invalido is CodeOutcome.Failed && invalido.error in setOf(CodeError.Invalid, CodeError.MissingHash))
         val sinAlmohadilla = CodeRunner.run(context, "*594", null, UssdRoute.InApp)
         Log.i("NexoraDiagnostico", "*594 sin # -> $sinAlmohadilla")
+        Unit
     }
 
     /** Tigo Money aparece en Favoritos con Tigo y al elegirlo se escribe *555# sin enviarse. */
