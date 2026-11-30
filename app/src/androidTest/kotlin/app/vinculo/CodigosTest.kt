@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -132,14 +133,15 @@ class CodigosTest {
         compose.onNodeWithTag("anadir_codigo").performClick()
         compose.onNodeWithTag("editor_nombre").performTextReplacement("Prueba saldo")
         compose.onNodeWithTag("editor_codigo").performTextReplacement("*999#")
-        compose.onNodeWithTag("editor_guardar").performClick()
+        compose.onNodeWithTag("editor_guardar").performScrollTo().performClick()
         esperarCodigos { store.codes.value.any { it.name == "Prueba saldo" && it.code == "*999#" && it.library == OperatorRegistry.TIGO_HN } }
         val nuevo = store.codes.value.first { it.name == "Prueba saldo" }
 
         // Editar
+        compose.onNodeWithTag("lista_gestion").performScrollToNode(hasTestTag("gestion_" + nuevo.id))
         compose.onNodeWithTag("gestion_" + nuevo.id).performClick()
         compose.onNodeWithTag("editor_nombre").performTextReplacement("Prueba saldo 2")
-        compose.onNodeWithTag("editor_guardar").performClick()
+        compose.onNodeWithTag("editor_guardar").performScrollTo().performClick()
         esperarCodigos { store.codes.value.any { it.id == nuevo.id && it.name == "Prueba saldo 2" } }
 
         // Favorito, ocultar, subir

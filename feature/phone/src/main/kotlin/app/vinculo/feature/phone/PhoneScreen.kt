@@ -15,6 +15,9 @@ import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.vinculo.core.calls.CodeRunner
@@ -535,11 +538,15 @@ private fun Keypad(
 ) {
     val haptics = LocalHapticFeedback.current
     val clipboardHasText = rememberClipboardHasText()
+    // El panel «Códigos» flota sobre el marcador: ocupa la zona de coincidencias y, si la pantalla
+    // es pequeña y esa zona no basta, se extiende sobre el teclado (altura mínima garantizada).
+    val density = LocalDensity.current
+    var bottomPx by remember { mutableIntStateOf(0) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val rootMax = maxHeight
     Column(Modifier.fillMaxSize()) {
-        // Zona superior flexible: coincidencias y, encima, el panel «Códigos» (nunca tapa el
-        // teclado). El teclado queda siempre anclado abajo.
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-        val panelMax = maxHeight
+        // Zona superior flexible: coincidencias. El teclado queda siempre anclado abajo.
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp)) {
             itemsIndexed(state.matches, key = { _, c -> c.id }) { index, c ->
                 Column(
@@ -568,21 +575,9 @@ private fun Keypad(
                 ).testTag("fuera_panel"),
             )
         }
-        androidx.compose.animation.AnimatedVisibility(
-            visible = codesOpen,
-            modifier = Modifier.align(Alignment.BottomStart),
-            // Se despliega desde el botón «Códigos» (abajo a la izquierda).
-            enter = fadeIn(tween(160)) + scaleIn(
-                spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
-                initialScale = 0.6f,
-                transformOrigin = TransformOrigin(0.08f, 1f),
-            ),
-            exit = fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 0.7f, transformOrigin = TransformOrigin(0.08f, 1f)),
-        ) {
-            codesPanel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().heightIn(max = panelMax - 8.dp))
-        }
         }
 
+        Column(Modifier.fillMaxWidth().onSizeChanged { bottomPx = it.height }) {
         // Número: mantener pulsado para pegar. Vacío y con algo copiado: botón «Pegar».
         Row(
             Modifier.fillMaxWidth().height(64.dp).padding(start = 12.dp, end = 24.dp),
@@ -713,6 +708,24 @@ private fun Keypad(
             ) {
                 Box(contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Call, stringResource(R.string.p_call), modifier = Modifier.size(32.dp)) }
             }
+        }
+        }
+    }
+    val bottom = with(density) { bottomPx.toDp() }
+    val minPanel = 300.dp.coerceAtMost(rootMax - 16.dp)
+    val panelBottom = bottom.coerceAtMost(rootMax - minPanel - 8.dp).coerceAtLeast(0.dp)
+        androidx.compose.animation.AnimatedVisibility(
+            visible = codesOpen,
+            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = panelBottom),
+            // Se despliega desde el botón «Códigos» (abajo a la izquierda).
+            enter = fadeIn(tween(160)) + scaleIn(
+                spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow),
+                initialScale = 0.6f,
+                transformOrigin = TransformOrigin(0.08f, 1f),
+            ),
+            exit = fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 0.7f, transformOrigin = TransformOrigin(0.08f, 1f)),
+        ) {
+            codesPanel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().heightIn(max = (rootMax - panelBottom - 8.dp).coerceAtLeast(0.dp)))
         }
     }
 }
