@@ -146,8 +146,9 @@ class CodigosTest {
         compose.setContent { VinculoTheme(darkTheme = true) { PhoneRoute(vm, {}, {}) } }
         compose.onNodeWithTag("boton_codigos").performClick()
         compose.onNodeWithTag("panel_codigos").assertIsDisplayed()
-        // Toque abajo del todo (sobre el teclado), fuera del panel.
-        compose.onNodeWithTag("fuera_panel").performTouchInput { click(Offset(centerX, bottom - 6f)) }
+        // Toque fuera del panel: en el margen lateral izquierdo (el panel deja 16 dp a cada lado),
+        // a media altura, encima del teclado.
+        compose.onNodeWithTag("fuera_panel").performTouchInput { click(Offset(4f, centerY)) }
         compose.waitUntil(3_000) { compose.onAllNodes(hasTestTag("panel_codigos")).fetchSemanticsNodes().isEmpty() }
         assertEquals("", vm.dialer.value.number)
     }
