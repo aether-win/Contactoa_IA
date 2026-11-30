@@ -234,9 +234,9 @@ class CodigosTest {
         // Entrega a la app de Teléfono del sistema (la opción para Samsung): se entrega, nunca
         // se da por respondido, y queda en el registro de envíos.
         Thread.sleep(3_100)
-        val app = CodeRunner.run(context, "*555#", null, UssdRoute.SystemApp)
-        Log.i("NexoraDiagnostico", "*555# a la app de Teléfono (${CodeRunner.systemDialerLabel(context)}) -> $app")
-        assertTrue("resultado: $app", app is CodeOutcome.HandedOff)
+        val entrega = CodeRunner.run(context, "*555#", null, UssdRoute.SystemApp)
+        Log.i("NexoraDiagnostico", "*555# a la app de Teléfono (${CodeRunner.systemDialerLabel(context)}) -> $entrega")
+        assertTrue("resultado: $entrega", entrega is CodeOutcome.HandedOff)
         val registro = app.vinculo.core.calls.CodeLog.entries(context)
         Log.i("NexoraDiagnostico", "Registro: ${registro.take(3)}")
         assertTrue(registro.first().contains("*555#"))
