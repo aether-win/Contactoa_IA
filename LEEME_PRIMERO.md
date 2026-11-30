@@ -5,6 +5,16 @@ App Android propia de Daniel: **Contactos + Teléfono + Mensajes SMS/MMS** en un
 **Repositorio:** https://github.com/aether-win/Contactoa_IA
 
 ## Estado
+**29-nov-2026 (rama `codigos`, fusionada en `main`):**
+- **Códigos del operador** (ADR-0018):
+  - botón «Códigos» en el marcador, con un panel por SIM;
+  - Tigo y Claro Honduras verificados, más los servicios GSM;
+  - motor MMI/USSD con diagnóstico;
+  - Ajustes → Códigos del operador (añadir, editar, ordenar, ocultar, restaurar);
+  - «Detectar con *594#» en Mis números.
+- **Mensajes:** menú ⋮ con «Marcar todos como leídos».
+- **Pruebas:** 130 JVM y 29 instrumentadas en el emulador.
+
 **29-nov-2026 (rama `nexora-v2`, fusionada en `main`):**
 - Compila sin errores en GitHub Actions y el APK no tiene `INTERNET`.
 - Pruebas: 122 JVM y 22 instrumentadas/UI en el emulador.
@@ -27,7 +37,7 @@ Antes (28-nov): Nexora como **app de teléfono** (ADR-0014). Para el teléfono s
 | `docs/continuar/03-LIMITACIONES-Y-SOLUCIONES.md` | Lo imposible o difícil y cómo resolverlo |
 | `docs/continuar/04-CONTINUAR-EN-OTRA-CUENTA-DE-CLAUDE.md` | Cómo llegar al repositorio desde otra cuenta y mensaje para pegar |
 | `docs/prompts-originales/` | Las instrucciones originales del titular |
-| `docs/01…04`, `docs/mensajeria/`, `docs/adr/` (ADR-0001…0017) | Análisis, especificación, arquitectura, hoja de ruta, decisiones |
+| `docs/01…04`, `docs/mensajeria/`, `docs/adr/` (ADR-0001…0018) | Análisis, especificación, arquitectura, hoja de ruta, decisiones |
 | `THIRD_PARTY_LICENSES.md`, `AUTORIA.md`, `LICENSE` | Licencias y autoría |
 | `herramientas/pruebas-jvm/ejecutar.sh` | Pruebas sin SDK de Android (descubre solas las clases `*Test`) |
 | `docs/pruebas/01-matriz-de-pruebas.md` | Qué está probado, con qué resultado, y qué falta en dispositivo |
