@@ -107,8 +107,12 @@ object UssdText {
     }
 }
 
-/** Cómo se envía un USSD: con la API (Nexora recibe un único mensaje) o por el sistema (menús). */
-enum class UssdRoute { InApp, System }
+/**
+ * Cómo se envía un USSD: con la API (Nexora recibe un único mensaje), por Telecom desde Nexora
+ * (el sistema muestra el menú) o entregándolo a la app de Teléfono del fabricante ([SystemApp]),
+ * que en algunos equipos (Samsung) procesa los menús por una vía interna sin el aviso de error.
+ */
+enum class UssdRoute { InApp, System, SystemApp }
 
 /** Camino de ejecución elegido para un código. */
 enum class CodePath {
@@ -120,6 +124,8 @@ enum class CodePath {
     SecretCode,
     /** Restringido a apps del sistema (IMEI): solo el marcador del sistema. */
     SystemDialerOnly,
+    /** Se entrega a la app de Teléfono del fabricante para que lo envíe ella. */
+    SystemDialerApp,
     Invalid,
 }
 
@@ -133,14 +139,22 @@ enum class CodePath {
  */
 object CodeRouting {
     /** Modo del código según la biblioteca: el del primer código igual; si no se conoce, sistema. */
-    fun routeFor(code: String, library: List<ServiceCode>): UssdRoute {
+    fun routeFor(code: String, library: List<ServiceCode>, menusViaSystemApp: Boolean = false): UssdRoute {
         val normalized = MmiClassifier.analyze(code).code
         val match = library.firstOrNull { MmiClassifier.analyze(it.code).code == normalized }
-        return if (match?.inApp == true) UssdRoute.InApp else UssdRoute.System
+        return when {
+            match?.inApp == true -> UssdRoute.InApp
+            menusViaSystemApp -> UssdRoute.SystemApp
+            else -> UssdRoute.System
+        }
     }
 
     fun pathFor(kind: CodeKind, route: UssdRoute): CodePath = when (kind) {
-        CodeKind.Ussd -> if (route == UssdRoute.InApp) CodePath.UssdApi else CodePath.Telecom
+        CodeKind.Ussd -> when (route) {
+            UssdRoute.InApp -> CodePath.UssdApi
+            UssdRoute.System -> CodePath.Telecom
+            UssdRoute.SystemApp -> CodePath.SystemDialerApp
+        }
         CodeKind.Supplementary, CodeKind.ShortNumber, CodeKind.PhoneNumber -> CodePath.Telecom
         CodeKind.DialerSecret -> CodePath.SecretCode
         CodeKind.DeviceInfo -> CodePath.SystemDialerOnly

@@ -239,3 +239,9 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 - Samsung con VoLTE;
 - modo avión;
 - quitar permisos en ejecución: al revocarlos Android reinicia la app y corta las pruebas.
+
+## 9. Menús USSD por la app Teléfono del fabricante (ADR-0020)
+- **JVM (`menusPorLaAppDeTelefonoDelFabricante`):** con la opción activada, `*555#` y los códigos desconocidos se entregan a la app Teléfono; `*594#` sigue mostrando la respuesta en Nexora; los servicios suplementarios no cambian.
+- **Emulador:** `*555#` se entregó a la app «Phone» del emulador. Esa app no acepta `ACTION_CALL`, así que se abrió con el código escrito (`SystemAppPrefilled`) y el registro de envíos lo anotó.
+- **Resultado:** 137 JVM y 34/34 instrumentadas.
+- **Pendiente en el Samsung:** confirmar que con la opción activada `*555#` abre el menú sin el aviso «Problema de conexión…» y revisar el registro de envíos.

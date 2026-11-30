@@ -1,5 +1,7 @@
 package app.vinculo.feature.settings
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.History
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -127,6 +129,7 @@ class ServiceCodesViewModel(
     fun restore(library: String) = store.restoreDefaults(library)
     fun newId() = store.newId()
     fun setOperator(slot: Int, key: String) = viewModelScope.launch { settings.setSimOperator(slot, key) }
+    fun setMenusViaSystemApp(on: Boolean) = viewModelScope.launch { settings.setUssdMenusViaSystemApp(on) }
 }
 
 /** Ajustes → Teléfono → Códigos del operador. */
@@ -150,6 +153,10 @@ fun ServiceCodesRoute(viewModel: ServiceCodesViewModel, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<ServiceCode?>(null) }
     var confirmRestore by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var showLog by remember { mutableStateOf(false) }
+    val systemApp = remember { app.vinculo.core.calls.CodeRunner.systemDialerLabel(context) }
+    val isSamsung = remember { android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true) }
+    val viaApp = settings.ussdMenusViaSystemApp ?: isSamsung
 
     NexoraScreen(
         title = stringResource(R.string.sc_title),
@@ -158,6 +165,11 @@ fun ServiceCodesRoute(viewModel: ServiceCodesViewModel, onBack: () -> Unit) {
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.sc_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.sc_log)) },
+                        leadingIcon = { Icon(Icons.Rounded.History, null) },
+                        onClick = { menu = false; showLog = true },
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.sc_restore)) },
                         leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
@@ -195,6 +207,27 @@ fun ServiceCodesRoute(viewModel: ServiceCodesViewModel, onBack: () -> Unit) {
                         Text(stringResource(R.string.sc_no_sims), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     sims.forEach { line -> SimOperatorRow(line, settings.simOperators[line.slot]) { viewModel.setOperator(line.slot, it) } }
+                }
+            }
+            if (systemApp != null) {
+                item {
+                    SectionCard(stringResource(R.string.sc_send)) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { viewModel.setMenusViaSystemApp(!viaApp) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.sc_send_app, systemApp), style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    stringResource(if (viaApp) R.string.sc_send_app_on else R.string.sc_send_app_off, systemApp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Switch(checked = viaApp, onCheckedChange = { viewModel.setMenusViaSystemApp(it) }, modifier = Modifier.testTag("menus_app_sistema"))
+                        }
+                    }
                 }
             }
             item {
@@ -249,6 +282,30 @@ fun ServiceCodesRoute(viewModel: ServiceCodesViewModel, onBack: () -> Unit) {
             onSave = { edited -> viewModel.save(if (edited.id.isEmpty()) edited.copy(id = viewModel.newId()) else edited); editing = null },
             onDelete = if (c.id.isNotEmpty()) ({ viewModel.delete(c.id); editing = null }) else null,
             onDismiss = { editing = null },
+        )
+    }
+    if (showLog) {
+        var entries by remember { mutableStateOf(app.vinculo.core.calls.CodeLog.entries(context)) }
+        AlertDialog(
+            onDismissRequest = { showLog = false },
+            title = { Text(stringResource(R.string.sc_log)) },
+            text = {
+                Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.sc_log_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (entries.isEmpty()) Text(stringResource(R.string.sc_log_empty))
+                    entries.forEach { Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val clip = context.getSystemService(android.content.ClipboardManager::class.java)
+                    clip?.setPrimaryClip(android.content.ClipData.newPlainText("Registro de códigos", entries.joinToString("\n")))
+                    showLog = false
+                }) { Text(stringResource(R.string.sc_log_copy)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { app.vinculo.core.calls.CodeLog.clear(context); entries = emptyList() }) { Text(stringResource(R.string.sc_log_clear)) }
+            },
         )
     }
     if (confirmRestore) {

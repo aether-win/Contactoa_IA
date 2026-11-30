@@ -216,21 +216,25 @@ fun PhoneRoute(
      */
     fun execute(code: String, sim: SimCodes?, systemDialog: Boolean = false) {
         val library = codesPanel.codesFor(sim) + codesPanel.codes
-        val route = if (systemDialog) UssdRoute.System else CodeRouting.routeFor(code, library)
+        val viaApp = viewModel.menusViaSystemApp.value && CodeRunner.hasSystemApp(context)
+        val route = if (systemDialog) UssdRoute.System else CodeRouting.routeFor(code, library, viaApp)
         // Solo la consulta por la API tarda (espera la respuesta): ahí se ve «Enviando…».
         val waits = CodeRouting.pathFor(MmiClassifier.analyze(code).kind, route) == CodePath.UssdApi
         codeRun = if (waits) CodeRun.Running(code, sim) else null
         scope.launch {
             val outcome = CodeRunner.run(context, code, sim?.sim, route)
-            if (outcome is CodeOutcome.HandedOff && outcome.method == CodeMethod.Telecom) {
-                // El sistema muestra la respuesta o el menú encima: aquí solo un aviso breve.
+            if (outcome is CodeOutcome.HandedOff && outcome.method in setOf(CodeMethod.Telecom, CodeMethod.SystemApp, CodeMethod.SystemAppPrefilled)) {
+                // El sistema (o la app de Teléfono del fabricante) muestra la respuesta o el menú
+                // encima: aquí solo un aviso breve y honesto de lo que se hizo.
                 codeRun = null
                 val slot = (outcome.sim ?: sim?.sim)?.slot
-                Toast.makeText(
-                    context,
-                    if (slot != null) context.getString(R.string.cr_handed_toast, slot + 1) else context.getString(R.string.cr_handed_toast_default),
-                    Toast.LENGTH_LONG,
-                ).show()
+                val app = CodeRunner.systemDialerLabel(context) ?: context.getString(R.string.cr_system_app)
+                val text = when (outcome.method) {
+                    CodeMethod.SystemApp -> context.getString(R.string.cr_handed_app, app)
+                    CodeMethod.SystemAppPrefilled -> context.getString(R.string.cr_handed_app_prefilled, app)
+                    else -> if (slot != null) context.getString(R.string.cr_handed_toast, slot + 1) else context.getString(R.string.cr_handed_toast_default)
+                }
+                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
             } else {
                 codeRun = CodeRun.Done(code, sim, outcome)
             }

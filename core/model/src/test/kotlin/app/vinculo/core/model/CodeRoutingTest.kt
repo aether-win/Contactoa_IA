@@ -37,6 +37,18 @@ class CodeRoutingTest {
     }
 
     @Test
+    fun menusPorLaAppDeTelefonoDelFabricante() {
+        // Activado: los menús y desconocidos se entregan a la app de Teléfono (Samsung)…
+        assertEquals(UssdRoute.SystemApp, CodeRouting.routeFor("*555#", tigo, menusViaSystemApp = true))
+        assertEquals(UssdRoute.SystemApp, CodeRouting.routeFor("*999#", tigo, menusViaSystemApp = true))
+        assertEquals(CodePath.SystemDialerApp, CodeRouting.pathFor(CodeKind.Ussd, UssdRoute.SystemApp))
+        // …pero los de respuesta única siguen mostrando la respuesta en Nexora.
+        assertEquals(UssdRoute.InApp, CodeRouting.routeFor("*594#", tigo, menusViaSystemApp = true))
+        // Los servicios suplementarios no cambian.
+        assertEquals(CodePath.Telecom, CodeRouting.pathFor(CodeKind.Supplementary, UssdRoute.SystemApp))
+    }
+
+    @Test
     fun caminosPorTipo() {
         assertEquals(CodePath.Telecom, CodeRouting.pathFor(CodeKind.Supplementary, UssdRoute.InApp))
         assertEquals(CodePath.Telecom, CodeRouting.pathFor(CodeKind.ShortNumber, UssdRoute.InApp))

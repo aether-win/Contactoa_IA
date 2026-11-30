@@ -231,16 +231,31 @@ class CodigosTest {
         val sinAlmohadilla = CodeRunner.run(context, "*594", null, UssdRoute.InApp)
         Log.i("NexoraDiagnostico", "*594 sin # -> $sinAlmohadilla")
         cerrarAvisosDelSistema()
+        // Entrega a la app de Teléfono del sistema (la opción para Samsung): se entrega, nunca
+        // se da por respondido, y queda en el registro de envíos.
+        Thread.sleep(3_100)
+        val entrega = CodeRunner.run(context, "*555#", null, UssdRoute.SystemApp)
+        Log.i("NexoraDiagnostico", "*555# a la app de Teléfono (${CodeRunner.systemDialerLabel(context)}) -> $entrega")
+        assertTrue("resultado: $entrega", entrega is CodeOutcome.HandedOff)
+        val registro = app.vinculo.core.calls.CodeLog.entries(context)
+        Log.i("NexoraDiagnostico", "Registro: ${registro.take(3)}")
+        assertTrue(registro.first().contains("*555#"))
+        cerrarAvisosDelSistema()
     }
 
     /** Los códigos enviados por el sistema abren su aviso USSD/MMI: se cierra para no tapar otras pruebas. */
     private fun cerrarAvisosDelSistema() {
         val device = UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
-        repeat(3) {
+        repeat(2) {
             Thread.sleep(1_500)
-            device.findObject(By.text(java.util.regex.Pattern.compile("(?i)(OK|Aceptar|Cerrar|Cancel|Cancelar|Dismiss)")))?.click() ?: device.pressBack()
+            device.findObject(By.text(java.util.regex.Pattern.compile("(?i)(OK|Aceptar|Cerrar|Cancel|Cancelar|Dismiss)")))?.click()
         }
-        Thread.sleep(500)
+        // Vuelve a poner delante la pantalla de prueba (sin «atrás», que la cerraría).
+        context.startActivity(
+            android.content.Intent(context, context::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        Thread.sleep(1_000)
     }
 
     /** Tigo Money aparece en Favoritos con Tigo y al elegirlo se escribe *555# sin enviarse. */
