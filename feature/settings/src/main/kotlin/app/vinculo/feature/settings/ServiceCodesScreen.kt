@@ -4,7 +4,6 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -131,6 +130,7 @@ class ServiceCodesViewModel(
 }
 
 /** Ajustes → Teléfono → Códigos del operador. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServiceCodesRoute(viewModel: ServiceCodesViewModel, onBack: () -> Unit) {
     val codes by viewModel.codes.collectAsStateWithLifecycle()
@@ -363,7 +363,7 @@ private fun CodeManageRow(
 }
 
 /** Crear o editar un código: nombre, código (validado), descripción, categoría, icono y color. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CodeEditor(initial: ServiceCode, onSave: (ServiceCode) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(initial.name) }

@@ -280,6 +280,22 @@ class TelephonyStore(context: Context) {
         safe { resolver.update(Mms.CONTENT_URI, values, where, arrayOf(threadId.toString())) }
     }
 
+    /**
+     * Marca como leídos y vistos todos los SMS y MMS. Devuelve las filas que el proveedor dice
+     * haber cambiado, o null si lo rechazó (sin rol de SMS predeterminada el sistema no deja escribir).
+     */
+    fun markAllRead(): Int? {
+        val values = ContentValues().apply {
+            put(Sms.READ, 1)
+            put(Sms.SEEN, 1)
+        }
+        val where = "${Sms.READ} = 0 OR ${Sms.SEEN} = 0"
+        val sms = safe { resolver.update(Sms.CONTENT_URI, values, where, null) }
+        val mms = safe { resolver.update(Mms.CONTENT_URI, values, where, null) }
+        if (sms == null && mms == null) return null
+        return (sms ?: 0) + (mms ?: 0)
+    }
+
     fun deleteThread(threadId: Long): Boolean =
         safe { resolver.delete(ContentUris.withAppendedId(Telephony.Threads.CONTENT_URI, threadId), null, null) > 0 } ?: false
 

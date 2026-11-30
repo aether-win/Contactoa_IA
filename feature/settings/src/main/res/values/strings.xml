@@ -195,4 +195,22 @@
     <string name="sc_kind_secret">Código secreto del teléfono (*#*#…#*#*)</string>
     <string name="sc_kind_device">Información del dispositivo</string>
     <string name="sc_kind_invalid">Código no válido</string>
+    <string name="mn_detect">Detectar con %1$s</string>
+    <string name="mn_verify">Comprobar</string>
+    <string name="mn_close">Cerrar</string>
+    <string name="mn_detect_running">Consultando el número de la SIM %1$d</string>
+    <string name="mn_detect_wait">Enviando %1$s al operador…</string>
+    <string name="mn_detect_found">Número de la SIM %1$d</string>
+    <string name="mn_detect_not_found">Respuesta del operador (SIM %1$d)</string>
+    <string name="mn_detect_handed">SIM %1$d: resultado en pantalla del sistema</string>
+    <string name="mn_detect_failed">No se pudo consultar (SIM %1$d)</string>
+    <string name="mn_detect_confirm">¿Es tu número %1$s? Compruébalo con la respuesta antes de guardarlo.</string>
+    <string name="mn_detect_no_number">La respuesta no contiene un número válido. Puedes escribirlo a mano.</string>
+    <string name="mn_detect_handed_text">Android mostró la respuesta del operador en su propia ventana y no se la entrega a Nexora. Escribe aquí el número que aparece.</string>
+    <string name="mn_err_permission">Falta el permiso de llamadas para enviar el código.</string>
+    <string name="mn_err_sim">La SIM no está lista o no hay señal.</string>
+    <string name="mn_err_rejected">El operador rechazó el código. Puede que haya cambiado.</string>
+    <string name="mn_err_unavailable">El servicio USSD no está disponible ahora (sin red o en llamada).</string>
+    <string name="mn_err_timeout">El operador no respondió a tiempo. No se sabe si recibió el código.</string>
+    <string name="mn_err_generic">Android no pudo enviar el código.</string>
 </resources>
