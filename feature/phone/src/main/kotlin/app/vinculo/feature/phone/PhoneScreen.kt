@@ -565,16 +565,6 @@ private fun Keypad(
                 }
             }
         }
-        // Tocar fuera del panel lo cierra.
-        if (codesOpen) {
-            Box(
-                Modifier.fillMaxSize().clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onCloseCodes,
-                ).testTag("fuera_panel"),
-            )
-        }
         }
 
         Column(Modifier.fillMaxWidth().onSizeChanged { bottomPx = it.height }) {
@@ -714,6 +704,16 @@ private fun Keypad(
     val bottom = with(density) { bottomPx.toDp() }
     val minPanel = 300.dp.coerceAtMost(rootMax - 16.dp)
     val panelBottom = bottom.coerceAtMost(rootMax - minPanel - 8.dp).coerceAtLeast(0.dp)
+    // Tocar fuera del panel (también sobre el teclado) solo lo cierra, sin marcar ninguna tecla.
+    if (codesOpen) {
+        Box(
+            Modifier.fillMaxSize().clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onCloseCodes,
+            ).testTag("fuera_panel"),
+        )
+    }
         androidx.compose.animation.AnimatedVisibility(
             visible = codesOpen,
             modifier = Modifier.align(Alignment.BottomStart).padding(bottom = panelBottom),

@@ -12,6 +12,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
@@ -112,14 +115,17 @@ class CodigosTest {
         assertEquals(0, gestionar)
     }
 
-    /** Tocar fuera del panel lo cierra; el número escrito no cambia. */
+    /** Tocar fuera del panel lo cierra y no escribe ninguna tecla. */
     @Test
     fun tocarFueraCierraElPanel() {
-        compose.setContent { VinculoTheme(darkTheme = true) { PhoneRoute(phoneViewModel(), {}, {}) } }
+        val vm = phoneViewModel()
+        compose.setContent { VinculoTheme(darkTheme = true) { PhoneRoute(vm, {}, {}) } }
         compose.onNodeWithTag("boton_codigos").performClick()
         compose.onNodeWithTag("panel_codigos").assertIsDisplayed()
-        compose.onNodeWithTag("fuera_panel").performClick()
+        // Toque abajo del todo (sobre el teclado), fuera del panel.
+        compose.onNodeWithTag("fuera_panel").performTouchInput { click(Offset(centerX, bottom - 6f)) }
         compose.waitUntil(3_000) { compose.onAllNodes(hasTestTag("panel_codigos")).fetchSemanticsNodes().isEmpty() }
+        assertEquals("", vm.dialer.value.number)
     }
 
     /** Ajustes: crear, editar, favorito, ocultar, mover, borrar y restaurar; todo persiste en disco. */
