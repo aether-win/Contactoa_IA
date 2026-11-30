@@ -90,6 +90,8 @@ import app.vinculo.feature.phone.PhoneViewModel
 import app.vinculo.feature.settings.CallSettingsRoute
 import app.vinculo.feature.settings.DuplicatesRoute
 import app.vinculo.feature.settings.MyNumbersRoute
+import app.vinculo.feature.settings.ServiceCodesRoute
+import app.vinculo.feature.settings.ServiceCodesViewModel
 import app.vinculo.feature.settings.SoundsViewModel
 import app.vinculo.feature.settings.TonePickerRoute
 import app.vinculo.core.data.ToneKind
@@ -116,6 +118,7 @@ private object Routes {
     const val CALL_SETTINGS = "ajustes-llamadas"
     const val TONE = "tono/{tipo}"
     const val MY_NUMBERS = "mis-numeros"
+    const val SERVICE_CODES = "codigos-operador"
     fun tone(kind: ToneKind) = "tono/" + kind.name
     const val MEDIA = "multimedia?uri={uri}&tipo={tipo}&nombre={nombre}"
 
@@ -268,6 +271,8 @@ fun VinculoNavHost(
                             container.contactsRepository,
                             CallLogRepository(context.contentResolver, container.messaging.lookup),
                             container.settingsRepository,
+                            sims = app.vinculo.core.data.SimCards.observe(context),
+                            codes = app.vinculo.core.data.ServiceCodeStore.get(context).codes,
                         )
                     }
                 })
@@ -277,6 +282,8 @@ fun VinculoNavHost(
                     onMessage = { openChatWith(listOf(it)) },
                     dialRequest = dialRequest,
                     onDialRequestHandled = { dialRequest = null },
+                    onManageCodes = { nav.navigate(Routes.SERVICE_CODES) },
+                    onSaveSimNumber = { slot, number -> scope.launch { container.settingsRepository.setSimNumber(slot, number) } },
                 )
             }
 
@@ -428,6 +435,7 @@ fun VinculoNavHost(
                     onBack = { nav.popBackStack() },
                     onOpenTone = { nav.navigate(Routes.tone(it)) },
                     onOpenMyNumbers = { nav.navigate(Routes.MY_NUMBERS) },
+                    onOpenServiceCodes = { nav.navigate(Routes.SERVICE_CODES) },
                 )
             }
             composable(Routes.TONE, arguments = listOf(navArgument("tipo") { type = NavType.StringType })) { entry ->
@@ -438,6 +446,12 @@ fun VinculoNavHost(
             composable(Routes.MY_NUMBERS) {
                 val vm: SoundsViewModel = viewModel(factory = viewModelFactory { initializer { SoundsViewModel(container.settingsRepository, container.tones) } })
                 MyNumbersRoute(vm, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.SERVICE_CODES) {
+                val vm: ServiceCodesViewModel = viewModel(factory = viewModelFactory {
+                    initializer { ServiceCodesViewModel(app.vinculo.core.data.ServiceCodeStore.get(context), container.settingsRepository, app.vinculo.core.data.SimCards.observe(context)) }
+                })
+                ServiceCodesRoute(vm, onBack = { nav.popBackStack() })
             }
 
             // ------------------------------------------------------------ Ajustes
@@ -454,6 +468,7 @@ fun VinculoNavHost(
                     onOpenCallSettings = { nav.navigate(Routes.CALL_SETTINGS) },
                     onOpenMessageTone = { nav.navigate(Routes.tone(ToneKind.Message)) },
                     onOpenMyNumbers = { nav.navigate(Routes.MY_NUMBERS) },
+                    onOpenServiceCodes = { nav.navigate(Routes.SERVICE_CODES) },
                     importUri = entry.string("importar")?.let(Uri::parse),
                 )
             }

@@ -84,6 +84,11 @@ data class AppSettings(
 
     /** Números propios escritos a mano por ranura de SIM («0» = SIM 1, «1» = SIM 2). */
     val simNumbers: Map<Int, String> = emptyMap(),
+    /**
+     * Operador elegido a mano por ranura (clave de OperatorRegistry) cuando la detección
+     * automática falla. Sin entrada = automático.
+     */
+    val simOperators: Map<Int, String> = emptyMap(),
 ) {
     companion object {
         const val SILENT_TONE = "silencio"
@@ -128,6 +133,9 @@ class SettingsRepository(context: Context) {
             otpOtherApps = p[KEY_OTP_OTHERS] ?: true,
             simNumbers = buildMap {
                 for (slot in 0..3) p[stringPreferencesKey("numero_sim_$slot")]?.takeIf(String::isNotBlank)?.let { put(slot, it) }
+            },
+            simOperators = buildMap {
+                for (slot in 0..3) p[stringPreferencesKey("operador_sim_$slot")]?.takeIf(String::isNotBlank)?.let { put(slot, it) }
             },
         )
     }
@@ -182,6 +190,14 @@ class SettingsRepository(context: Context) {
             p[KEY_CUSTOM_TONES] = p[KEY_CUSTOM_TONES].orEmpty().filterNot { it.endsWith(SEP + uri) }.toSet()
             if (p[KEY_CALL_TONE] == uri) p.remove(KEY_CALL_TONE)
             if (p[KEY_MSG_TONE] == uri) p.remove(KEY_MSG_TONE)
+        }
+    }
+
+    /** Operador de la ranura [slot] elegido a mano; vacío = detección automática. */
+    suspend fun setSimOperator(slot: Int, operatorKey: String) {
+        store.edit { p ->
+            val key = stringPreferencesKey("operador_sim_$slot")
+            if (operatorKey.isBlank()) p.remove(key) else p[key] = operatorKey
         }
     }
 

@@ -173,4 +173,14 @@
     <string name="s_otp_others_on">Activado: Nexora puede leer las notificaciones para encontrar códigos</string>
     <string name="s_otp_others_off">Desactivado: toca para dar a Nexora el acceso a notificaciones</string>
     <string name="s_otp_others_hint">Se analiza solo en el teléfono, sin Internet. Si Android dice «ajuste restringido», ve a Ajustes → Aplicaciones → Nexora → ⋮ → Permitir ajustes restringidos. Algunas versiones de Android ocultan los códigos a estas apps.</string>
+    <string name="m_mark_all_read">Marcar todos como leídos</string>
+    <plurals name="m_all_read_done">
+        <item quantity="one">%1$d conversación marcada como leída</item>
+        <item quantity="other">%1$d conversaciones marcadas como leídas</item>
+    </plurals>
+    <string name="m_all_read_none">No hay mensajes sin leer</string>
+    <string name="m_all_read_failed">Android no confirmó el cambio: algunos mensajes siguen sin leer</string>
+    <string name="m_all_read_role_title">Nexora no es tu app de mensajes</string>
+    <string name="m_all_read_role_text">Android solo deja cambiar el estado de lectura a la app de SMS predeterminada. Elige Nexora como app de mensajes para marcar todo como leído.</string>
+    <string name="m_all_read_role_yes">Elegir Nexora</string>
 </resources>

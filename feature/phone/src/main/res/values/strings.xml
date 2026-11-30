@@ -30,4 +30,61 @@
     <string name="p_role_message">Con Nexora como app de teléfono, las llamadas entrantes y salientes se ven en la pantalla de llamada de Nexora. Puedes volver a la app de tu teléfono cuando quieras en Ajustes de Android → Aplicaciones predeterminadas. Aviso: la grabación de llamadas del fabricante solo funciona con su propia app de teléfono.</string>
     <string name="p_role_button">Usar Nexora</string>
     <string name="p_role_later">Ahora no</string>
+
+    <!-- Panel «Códigos» -->
+    <string name="cp_button">Códigos</string>
+    <string name="cp_title">Códigos</string>
+    <string name="cp_manage">Gestionar códigos</string>
+    <string name="cp_close">Cerrar códigos</string>
+    <string name="cp_no_sim">Sin SIM detectada: códigos generales</string>
+    <string name="cp_sim_line">SIM %1$d · %2$s</string>
+    <string name="cp_sim_line_manual">SIM %1$d · %2$s (elegido a mano)</string>
+    <string name="cp_sim_chip">SIM %1$d · %2$s</string>
+    <string name="cp_operator_unknown">operador no identificado</string>
+    <string name="cp_unknown_operator">No se pudo identificar el operador de esta SIM. Puedes elegirlo a mano.</string>
+    <string name="cp_choose_operator">Elegir operador</string>
+    <string name="cp_favorites">Favoritos</string>
+    <string name="cp_empty">No hay códigos para esta SIM. Añade los tuyos en Gestionar códigos.</string>
+
+    <!-- Envío de códigos -->
+    <string name="cr_choose_sim">¿Por qué SIM quieres enviar este código?</string>
+    <string name="cr_sending">Enviando al operador…</string>
+    <string name="cr_response">Respuesta del operador</string>
+    <string name="cr_response_empty">El operador respondió sin texto.</string>
+    <string name="cr_menu_hint">Es un menú que pide elegir una opción. Android solo deja contestarlo en su propio diálogo.</string>
+    <string name="cr_continue_system">Continuar en el diálogo del sistema</string>
+    <string name="cr_copy">Copiar</string>
+    <string name="cr_close">Cerrar</string>
+    <string name="cr_retry">Reintentar</string>
+    <string name="cr_try_system">Probar con el diálogo del sistema</string>
+    <string name="cr_open_system_dialer">Abrir en el marcador del sistema</string>
+    <string name="cr_no_system_dialer">No hay otro marcador en este teléfono</string>
+    <string name="cr_save_number">Guardar %1$s como número de la SIM %2$d</string>
+    <string name="cr_number_saved">Número guardado para la SIM %1$d</string>
+    <string name="cr_handed_network">Código enviado a la red. Android mostrará la respuesta del operador en su propio aviso; Nexora no la recibe, así que no puede confirmar el resultado.</string>
+    <string name="cr_handed_secret">Código entregado a las apps del sistema que lo usan.</string>
+    <string name="cr_e_invalid">Código no válido</string>
+    <string name="cr_e_invalid_text">Solo puede llevar números, * y #, y en el orden de un código de operador (por ejemplo *594#).</string>
+    <string name="cr_e_missing_hash">Falta la # final</string>
+    <string name="cr_e_missing_hash_text">Los códigos de operador terminan en #. Añádela y vuelve a enviarlo.</string>
+    <string name="cr_e_too_long">Código demasiado largo</string>
+    <string name="cr_e_too_long_text">Un código USSD puede tener como máximo 182 caracteres.</string>
+    <string name="cr_e_permission">Falta el permiso de llamadas</string>
+    <string name="cr_e_permission_text">Android exige el permiso de llamadas para enviar códigos al operador.</string>
+    <string name="cr_e_no_sim">No hay SIM</string>
+    <string name="cr_e_no_sim_text">Inserta una SIM o activa una eSIM para enviar códigos al operador.</string>
+    <string name="cr_e_sim_not_ready">La SIM no está lista</string>
+    <string name="cr_e_sim_not_ready_text">La SIM está bloqueada (PIN) o todavía se está activando. Prueba en unos segundos o con la otra SIM.</string>
+    <string name="cr_e_rejected">El operador no lo aceptó</string>
+    <string name="cr_e_rejected_text">La red devolvió un error. Puede que el código no exista para tu operador, que esté en otra SIM o que haya un fallo de conexión.</string>
+    <string name="cr_e_unavailable">Servicio no disponible</string>
+    <string name="cr_e_unavailable_text">Sin cobertura, en modo avión o el operador no ofrece este servicio ahora.</string>
+    <string name="cr_e_not_confirmed">Sin confirmación</string>
+    <string name="cr_e_not_confirmed_text">Android no confirmó el envío ni llegó respuesta en 35 segundos. No se sabe si el operador lo recibió.</string>
+    <string name="cr_e_restricted">Android no lo permite</string>
+    <string name="cr_e_restricted_text">Este código muestra datos del equipo (como el IMEI) que Android solo deja ver al marcador del sistema.</string>
+    <string name="cr_e_not_dialer">Hace falta que Nexora sea tu app de teléfono</string>
+    <string name="cr_e_not_dialer_text">Los códigos del sistema (*#*#…#*#*) solo los puede enviar la app de teléfono predeterminada.</string>
+    <string name="cr_e_failed">No se pudo enviar</string>
+    <string name="cr_e_failed_text">Android rechazó el envío. Prueba de nuevo o ábrelo en el marcador del sistema.</string>
 </resources>

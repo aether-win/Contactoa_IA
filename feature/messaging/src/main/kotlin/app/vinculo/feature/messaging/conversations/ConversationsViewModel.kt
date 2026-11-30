@@ -114,6 +114,11 @@ class ConversationsViewModel(private val repository: MessagingRepository) : View
         chosen.forEach { repository.setArchived(it.threadId, archive) }
     }
 
+    /** Menú ⋮ → «Marcar todos como leídos». */
+    fun markAllRead() = viewModelScope.launch {
+        _events.emit(ConversationEvent.AllRead(repository.markAllRead()))
+    }
+
     fun markReadSelected() = viewModelScope.launch {
         val chosen = selected()
         clearSelection()
@@ -138,4 +143,5 @@ sealed interface ConversationEvent {
     data class Blocked(val name: String) : ConversationEvent
     data object BlockFailed : ConversationEvent
     data class Deleted(val count: Int) : ConversationEvent
+    data class AllRead(val result: app.vinculo.core.messaging.MarkAllReadResult) : ConversationEvent
 }

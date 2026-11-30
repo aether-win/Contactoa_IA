@@ -26,4 +26,6 @@ dependencies {
     api(platform(libs.compose.bom))
     api(libs.bundles.compose)
     implementation(libs.androidx.core.ktx)
+    // Iconos, colores y nombres de los códigos de operador (tipos de :core:model, Kotlin puro).
+    api(project(":core:model"))
 }

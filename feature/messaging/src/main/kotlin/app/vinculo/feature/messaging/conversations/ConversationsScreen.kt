@@ -106,6 +106,12 @@ import app.vinculo.core.designsystem.component.VinculoSearchField
 import app.vinculo.core.messaging.model.Conversation
 import app.vinculo.core.messaging.model.MessageHit
 import app.vinculo.feature.messaging.R
+import app.vinculo.core.messaging.role.SmsRole
+import app.vinculo.core.messaging.MarkAllReadResult
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.MoreVert
 import app.vinculo.feature.messaging.common.formatListDate
 
 @Composable
@@ -136,9 +142,24 @@ fun ConversationsRoute(
     }
     val showNotificationPrompt = !notificationsOn && appSettings?.notificationPromptDismissed == false
 
+    // Sin el rol de SMS no se puede marcar nada: se ofrece pedirlo y, si se concede, se reintenta.
+    var askRole by remember { mutableStateOf(false) }
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (SmsRole.isHeld(context)) viewModel.markAllRead()
+    }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
+            if (event is ConversationEvent.AllRead && event.result == MarkAllReadResult.NeedsDefaultSmsApp) {
+                askRole = true
+                return@collect
+            }
             val text = when (event) {
+                is ConversationEvent.AllRead -> when (val r = event.result) {
+                    is MarkAllReadResult.Done -> context.resources.getQuantityString(R.plurals.m_all_read_done, r.conversations, r.conversations)
+                    MarkAllReadResult.NothingUnread -> context.getString(R.string.m_all_read_none)
+                    is MarkAllReadResult.Failed -> context.getString(R.string.m_all_read_failed)
+                    MarkAllReadResult.NeedsDefaultSmsApp -> ""
+                }
                 is ConversationEvent.Blocked -> context.getString(R.string.m_blocked_done, event.name)
                 ConversationEvent.BlockFailed -> context.getString(R.string.m_block_failed)
                 is ConversationEvent.Deleted -> context.getString(R.string.m_deleted_many, event.count)
@@ -159,6 +180,7 @@ fun ConversationsRoute(
         onDelete = { viewModel.delete(it) },
         onRetryPending = { viewModel.retryPendingMms() },
         onOpenSettings = onOpenSettings,
+        onMarkAllRead = { viewModel.markAllRead() },
         showNotificationPrompt = showNotificationPrompt,
         onEnableNotifications = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedNotifications) {
@@ -179,6 +201,21 @@ fun ConversationsRoute(
         onArchiveSelected = { viewModel.archiveSelected() },
         onDeleteSelected = { confirmDeleteSelected = true },
     )
+
+    if (askRole) {
+        AlertDialog(
+            onDismissRequest = { askRole = false },
+            icon = { Icon(Icons.Rounded.MarkChatRead, contentDescription = null) },
+            title = { Text(stringResource(R.string.m_all_read_role_title)) },
+            text = { Text(stringResource(R.string.m_all_read_role_text)) },
+            confirmButton = {
+                TextButton(onClick = { askRole = false; roleLauncher.launch(SmsRole.requestIntent(context)) }) {
+                    Text(stringResource(R.string.m_all_read_role_yes))
+                }
+            },
+            dismissButton = { TextButton(onClick = { askRole = false }) { Text(stringResource(R.string.m_cancel)) } },
+        )
+    }
 
     if (confirmDeleteSelected) {
         AlertDialog(
@@ -221,6 +258,7 @@ fun ConversationsScreen(
     onDelete: (Conversation) -> Unit,
     onRetryPending: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onMarkAllRead: () -> Unit = {},
     showNotificationPrompt: Boolean = false,
     onEnableNotifications: () -> Unit = {},
     onDismissNotificationPrompt: () -> Unit = {},
@@ -260,7 +298,26 @@ fun ConversationsScreen(
                         IconButton(onClick = onArchiveSelected) { Icon(Icons.Rounded.Archive, stringResource(R.string.m_archive)) }
                         IconButton(onClick = onDeleteSelected) { Icon(Icons.Rounded.Delete, stringResource(R.string.m_delete)) }
                     } else {
-                        IconButton(onClick = onOpenSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.m_settings)) }
+                        var menu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { menu = true }, modifier = Modifier.testTag("menu_mensajes")) {
+                                Icon(Icons.Rounded.MoreVert, stringResource(R.string.m_more))
+                            }
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.m_mark_all_read)) },
+                                    leadingIcon = { Icon(Icons.Rounded.MarkChatRead, null) },
+                                    onClick = { menu = false; onMarkAllRead() },
+                                    modifier = Modifier.testTag("marcar_todos_leidos"),
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.m_settings)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Settings, null) },
+                                    onClick = { menu = false; onOpenSettings() },
+                                    modifier = Modifier.testTag("ajustes_mensajes"),
+                                )
+                            }
+                        }
                     }
                 }
             }

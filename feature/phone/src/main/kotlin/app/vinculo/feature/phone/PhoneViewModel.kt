@@ -4,7 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.vinculo.core.data.ContactsRepository
 import app.vinculo.core.data.SettingsRepository
+import app.vinculo.core.data.SimLine
 import app.vinculo.core.model.ContactSummary
+import app.vinculo.core.model.Operator
+import app.vinculo.core.model.OperatorRegistry
+import app.vinculo.core.model.ServiceCode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import app.vinculo.core.model.DialInput
 import app.vinculo.core.model.PhoneText
 import app.vinculo.core.model.T9
@@ -30,11 +36,62 @@ data class DialerState(
     val hasDialableNumber: Boolean get() = PhoneText.digits(number).length >= 3
 }
 
+/** Una SIM con su biblioteca de códigos, para el panel «Códigos». */
+data class SimCodes(
+    val sim: SimLine,
+    /** Operador detectado o elegido a mano; null = desconocido. */
+    val operator: Operator?,
+    /** true si el operador lo eligió el usuario (la detección automática falló). */
+    val manual: Boolean,
+)
+
+/** Estado del panel «Códigos». */
+data class CodesPanelState(
+    val sims: List<SimCodes> = emptyList(),
+    /** Todos los códigos visibles (integrados + propios), en el orden del usuario. */
+    val codes: List<ServiceCode> = emptyList(),
+) {
+    /** Códigos de una SIM: los de su operador, los GSM y los propios; favoritos primero. */
+    fun codesFor(simCodes: SimCodes?): List<ServiceCode> {
+        val libraries = listOfNotNull(simCodes?.operator?.library, OperatorRegistry.PERSONAL, OperatorRegistry.GSM)
+        val visible = codes.filter { !it.hidden && it.library in libraries }
+        return visible.filter { it.favorite } + visible.filterNot { it.favorite }
+    }
+}
+
 class PhoneViewModel(
     contacts: ContactsRepository,
     callLog: CallLogRepository,
     settings: SettingsRepository,
+    sims: Flow<List<SimLine>> = flowOf(emptyList()),
+    codes: Flow<List<ServiceCode>> = flowOf(emptyList()),
 ) : ViewModel() {
+
+    /** SIM + operador (el elegido a mano manda) + códigos; se actualiza al cambiar las SIM. */
+    val codesPanel: StateFlow<CodesPanelState> = combine(sims, settings.settings, codes) { lines, s, all ->
+        CodesPanelState(
+            sims = lines.map { line ->
+                // «ninguno» = el usuario eligió no usar biblioteca de operador para esta SIM.
+                val chosen = s.simOperators[line.slot]
+                val manual = chosen?.let(OperatorRegistry::byKey)
+                when {
+                    chosen == "ninguno" -> SimCodes(line, null, true)
+                    else -> SimCodes(line, manual ?: line.operator, manual != null)
+                }
+            },
+            codes = all,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CodesPanelState())
+
+    /** SIM elegida para el código escrito (al tomarlo del panel de esa SIM). */
+    private val _codeSim = MutableStateFlow<Int?>(null)
+    val codeSim: StateFlow<Int?> = _codeSim.asStateFlow()
+
+    /** Pone [code] en el marcador (sin ejecutarlo) y recuerda la SIM de su biblioteca. */
+    fun pickCode(code: ServiceCode, subscriptionId: Int?) {
+        input.value = DialInput.of(code.code)
+        _codeSim.value = subscriptionId
+    }
 
     private val input = MutableStateFlow(DialInput())
 
@@ -63,8 +120,8 @@ class PhoneViewModel(
     fun press(key: Char) = input.update { it.insert(key) }
     /** Borra el carácter anterior al cursor. */
     fun backspace() = input.update { it.backspace() }
-    fun clear() { input.value = DialInput() }
-    fun set(value: String) { input.value = DialInput.of(value) }
+    fun clear() { input.value = DialInput(); _codeSim.value = null }
+    fun set(value: String) { input.value = DialInput.of(value); _codeSim.value = null }
     /** El usuario tocó el número: el cursor se coloca ahí. */
     fun moveCursor(position: Int) = input.update { it.moveCursor(position) }
 

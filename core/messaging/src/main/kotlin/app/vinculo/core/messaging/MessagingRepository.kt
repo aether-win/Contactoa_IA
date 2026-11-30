@@ -27,6 +27,7 @@ import app.vinculo.core.messaging.send.MmsSender
 import app.vinculo.core.messaging.send.SmsSender
 import app.vinculo.core.messaging.sim.SimRepository
 import app.vinculo.core.messaging.telephony.TelephonyStore
+import app.vinculo.core.messaging.role.SmsRole
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -40,6 +41,17 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
 /** Lo que la interfaz de mensajería necesita, en forma de flujos que se actualizan solos. */
+/** Resultado de [MessagingRepository.markAllRead]. */
+sealed interface MarkAllReadResult {
+    /** Se marcaron [conversations] conversaciones y el proveedor lo confirma. */
+    data class Done(val conversations: Int) : MarkAllReadResult
+    data object NothingUnread : MarkAllReadResult
+    /** Nexora no es la app de SMS predeterminada: Android no permite cambiar el estado de lectura. */
+    data object NeedsDefaultSmsApp : MarkAllReadResult
+    /** El sistema rechazó el cambio o quedaron [remaining] conversaciones sin leer. */
+    data class Failed(val remaining: Int) : MarkAllReadResult
+}
+
 class MessagingRepository internal constructor(
     context: Context,
     private val store: TelephonyStore,
@@ -203,6 +215,21 @@ class MessagingRepository internal constructor(
         store.markThreadRead(threadId)
         notifier.cancel(threadId)
         Unit
+    }
+
+    /**
+     * «Marcar todos como leídos». Solo la app de SMS predeterminada puede escribir en el proveedor,
+     * así que sin el rol no se toca nada y se informa. El resultado se comprueba releyendo los no
+     * leídos: no se da por hecho lo que el sistema no confirma.
+     */
+    suspend fun markAllRead(): MarkAllReadResult = withContext(Dispatchers.IO) {
+        if (!SmsRole.isHeld(app)) return@withContext MarkAllReadResult.NeedsDefaultSmsApp
+        val before = store.unreadCounts()
+        if (before.isEmpty()) return@withContext MarkAllReadResult.NothingUnread
+        store.markAllRead() ?: return@withContext MarkAllReadResult.Failed(before.size)
+        val after = store.unreadCounts()
+        (before.keys - after.keys).forEach { notifier.cancel(it) }
+        if (after.isEmpty()) MarkAllReadResult.Done(before.size) else MarkAllReadResult.Failed(after.size)
     }
 
     suspend fun draft(threadId: Long): String? = meta.get(threadId)?.draft

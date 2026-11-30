@@ -150,3 +150,43 @@ Tipos: **JVM** (Kotlin puro, sin Android) · **Instr.** (instrumentada en emulad
 **Cómo se prueba la ventana flotante:** en el emulador, UiAutomator no lista las ventanas que una app dibuja sobre otras. La prueba comprueba la ventana real por su estado: está abierta, mide 249×52 y es visible, no hay pantalla completa y Ajustes de Android sigue delante. Después pulsa los botones en el mismo componente que dibuja la ventana, con la llamada real del emulador. Falta comprobar en un teléfono con TalkBack que la ventana se puede leer y usar.
 
 **Pendiente en teléfono real (Samsung):** los tres modos con One UI, tono propio con Bluetooth y «No molestar», notificación de SMS con «Copiar código» con un código real, códigos de otras apps (acceso a notificaciones y «ajustes restringidos»), «Mis números» con dos SIM.
+
+## 7. Códigos del operador y menú de Mensajes (ADR-0018)
+
+**JVM (`ServiceCodesTest`, 8 pruebas):**
+- identificación de Tigo y Claro por MCC/MNC y por nombre;
+- clasificación MMI/USSD (USSD, suplementario, número corto, secreto, IMEI, inválido, sin `#`, demasiado largo);
+- formato de guardado de ida y vuelta, con integrados borrados y fusión con integrados nuevos;
+- extracción del número de una respuesta USSD (solo números válidos).
+
+**Instrumentadas (`CodigosTest`, emulador API 34):**
+
+| Prueba | Qué comprueba |
+|---|---|
+| `panelInsertaElCodigoSinEjecutarlo` | El botón «Códigos» abre el panel. La lista se desplaza hasta un código GSM y vuelve. Al elegir `#123#` (saldo Tigo) el panel se cierra, el código queda escrito y no se envía nada. |
+| `tocarFueraCierraElPanel` | Un toque fuera del panel (sobre el teclado) lo cierra y no escribe ninguna tecla. |
+| `ajustesCrudYPersistencia` | Crear, editar, favorito, ocultar, subir, borrar un integrado, restaurar y borrar el propio. El archivo en disco refleja los cambios. |
+| `motorUssdRegistraElResultadoReal` | Envía `*123#`, `*#21#` y `*#06#` con el motor real y registra lo que contestó Android (ver abajo). |
+| `menuDeMensajes` | El menú ⋮ abre «Marcar todos como leídos» y «Ajustes». |
+| `marcarTodosComoLeidosReal` | Sin el rol de SMS el resultado es «requiere app de SMS predeterminada» y no se toca nada. |
+
+**Resultado real del motor en el emulador** (sin operador real):
+
+| Código | Resultado | Lectura |
+|---|---|---|
+| `*123#` | `NotConfirmed` | El módem simulado no contestó en 35 s; no se dio por hecho. |
+| `*#21#` | `HandedOff(Telecom)` | Entregado al sistema. |
+| `*#06#` | `Restricted` | IMEI: se ofrece el marcador del sistema. |
+
+**Hallazgos de las pruebas (corregidos):**
+- En pantallas pequeñas, la zona sobre el teclado medía 0 dp y el panel no se veía. Ahora flota sobre el marcador con altura mínima.
+- El área para cerrar el panel quedaba tapada por el propio panel. Ahora cubre todo el marcador detrás del panel.
+- Conceder el rol de SMS desde la consola reinicia la app y corta la ejecución de las pruebas. El camino con rol se prueba solo si el dispositivo ya lo tiene, así que **no se ejecutó en CI**.
+
+**Pendiente en teléfono real:**
+- `*594#` y `#123#` con una SIM Tigo;
+- `*129#` y `*120#` con una SIM Claro;
+- dos SIM;
+- cambio de SIM en caliente;
+- «Detectar con `*594#`» en Mis números;
+- «Marcar todos como leídos» siendo la app de SMS predeterminada.

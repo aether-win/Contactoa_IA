@@ -60,6 +60,23 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.vinculo.core.data.SimCards
+import kotlinx.coroutines.launch
+import app.vinculo.core.model.UssdText
+import app.vinculo.core.model.ServiceCode
+import app.vinculo.core.model.OperatorRegistry
+import app.vinculo.core.model.MmiClassifier
+import app.vinculo.core.model.CodeKind
+import app.vinculo.core.model.CodeCategory
+import app.vinculo.core.data.ServiceCodeStore
+import app.vinculo.core.calls.CodeRunner
+import app.vinculo.core.calls.CodeOutcome
+import app.vinculo.core.calls.CodeError
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.core.content.ContextCompat
+import android.content.pm.PackageManager
 import app.vinculo.core.data.SimLine
 import app.vinculo.core.designsystem.component.EmptyState
 import app.vinculo.core.designsystem.component.NexoraScreen
@@ -82,6 +99,34 @@ fun MyNumbersRoute(viewModel: SoundsViewModel, onBack: () -> Unit) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh() }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
     var editing by remember { mutableStateOf<SimLine?>(null) }
+    val codes by remember { ServiceCodeStore.get(context) }.codes.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var detection by remember { mutableStateOf<Detection?>(null) }
+    var pendingDetect by remember { mutableStateOf<Pair<SimLine, ServiceCode>?>(null) }
+    fun detect(line: SimLine, code: ServiceCode) {
+        detection = Detection.Running(line, code)
+        scope.launch {
+            val outcome = CodeRunner.run(context, code.code, line)
+            val region = line.countryIso.uppercase().ifBlank { PhoneNumbers.DEFAULT_REGION }
+            detection = when (outcome) {
+                is CodeOutcome.Response -> Detection.Answer(line, code, outcome.text, UssdText.phoneNumber(outcome.text, region))
+                is CodeOutcome.HandedOff -> Detection.HandedOff(line, code)
+                is CodeOutcome.Failed -> Detection.Failed(line, code, outcome.error)
+            }
+        }
+    }
+    val callPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        val p = pendingDetect
+        pendingDetect = null
+        if (ok && p != null) detect(p.first, p.second)
+    }
+    // Código «Mi número» de la biblioteca del operador de la SIM (detectado o elegido a mano).
+    fun numberCodeFor(line: SimLine): ServiceCode? {
+        val chosen = s.simOperators[line.slot]
+        val op = if (chosen != null) OperatorRegistry.byKey(chosen) else line.operator
+        val lib = op?.library ?: return null
+        return codes.firstOrNull { it.library == lib && it.category == CodeCategory.Number && !it.hidden && MmiClassifier.analyze(it.code).kind == CodeKind.Ussd }
+    }
 
     NexoraScreen(
         title = stringResource(R.string.mn_title),
@@ -112,6 +157,16 @@ fun MyNumbersRoute(viewModel: SoundsViewModel, onBack: () -> Unit) {
                     number = number,
                     fromSim = line.detectedNumber.isNotBlank(),
                     onEdit = { editing = line },
+                    detectCode = if (line.detectedNumber.isBlank()) numberCodeFor(line)?.code else null,
+                    onDetect = {
+                        val code = numberCodeFor(line) ?: return@SimCardView
+                        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                            detect(line, code)
+                        } else {
+                            pendingDetect = line to code
+                            callPermission.launch(Manifest.permission.CALL_PHONE)
+                        }
+                    },
                     onCopy = {
                         val clipboard = context.getSystemService(ClipboardManager::class.java)
                         clipboard?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.mn_title), PhoneNumbers.display(number)))
@@ -132,6 +187,15 @@ fun MyNumbersRoute(viewModel: SoundsViewModel, onBack: () -> Unit) {
                 )
             }
         }
+    }
+
+    detection?.let { d ->
+        DetectionDialog(
+            d,
+            onSave = { number -> viewModel.setSimNumber(d.line.slot, number); detection = null },
+            onWrite = { detection = null; editing = d.line },
+            onDismiss = { detection = null },
+        )
     }
 
     editing?.let { line ->
@@ -162,7 +226,16 @@ fun MyNumbersRoute(viewModel: SoundsViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SimCardView(line: SimLine, number: String, fromSim: Boolean, onEdit: () -> Unit, onCopy: () -> Unit, onShare: () -> Unit) {
+private fun SimCardView(
+    line: SimLine,
+    number: String,
+    fromSim: Boolean,
+    onEdit: () -> Unit,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+    detectCode: String? = null,
+    onDetect: () -> Unit = {},
+) {
     val primary = MaterialTheme.colorScheme.primary
     val tint = if (line.color != 0) Color(line.color).copy(alpha = 1f) else primary
     Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -199,6 +272,9 @@ private fun SimCardView(line: SimLine, number: String, fromSim: Boolean, onEdit:
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         TextButton(onClick = onCopy) { Icon(Icons.Rounded.ContentCopy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.mn_copy)) }
                         TextButton(onClick = onShare) { Icon(Icons.Rounded.Share, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.mn_share)) }
+                        if (!fromSim && detectCode != null) {
+                            TextButton(onClick = onDetect) { Text(stringResource(R.string.mn_verify)) }
+                        }
                         if (!fromSim) {
                             TextButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.mn_edit)) }
                         }
@@ -206,10 +282,90 @@ private fun SimCardView(line: SimLine, number: String, fromSim: Boolean, onEdit:
                 } else {
                     Text(stringResource(R.string.mn_unknown), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
-                    Button(onClick = onEdit) { Text(stringResource(R.string.mn_write)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onEdit) { Text(stringResource(R.string.mn_write)) }
+                        if (detectCode != null) {
+                            OutlinedButton(onClick = onDetect, modifier = Modifier.testTag("detectar_numero_${line.slot}")) {
+                                Text(stringResource(R.string.mn_detect, detectCode))
+                            }
+                        }
+                    }
                     Spacer(Modifier.height(4.dp))
                 }
             }
         }
     }
+}
+
+/** Estado de «Detectar con el código del operador». */
+private sealed interface Detection {
+    val line: SimLine
+    val code: ServiceCode
+    data class Running(override val line: SimLine, override val code: ServiceCode) : Detection
+    /** Respuesta real del operador; [number] = número válido encontrado en ella (o null). */
+    data class Answer(override val line: SimLine, override val code: ServiceCode, val text: String, val number: String?) : Detection
+    data class HandedOff(override val line: SimLine, override val code: ServiceCode) : Detection
+    data class Failed(override val line: SimLine, override val code: ServiceCode, val error: CodeError) : Detection
+}
+
+/** Nunca se guarda solo: el usuario ve la respuesta del operador y confirma el número. */
+@Composable
+private fun DetectionDialog(d: Detection, onSave: (String) -> Unit, onWrite: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                stringResource(
+                    when (d) {
+                        is Detection.Running -> R.string.mn_detect_running
+                        is Detection.Answer -> if (d.number != null) R.string.mn_detect_found else R.string.mn_detect_not_found
+                        is Detection.HandedOff -> R.string.mn_detect_handed
+                        is Detection.Failed -> R.string.mn_detect_failed
+                    },
+                    d.line.slot + 1,
+                ),
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                when (d) {
+                    is Detection.Running -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Text(stringResource(R.string.mn_detect_wait, d.code.code))
+                    }
+                    is Detection.Answer -> {
+                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                            Text(d.text, Modifier.padding(12.dp).testTag("respuesta_numero"), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (d.number != null) {
+                            Text(stringResource(R.string.mn_detect_confirm, PhoneNumbers.display(d.number)))
+                        } else {
+                            Text(stringResource(R.string.mn_detect_no_number))
+                        }
+                    }
+                    is Detection.HandedOff -> Text(stringResource(R.string.mn_detect_handed_text))
+                    is Detection.Failed -> Text(stringResource(detectionError(d.error)))
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                d is Detection.Answer && d.number != null ->
+                    TextButton(onClick = { onSave(d.number) }, modifier = Modifier.testTag("guardar_numero_detectado")) { Text(stringResource(R.string.tn_save)) }
+                d is Detection.Running -> {}
+                else -> TextButton(onClick = onWrite) { Text(stringResource(R.string.mn_write)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(if (d is Detection.Running) R.string.st_cancel else R.string.mn_close)) } },
+    )
+}
+
+private fun detectionError(e: CodeError): Int = when (e) {
+    CodeError.NoPermission -> R.string.mn_err_permission
+    CodeError.NoSim, CodeError.SimNotReady -> R.string.mn_err_sim
+    CodeError.OperatorRejected -> R.string.mn_err_rejected
+    CodeError.ServiceUnavailable -> R.string.mn_err_unavailable
+    CodeError.NotConfirmed -> R.string.mn_err_timeout
+    else -> R.string.mn_err_generic
 }

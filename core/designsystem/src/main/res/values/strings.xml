@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ds_code_cat_number">Consulta de número</string>
+    <string name="ds_code_cat_balance">Saldo</string>
+    <string name="ds_code_cat_data">Datos móviles</string>
+    <string name="ds_code_cat_packages">Paquetes</string>
+    <string name="ds_code_cat_recharge">Recargas</string>
+    <string name="ds_code_cat_phone">Servicios telefónicos</string>
+    <string name="ds_code_cat_voicemail">Buzón de voz</string>
+    <string name="ds_code_cat_support">Atención al cliente</string>
+    <string name="ds_code_cat_finance">Servicios financieros</string>
+    <string name="ds_code_cat_custom">Mis códigos</string>
+</resources>

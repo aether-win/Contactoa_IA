@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PhoneInTalk
+import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.SimCard
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -108,6 +109,7 @@ fun SettingsRoute(
     onOpenCallSettings: () -> Unit = {},
     onOpenMessageTone: () -> Unit = {},
     onOpenMyNumbers: () -> Unit = {},
+    onOpenServiceCodes: () -> Unit = {},
     /** .vcf recibido desde otra app, para importar directamente. */
     importUri: android.net.Uri? = null,
 ) {
@@ -215,6 +217,7 @@ fun SettingsRoute(
             SectionCard(stringResource(R.string.st_phone)) {
                 Action(Icons.Rounded.PhoneInTalk, R.string.st_calls_settings, R.string.st_calls_settings_hint, onOpenCallSettings)
                 Action(Icons.Rounded.SimCard, R.string.mn_title, R.string.mn_hint, onOpenMyNumbers)
+                Action(Icons.Rounded.Dialpad, R.string.sc_title, R.string.sc_hint, onOpenServiceCodes)
                 Toggle(Icons.Rounded.Call, R.string.st_direct_call, R.string.st_direct_call_hint, settings.directCall, viewModel::setDirectCall)
             }
         }
