@@ -1,0 +1,225 @@
+=== app/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [OldTargetApi] app/build.gradle.kts:13: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.
+Warning [AndroidGradlePluginVersion] gradle/wrapper/gradle-wrapper.properties:3: A newer version of Gradle than 9.8.2 is available: 9.9.3
+Warning [AndroidGradlePluginVersion] gradle/libs.versions.toml:2: A newer version of com.android.application than 9.5.1 is available: 9.5.3
+Warning [AndroidGradlePluginVersion] gradle/libs.versions.toml:2: A newer version of com.android.library than 9.5.1 is available: 9.5.3
+Warning [GradleDependency] app/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [GradleDependency] gradle/libs.versions.toml:5: A newer version of androidx.core:core-ktx than 1.16.0 is available: 1.19.1
+Warning [GradleDependency] gradle/libs.versions.toml:6: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.0
+Warning [GradleDependency] gradle/libs.versions.toml:7: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.1 is available: 2.11.1
+Warning [GradleDependency] gradle/libs.versions.toml:7: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.1 is available: 2.11.1
+Warning [GradleDependency] gradle/libs.versions.toml:8: A newer version of androidx.savedstate:savedstate-ktx than 1.3.0 is available: 1.5.0
+Warning [GradleDependency] gradle/libs.versions.toml:9: A newer version of androidx.navigation:navigation-compose than 2.9.0 is available: 2.10.2
+Warning [GradleDependency] gradle/libs.versions.toml:10: A newer version of androidx.datastore:datastore-preferences than 1.1.7 is available: 1.3.0
+Warning [GradleDependency] gradle/libs.versions.toml:11: A newer version of androidx.compose:compose-bom than 2025.06.00 is available: 2026.11.01
+Warning [GradleDependency] gradle/libs.versions.toml:15: A newer version of androidx.work:work-runtime-ktx than 2.10.1 is available: 2.12.0
+Warning [GradleDependency] gradle/libs.versions.toml:18: A newer version of androidx.fragment:fragment-ktx than 1.8.6 is available: 1.9.1
+Warning [GradleDependency] gradle/libs.versions.toml:19: A newer version of androidx.exifinterface:exifinterface than 1.3.7 is available: 1.4.2
+Warning [GradleDependency] gradle/libs.versions.toml:22: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0
+Warning [GradleDependency] gradle/libs.versions.toml:23: A newer version of androidx.test:rules than 1.6.1 is available: 1.7.0
+Warning [GradleDependency] gradle/libs.versions.toml:24: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0
+Warning [GradleDependency] gradle/libs.versions.toml:25: A newer version of androidx.test.uiautomator:uiautomator than 2.3.0 is available: 2.4.1
+Warning [NewerVersionAvailable] gradle/libs.versions.toml:3: A newer version of org.jetbrains.kotlin.jvm than 2.3.10 is available: 2.4.21
+Warning [NewerVersionAvailable] gradle/libs.versions.toml:3: A newer version of org.jetbrains.kotlin.plugin.compose than 2.3.10 is available: 2.4.21
+Warning [NewerVersionAvailable] gradle/libs.versions.toml:4: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0
+Warning [NewerVersionAvailable] gradle/libs.versions.toml:4: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-core than 1.10.2 is available: 1.11.0
+Warning [ObsoleteSdkInt] app/src/main/res/mipmap-anydpi-v26:?: This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`.
+Warning [UseKtx] app/src/main/kotlin/app/vinculo/PickContactActivity.kt:78: Use the KTX extension function `String.toUri` instead?
+=== core/calls/build/reports/lint-results-debug.xml
+Warning [GradleDependency] core/calls/build.gradle.kts:7: A newer version of `compileSdk` than 36 is available: 37
+Warning [PluralsCandidate] core/calls/src/main/res/values/strings.xml:17: Formatting %d followed by words ("llamadas"): This should probably be a plural rather than a string
+Warning [ObsoleteSdkInt] core/calls/src/main/kotlin/app/vinculo/core/calls/CallUi.kt:47: Unnecessary; `SDK_INT` is never < 26
+Warning [StaticFieldLeak] core/calls/src/main/kotlin/app/vinculo/core/calls/CallManager.kt:44: Do not place Android context classes in static fields (static reference to `CallManager` which has field `service` pointing to `InCallService`); this is a memory leak
+Warning [StaticFieldLeak] core/calls/src/main/kotlin/app/vinculo/core/calls/CallManager.kt:62: Do not place Android context classes in static fields; this is a memory leak
+Warning [UseKtx] core/calls/src/main/kotlin/app/vinculo/core/calls/CallDiagnostics.kt:16: Use the KTX extension function `SharedPreferences.edit` instead?
+Warning [UseKtx] core/calls/src/main/kotlin/app/vinculo/core/calls/CallNotifier.kt:105: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/calls/src/main/kotlin/app/vinculo/core/calls/CodeLog.kt:30: Use the KTX extension function `SharedPreferences.edit` instead?
+Warning [UseKtx] core/calls/src/main/kotlin/app/vinculo/core/calls/CodeLog.kt:37: Use the KTX extension function `SharedPreferences.edit` instead?
+=== core/data/build/reports/lint-results-debug.xml
+Warning [GradleDependency] core/data/build.gradle.kts:7: A newer version of `compileSdk` than 36 is available: 37
+Warning [UseKtx] core/data/src/main/kotlin/app/vinculo/core/data/AndroidContactsRepository.kt:313: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/data/src/main/kotlin/app/vinculo/core/data/Tones.kt:64: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/data/src/main/kotlin/app/vinculo/core/data/Tones.kt:71: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/data/src/main/kotlin/app/vinculo/core/data/Tones.kt:76: Use the KTX extension function `String.toUri` instead?
+=== core/designsystem/build/reports/lint-results-debug.xml
+Warning [GradleDependency] core/designsystem/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+=== core/messaging/build/reports/lint-results-debug.xml
+Warning [GradleDependency] core/messaging/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [StaticFieldLeak] core/messaging/src/main/kotlin/app/vinculo/core/messaging/Messaging.kt:126: Do not place Android context classes in static fields (static reference to `Messaging` which has field `app` pointing to `Context`); this is a memory leak
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/backup/MessageBackup.kt:160: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/backup/MessageBackup.kt:235: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/notifications/MessageNotifier.kt:105: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/send/MmsSender.kt:167: Use the KTX extension function `Bitmap.scale` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/MmsStore.kt:119: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/MmsStore.kt:188: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/MmsStore.kt:201: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/MmsStore.kt:213: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/TelephonyStore.kt:213: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/TelephonyStore.kt:325: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/TelephonyStore.kt:326: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/TelephonyStore.kt:327: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] core/messaging/src/main/kotlin/app/vinculo/core/messaging/telephony/TelephonyStore.kt:328: Use the KTX extension function `String.toUri` instead?
+=== feature/contacts/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [GradleDependency] feature/contacts/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+=== feature/detail/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [GradleDependency] feature/detail/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [UseKtx] feature/detail/src/main/kotlin/app/vinculo/feature/detail/QuickActions.kt:31: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/detail/src/main/kotlin/app/vinculo/feature/detail/QuickActions.kt:35: Use the KTX extension function `String.toUri` instead?
+=== feature/editor/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [GradleDependency] feature/editor/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [ModifierParameter] feature/editor/src/main/kotlin/app/vinculo/feature/editor/EditorScreen.kt:308: Modifier parameter should be the first optional parameter
+Warning [ModifierParameter] feature/editor/src/main/kotlin/app/vinculo/feature/editor/EditorScreen.kt:308: Optional Modifier parameter should have a default value of `Modifier`
+=== feature/groups/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [GradleDependency] feature/groups/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [UseKtx] feature/groups/src/main/kotlin/app/vinculo/feature/groups/GroupsScreens.kt:184: Use the KTX extension function `String.toUri` instead?
+=== feature/incall/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [InternalInsetResource] feature/incall/src/main/kotlin/app/vinculo/feature/incall/CallOverlayController.kt:185: Using internal inset dimension resource `status_bar_height` is not supported
+Warning [UnusedAttribute] feature/incall/src/main/AndroidManifest.xml:14: Attribute `showWhenLocked` is only used in API level 27 and higher (current min is 26)
+Warning [UnusedAttribute] feature/incall/src/main/AndroidManifest.xml:15: Attribute `turnScreenOn` is only used in API level 27 and higher (current min is 26)
+Warning [GradleDependency] feature/incall/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [ConfigurationScreenWidthHeight] feature/incall/src/main/kotlin/app/vinculo/feature/incall/CallOverlayContent.kt:109: Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize
+Warning [ModifierParameter] feature/incall/src/main/kotlin/app/vinculo/feature/incall/InCallScreen.kt:591: Modifier parameter should be the first optional parameter
+Warning [DiscouragedApi] feature/incall/src/main/kotlin/app/vinculo/feature/incall/CallOverlayController.kt:185: Use of this function is discouraged because resource reflection makes it harder to perform build optimizations and compile-time verification of code. It is much more efficient to retrieve resources by identifier (e.g. `R.foo.bar`) than by name (e.g. `getIdentifier("bar", "foo", null)`).
+Warning [Typos] feature/incall/src/main/res/values/strings.xml:31: "momento" is a common misspelling; did you mean "memento"?
+=== feature/messaging/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [BatteryLife] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/settings/MessagingSettingsScreen.kt:368: Use of `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` violates the Play Store Content Policy regarding acceptable use cases, as described in https://developer.android.com/training/monitoring-device-state/doze-standby.html
+Warning [GradleDependency] feature/messaging/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [Typos] feature/messaging/src/main/res/values/strings.xml:142: "momento" is a common misspelling; did you mean "memento"?
+Warning [Typos] feature/messaging/src/main/res/values/strings.xml:145: "Ok" is usually capitalized as "OK"
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/media/MediaViewerScreen.kt:80: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/media/MediaViewerScreen.kt:156: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/media/MediaViewerScreen.kt:167: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/media/MediaViewerScreen.kt:212: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/settings/MessagingSettingsScreen.kt:368: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/settings/MessagingSettingsScreen.kt:377: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/settings/MessagingSettingsScreen.kt:384: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/messaging/src/main/kotlin/app/vinculo/feature/messaging/common/SystemActions.kt:27: Use the KTX extension function `String.toUri` instead?
+=== feature/phone/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [GradleDependency] feature/phone/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Error [UnusedContentLambdaTargetStateParameter] feature/phone/src/main/kotlin/app/vinculo/feature/phone/CodesPanel.kt:146: Target state parameter `_` is not used
+=== feature/settings/build/reports/lint-results-debug.xml
+Warning [ObsoleteLintCustomCheck] /home/runner/.gradle/caches/9.8.2/transforms/f14be9a42429d630406976b825a5e792/transformed/lifecycle-runtime-release/jars/lint.jar:?: Library lint checks reference invalid APIs; these checks **will be skipped**!
+
+Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)
+which contains some references to invalid API:
+org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList
+(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)
+
+Therefore, this lint check library is **not** included
+in analysis. This affects the following lint checks:
+`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`
+
+To use this lint check, upgrade to a more recent version
+of the library.
+Warning [GradleDependency] feature/settings/build.gradle.kts:8: A newer version of `compileSdk` than 36 is available: 37
+Warning [ModifierParameter] feature/settings/src/main/kotlin/app/vinculo/feature/settings/TonePickerScreen.kt:187: Modifier parameter should be the first optional parameter
+Warning [Typos] feature/settings/src/main/res/values/strings.xml:101: "momento" is a common misspelling; did you mean "memento"?
+Warning [ObsoleteSdkInt] feature/settings/src/main/kotlin/app/vinculo/feature/settings/CallSettingsScreen.kt:198: Unnecessary; `SDK_INT` is always >= 26
+Warning [UseKtx] feature/settings/src/main/kotlin/app/vinculo/feature/settings/CallSettingsScreen.kt:162: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/settings/src/main/kotlin/app/vinculo/feature/settings/CallSettingsScreen.kt:201: Use the KTX extension function `String.toUri` instead?
+Warning [UseKtx] feature/settings/src/main/kotlin/app/vinculo/feature/settings/CallSettingsScreen.kt:236: Use the KTX extension function `String.toUri` instead?
+RESUMEN {'Warning': 102, 'Error': 1}

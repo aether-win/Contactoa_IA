@@ -1,0 +1,1095 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:vcard:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:mmspdu:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core:vcard:processResources NO-SOURCE
+> Task :core:calls:preBuild UP-TO-DATE
+> Task :core:calls:preDebugBuild UP-TO-DATE
+> Task :app:extractDebugSupportedLocales FROM-CACHE
+> Task :core:calls:extractDebugSupportedLocales FROM-CACHE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :core:data:preDebugBuild UP-TO-DATE
+> Task :core:data:extractDebugSupportedLocales FROM-CACHE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:extractDebugSupportedLocales FROM-CACHE
+> Task :core:messaging:preBuild UP-TO-DATE
+> Task :core:messaging:preDebugBuild UP-TO-DATE
+> Task :core:messaging:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:contacts:preBuild UP-TO-DATE
+> Task :feature:contacts:preDebugBuild UP-TO-DATE
+> Task :feature:contacts:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:detail:preBuild UP-TO-DATE
+> Task :feature:detail:preDebugBuild UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths
+> Task :feature:editor:preBuild UP-TO-DATE
+> Task :feature:editor:preDebugBuild UP-TO-DATE
+> Task :feature:detail:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:groups:preBuild UP-TO-DATE
+> Task :feature:groups:preDebugBuild UP-TO-DATE
+> Task :feature:groups:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:incall:preBuild UP-TO-DATE
+> Task :feature:incall:preDebugBuild UP-TO-DATE
+> Task :feature:editor:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:messaging:preBuild UP-TO-DATE
+> Task :feature:messaging:preDebugBuild UP-TO-DATE
+> Task :feature:incall:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:phone:preBuild UP-TO-DATE
+> Task :feature:phone:preDebugBuild UP-TO-DATE
+> Task :feature:messaging:extractDebugSupportedLocales FROM-CACHE
+> Task :feature:settings:preBuild UP-TO-DATE
+> Task :feature:settings:preDebugBuild UP-TO-DATE
+> Task :feature:phone:extractDebugSupportedLocales FROM-CACHE
+> Task :app:generateDebugResources FROM-CACHE
+> Task :core:calls:processDebugNavigationResources FROM-CACHE
+> Task :core:data:processDebugNavigationResources FROM-CACHE
+> Task :core:mmspdu:compileKotlin FROM-CACHE
+> Task :core:mmspdu:compileJava NO-SOURCE
+> Task :core:mmspdu:processResources NO-SOURCE
+> Task :core:mmspdu:classes UP-TO-DATE
+> Task :core:designsystem:processDebugNavigationResources FROM-CACHE
+> Task :feature:settings:extractDebugSupportedLocales
+> Task :core:model:compileKotlin FROM-CACHE
+> Task :core:messaging:processDebugNavigationResources FROM-CACHE
+> Task :core:model:compileJava NO-SOURCE
+> Task :feature:contacts:processDebugNavigationResources FROM-CACHE
+> Task :core:model:processResources NO-SOURCE
+> Task :feature:detail:processDebugNavigationResources FROM-CACHE
+> Task :core:model:classes UP-TO-DATE
+> Task :feature:editor:processDebugNavigationResources FROM-CACHE
+> Task :feature:groups:processDebugNavigationResources FROM-CACHE
+> Task :feature:incall:processDebugNavigationResources FROM-CACHE
+> Task :feature:messaging:processDebugNavigationResources FROM-CACHE
+> Task :feature:phone:processDebugNavigationResources FROM-CACHE
+> Task :feature:settings:processDebugNavigationResources
+> Task :core:calls:generateDebugResources FROM-CACHE
+> Task :core:mmspdu:jar
+> Task :core:calls:packageDebugResources FROM-CACHE
+> Task :core:data:generateDebugResources FROM-CACHE
+> Task :core:data:packageDebugResources FROM-CACHE
+> Task :core:model:jar
+> Task :core:vcard:compileKotlin FROM-CACHE
+> Task :core:vcard:compileJava NO-SOURCE
+> Task :core:vcard:classes UP-TO-DATE
+> Task :core:vcard:jar
+> Task :core:designsystem:generateDebugResources FROM-CACHE
+> Task :core:designsystem:packageDebugResources FROM-CACHE
+> Task :app:generateDebugLocaleConfig FROM-CACHE
+> Task :app:packageDebugResources FROM-CACHE
+> Task :app:processDebugNavigationResources FROM-CACHE
+> Task :core:calls:parseDebugLocalResources FROM-CACHE
+> Task :core:calls:generateDebugRFile FROM-CACHE
+> Task :core:calls:javaPreCompileDebug FROM-CACHE
+> Task :core:messaging:generateDebugResources FROM-CACHE
+> Task :core:messaging:packageDebugResources FROM-CACHE
+> Task :core:messaging:parseDebugLocalResources FROM-CACHE
+> Task :core:messaging:generateDebugRFile FROM-CACHE
+> Task :core:data:parseDebugLocalResources FROM-CACHE
+> Task :core:data:generateDebugRFile FROM-CACHE
+> Task :core:messaging:javaPreCompileDebug FROM-CACHE
+> Task :feature:contacts:generateDebugResources FROM-CACHE
+> Task :feature:contacts:packageDebugResources FROM-CACHE
+> Task :feature:contacts:parseDebugLocalResources FROM-CACHE
+> Task :feature:contacts:generateDebugRFile FROM-CACHE
+> Task :feature:contacts:javaPreCompileDebug FROM-CACHE
+> Task :feature:detail:generateDebugResources FROM-CACHE
+> Task :core:designsystem:parseDebugLocalResources FROM-CACHE
+> Task :core:designsystem:generateDebugRFile FROM-CACHE
+> Task :feature:detail:packageDebugResources FROM-CACHE
+> Task :feature:detail:parseDebugLocalResources FROM-CACHE
+> Task :feature:detail:generateDebugRFile FROM-CACHE
+> Task :feature:detail:javaPreCompileDebug FROM-CACHE
+> Task :feature:editor:generateDebugResources FROM-CACHE
+> Task :feature:editor:packageDebugResources FROM-CACHE
+> Task :feature:editor:parseDebugLocalResources FROM-CACHE
+> Task :feature:editor:generateDebugRFile FROM-CACHE
+> Task :feature:editor:javaPreCompileDebug FROM-CACHE
+> Task :feature:groups:generateDebugResources FROM-CACHE
+> Task :feature:groups:packageDebugResources FROM-CACHE
+> Task :feature:groups:parseDebugLocalResources FROM-CACHE
+> Task :feature:groups:generateDebugRFile FROM-CACHE
+> Task :feature:groups:javaPreCompileDebug FROM-CACHE
+> Task :feature:incall:generateDebugResources FROM-CACHE
+> Task :feature:incall:packageDebugResources FROM-CACHE
+> Task :feature:incall:parseDebugLocalResources FROM-CACHE
+> Task :feature:incall:generateDebugRFile FROM-CACHE
+> Task :feature:incall:javaPreCompileDebug FROM-CACHE
+> Task :feature:messaging:generateDebugResources FROM-CACHE
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :feature:messaging:packageDebugResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :feature:messaging:parseDebugLocalResources FROM-CACHE
+> Task :feature:phone:generateDebugResources FROM-CACHE
+> Task :feature:messaging:generateDebugRFile FROM-CACHE
+> Task :core:designsystem:compileDebugKotlin FROM-CACHE
+> Task :feature:messaging:javaPreCompileDebug FROM-CACHE
+> Task :core:designsystem:javaPreCompileDebug FROM-CACHE
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:phone:packageDebugResources FROM-CACHE
+> Task :feature:settings:generateDebugResources
+> Task :feature:phone:parseDebugLocalResources FROM-CACHE
+> Task :feature:phone:generateDebugRFile FROM-CACHE
+> Task :feature:phone:javaPreCompileDebug FROM-CACHE
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :core:calls:writeDebugAarMetadata
+> Task :core:designsystem:writeDebugAarMetadata
+> Task :core:messaging:writeDebugAarMetadata
+> Task :feature:contacts:writeDebugAarMetadata
+> Task :feature:detail:writeDebugAarMetadata
+> Task :feature:editor:writeDebugAarMetadata
+> Task :feature:groups:writeDebugAarMetadata
+> Task :feature:incall:writeDebugAarMetadata
+> Task :core:designsystem:bundleLibCompileToJarDebug
+> Task :feature:messaging:writeDebugAarMetadata
+> Task :feature:phone:writeDebugAarMetadata
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :core:calls:extractDeepLinksDebug FROM-CACHE
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug FROM-CACHE
+> Task :core:designsystem:extractDeepLinksDebug FROM-CACHE
+> Task :core:designsystem:processDebugManifest FROM-CACHE
+> Task :core:calls:processDebugManifest FROM-CACHE
+> Task :core:messaging:extractDeepLinksDebug FROM-CACHE
+> Task :feature:contacts:extractDeepLinksDebug FROM-CACHE
+> Task :feature:contacts:processDebugManifest FROM-CACHE
+> Task :core:messaging:processDebugManifest FROM-CACHE
+> Task :feature:detail:extractDeepLinksDebug FROM-CACHE
+> Task :feature:editor:extractDeepLinksDebug FROM-CACHE
+> Task :feature:detail:processDebugManifest FROM-CACHE
+> Task :feature:editor:processDebugManifest FROM-CACHE
+> Task :feature:groups:extractDeepLinksDebug FROM-CACHE
+> Task :feature:incall:extractDeepLinksDebug FROM-CACHE
+> Task :feature:groups:processDebugManifest FROM-CACHE
+> Task :feature:messaging:extractDeepLinksDebug FROM-CACHE
+> Task :feature:incall:processDebugManifest FROM-CACHE
+> Task :feature:phone:extractDeepLinksDebug FROM-CACHE
+> Task :feature:messaging:processDebugManifest FROM-CACHE
+> Task :feature:phone:processDebugManifest FROM-CACHE
+> Task :core:calls:mapDebugSourceSetPaths
+> Task :core:calls:compileDebugLibraryResources FROM-CACHE
+> Task :core:designsystem:mapDebugSourceSetPaths
+> Task :core:designsystem:compileDebugLibraryResources FROM-CACHE
+> Task :core:messaging:mapDebugSourceSetPaths
+> Task :core:messaging:compileDebugLibraryResources FROM-CACHE
+> Task :feature:contacts:mapDebugSourceSetPaths
+> Task :feature:contacts:compileDebugLibraryResources FROM-CACHE
+> Task :feature:detail:mapDebugSourceSetPaths
+> Task :feature:detail:compileDebugLibraryResources FROM-CACHE
+> Task :feature:editor:mapDebugSourceSetPaths
+> Task :feature:groups:mapDebugSourceSetPaths
+> Task :feature:editor:compileDebugLibraryResources FROM-CACHE
+> Task :feature:groups:compileDebugLibraryResources FROM-CACHE
+> Task :feature:incall:mapDebugSourceSetPaths
+> Task :feature:messaging:mapDebugSourceSetPaths
+> Task :feature:messaging:compileDebugLibraryResources FROM-CACHE
+> Task :feature:incall:compileDebugLibraryResources FROM-CACHE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:phone:mapDebugSourceSetPaths
+> Task :feature:phone:compileDebugLibraryResources FROM-CACHE
+> Task :core:calls:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToJarDebug
+> Task :core:designsystem:compressDebugJavaRes FROM-CACHE
+> Task :core:designsystem:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:settings:packageDebugResources
+> Task :core:calls:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:settings:javaPreCompileDebug FROM-CACHE
+> Task :feature:settings:writeDebugAarMetadata
+> Task :core:designsystem:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:settings:extractDeepLinksDebug FROM-CACHE
+> Task :feature:settings:processDebugManifest FROM-CACHE
+> Task :feature:settings:mapDebugSourceSetPaths
+> Task :feature:settings:compileDebugLibraryResources
+> Task :core:calls:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:designsystem:compileDebugUnitTestKotlin NO-SOURCE
+> Task :core:designsystem:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:designsystem:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:designsystem:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :core:designsystem:extractDebugUnitTestJavaRes
+> Task :core:designsystem:testDebugUnitTest NO-SOURCE
+> Task :core:designsystem:test UP-TO-DATE
+> Task :core:messaging:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:settings:parseDebugLocalResources
+> Task :feature:settings:generateDebugRFile FROM-CACHE
+> Task :core:messaging:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:messaging:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:mmspdu:compileTestKotlin FROM-CACHE
+> Task :core:mmspdu:compileTestJava NO-SOURCE
+> Task :core:mmspdu:processTestResources NO-SOURCE
+> Task :core:mmspdu:testClasses UP-TO-DATE
+> Task :core:mmspdu:test FROM-CACHE
+> Task :core:model:compileTestKotlin FROM-CACHE
+> Task :core:model:compileTestJava NO-SOURCE
+> Task :core:model:processTestResources NO-SOURCE
+> Task :core:model:testClasses UP-TO-DATE
+> Task :core:model:test FROM-CACHE
+> Task :feature:contacts:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:vcard:compileTestKotlin FROM-CACHE
+> Task :core:data:javaPreCompileDebug FROM-CACHE
+> Task :core:data:writeDebugAarMetadata
+> Task :core:data:extractDeepLinksDebug FROM-CACHE
+> Task :core:data:processDebugManifest FROM-CACHE
+> Task :core:data:mapDebugSourceSetPaths
+> Task :core:data:compileDebugLibraryResources FROM-CACHE
+> Task :core:data:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:data:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:contacts:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:vcard:compileTestJava NO-SOURCE
+> Task :core:data:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:vcard:processTestResources NO-SOURCE
+> Task :core:vcard:testClasses UP-TO-DATE
+> Task :feature:contacts:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:detail:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:vcard:test FROM-CACHE
+> Task :feature:editor:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:detail:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:detail:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:groups:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:editor:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:editor:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:incall:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:groups:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:groups:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:messaging:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:messaging:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:messaging:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:phone:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:incall:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:incall:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:settings:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:phone:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:phone:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:calls:generateDebugAssets UP-TO-DATE
+> Task :feature:settings:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:settings:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:data:generateDebugAssets UP-TO-DATE
+> Task :core:calls:mergeDebugAssets
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :core:data:mergeDebugAssets
+> Task :core:messaging:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAssets
+> Task :core:messaging:mergeDebugAssets
+> Task :feature:contacts:generateDebugAssets UP-TO-DATE
+> Task :feature:detail:generateDebugAssets UP-TO-DATE
+> Task :feature:detail:mergeDebugAssets
+> Task :feature:editor:generateDebugAssets UP-TO-DATE
+> Task :feature:contacts:mergeDebugAssets
+> Task :feature:groups:generateDebugAssets UP-TO-DATE
+> Task :feature:editor:mergeDebugAssets
+> Task :feature:incall:generateDebugAssets UP-TO-DATE
+> Task :feature:groups:mergeDebugAssets
+> Task :feature:messaging:generateDebugAssets UP-TO-DATE
+> Task :feature:incall:mergeDebugAssets
+> Task :feature:phone:generateDebugAssets UP-TO-DATE
+> Task :feature:messaging:mergeDebugAssets
+> Task :feature:settings:generateDebugAssets UP-TO-DATE
+> Task :feature:phone:mergeDebugAssets
+> Task :feature:settings:mergeDebugAssets
+> Task :core:designsystem:bundleLibRuntimeToDirDebug
+> Task :core:calls:mergeDebugJniLibFolders
+> Task :core:calls:mergeDebugNativeLibs NO-SOURCE
+> Task :core:data:mergeDebugJniLibFolders
+> Task :core:calls:copyDebugJniLibsProjectOnly
+> Task :core:data:mergeDebugNativeLibs NO-SOURCE
+> Task :core:designsystem:mergeDebugJniLibFolders
+> Task :core:data:copyDebugJniLibsProjectOnly
+> Task :core:designsystem:mergeDebugNativeLibs NO-SOURCE
+> Task :core:messaging:mergeDebugJniLibFolders
+> Task :core:designsystem:copyDebugJniLibsProjectOnly
+> Task :core:messaging:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:contacts:mergeDebugJniLibFolders
+> Task :core:messaging:copyDebugJniLibsProjectOnly
+> Task :feature:contacts:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:detail:mergeDebugJniLibFolders
+> Task :feature:contacts:copyDebugJniLibsProjectOnly
+> Task :feature:detail:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:editor:mergeDebugJniLibFolders
+> Task :feature:detail:copyDebugJniLibsProjectOnly
+> Task :feature:editor:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:groups:mergeDebugJniLibFolders
+> Task :feature:editor:copyDebugJniLibsProjectOnly
+> Task :feature:groups:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:incall:mergeDebugJniLibFolders
+> Task :feature:incall:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:groups:copyDebugJniLibsProjectOnly
+> Task :feature:incall:copyDebugJniLibsProjectOnly
+> Task :feature:messaging:mergeDebugJniLibFolders
+> Task :feature:phone:mergeDebugJniLibFolders
+> Task :feature:phone:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:messaging:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:phone:copyDebugJniLibsProjectOnly
+> Task :feature:messaging:copyDebugJniLibsProjectOnly
+> Task :core:calls:preReleaseBuild UP-TO-DATE
+> Task :feature:settings:mergeDebugJniLibFolders
+> Task :feature:settings:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:settings:copyDebugJniLibsProjectOnly
+> Task :core:data:preReleaseBuild UP-TO-DATE
+> Task :core:calls:mergeReleaseJniLibFolders
+> Task :core:calls:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:data:mergeReleaseJniLibFolders
+> Task :core:data:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:calls:copyReleaseJniLibsProjectOnly
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:data:copyReleaseJniLibsProjectOnly
+> Task :core:designsystem:mergeReleaseJniLibFolders
+> Task :core:messaging:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly
+> Task :feature:contacts:preReleaseBuild UP-TO-DATE
+> Task :core:messaging:mergeReleaseJniLibFolders
+> Task :core:messaging:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:contacts:mergeReleaseJniLibFolders
+> Task :core:messaging:copyReleaseJniLibsProjectOnly
+> Task :feature:detail:preReleaseBuild UP-TO-DATE
+> Task :feature:contacts:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:contacts:copyReleaseJniLibsProjectOnly
+> Task :feature:editor:preReleaseBuild UP-TO-DATE
+> Task :feature:detail:mergeReleaseJniLibFolders
+> Task :feature:detail:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:editor:mergeReleaseJniLibFolders
+> Task :feature:detail:copyReleaseJniLibsProjectOnly
+> Task :feature:groups:preReleaseBuild UP-TO-DATE
+> Task :feature:editor:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:editor:copyReleaseJniLibsProjectOnly
+> Task :feature:incall:preReleaseBuild UP-TO-DATE
+> Task :feature:groups:mergeReleaseJniLibFolders
+> Task :feature:groups:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:incall:mergeReleaseJniLibFolders
+> Task :feature:incall:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:groups:copyReleaseJniLibsProjectOnly
+> Task :feature:messaging:preReleaseBuild UP-TO-DATE
+> Task :feature:incall:copyReleaseJniLibsProjectOnly
+> Task :feature:phone:preReleaseBuild UP-TO-DATE
+> Task :feature:messaging:mergeReleaseJniLibFolders
+> Task :feature:phone:mergeReleaseJniLibFolders
+> Task :feature:messaging:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:phone:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:messaging:copyReleaseJniLibsProjectOnly
+> Task :feature:settings:preReleaseBuild UP-TO-DATE
+> Task :feature:phone:copyReleaseJniLibsProjectOnly
+> Task :feature:settings:mergeReleaseJniLibFolders
+> Task :core:data:generateReleaseResources FROM-CACHE
+> Task :feature:settings:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:settings:copyReleaseJniLibsProjectOnly
+> Task :core:data:packageReleaseResources FROM-CACHE
+> Task :core:designsystem:generateReleaseResources FROM-CACHE
+> Task :core:data:processReleaseNavigationResources FROM-CACHE
+> Task :core:data:parseReleaseLocalResources FROM-CACHE
+> Task :core:designsystem:packageReleaseResources FROM-CACHE
+> Task :core:designsystem:processReleaseNavigationResources FROM-CACHE
+> Task :core:data:generateReleaseRFile FROM-CACHE
+> Task :core:designsystem:parseReleaseLocalResources FROM-CACHE
+> Task :core:designsystem:generateReleaseRFile FROM-CACHE
+> Task :core:designsystem:compileReleaseKotlin FROM-CACHE
+> Task :core:designsystem:javaPreCompileRelease FROM-CACHE
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibCompileToJarRelease
+> Task :feature:contacts:generateReleaseResources FROM-CACHE
+> Task :feature:contacts:packageReleaseResources FROM-CACHE
+> Task :feature:contacts:processReleaseNavigationResources FROM-CACHE
+> Task :feature:contacts:parseReleaseLocalResources FROM-CACHE
+> Task :feature:contacts:generateReleaseRFile FROM-CACHE
+> Task :feature:contacts:javaPreCompileRelease FROM-CACHE
+> Task :feature:detail:generateReleaseResources FROM-CACHE
+> Task :feature:detail:packageReleaseResources FROM-CACHE
+> Task :feature:detail:processReleaseNavigationResources FROM-CACHE
+> Task :feature:detail:parseReleaseLocalResources FROM-CACHE
+> Task :feature:detail:generateReleaseRFile FROM-CACHE
+> Task :feature:detail:javaPreCompileRelease FROM-CACHE
+> Task :core:messaging:generateReleaseResources FROM-CACHE
+> Task :core:messaging:packageReleaseResources FROM-CACHE
+> Task :core:messaging:processReleaseNavigationResources FROM-CACHE
+> Task :core:messaging:parseReleaseLocalResources FROM-CACHE
+> Task :core:messaging:generateReleaseRFile FROM-CACHE
+> Task :core:messaging:javaPreCompileRelease FROM-CACHE
+> Task :feature:messaging:generateReleaseResources FROM-CACHE
+> Task :feature:messaging:packageReleaseResources FROM-CACHE
+> Task :feature:messaging:processReleaseNavigationResources FROM-CACHE
+> Task :core:data:javaPreCompileRelease FROM-CACHE
+> Task :feature:messaging:parseReleaseLocalResources FROM-CACHE
+> Task :feature:messaging:generateReleaseRFile FROM-CACHE
+> Task :feature:messaging:javaPreCompileRelease FROM-CACHE
+> Task :feature:editor:generateReleaseResources FROM-CACHE
+> Task :feature:editor:packageReleaseResources FROM-CACHE
+> Task :feature:editor:processReleaseNavigationResources FROM-CACHE
+> Task :feature:editor:parseReleaseLocalResources FROM-CACHE
+> Task :feature:editor:generateReleaseRFile FROM-CACHE
+> Task :feature:editor:javaPreCompileRelease FROM-CACHE
+> Task :feature:groups:generateReleaseResources FROM-CACHE
+> Task :feature:groups:packageReleaseResources FROM-CACHE
+> Task :feature:groups:processReleaseNavigationResources FROM-CACHE
+> Task :feature:groups:parseReleaseLocalResources FROM-CACHE
+> Task :feature:groups:generateReleaseRFile FROM-CACHE
+> Task :feature:groups:javaPreCompileRelease FROM-CACHE
+> Task :core:calls:generateReleaseResources FROM-CACHE
+> Task :core:calls:packageReleaseResources FROM-CACHE
+> Task :core:calls:processReleaseNavigationResources FROM-CACHE
+> Task :core:calls:parseReleaseLocalResources FROM-CACHE
+> Task :core:calls:generateReleaseRFile FROM-CACHE
+> Task :core:calls:javaPreCompileRelease FROM-CACHE
+> Task :feature:phone:generateReleaseResources FROM-CACHE
+> Task :feature:phone:packageReleaseResources FROM-CACHE
+> Task :feature:phone:processReleaseNavigationResources FROM-CACHE
+> Task :feature:phone:parseReleaseLocalResources FROM-CACHE
+> Task :feature:phone:generateReleaseRFile FROM-CACHE
+> Task :feature:phone:javaPreCompileRelease FROM-CACHE
+> Task :feature:incall:generateReleaseResources FROM-CACHE
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugMainManifest FROM-CACHE
+> Task :app:processDebugManifest FROM-CACHE
+> Task :app:processDebugManifestForPackage FROM-CACHE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets FROM-CACHE
+> Task :app:generateDebugGlobalSynthetics FROM-CACHE
+> Task :app:mergeDebugResources
+> Task :feature:incall:packageReleaseResources FROM-CACHE
+> Task :feature:incall:processReleaseNavigationResources FROM-CACHE
+> Task :feature:incall:parseReleaseLocalResources FROM-CACHE
+> Task :feature:incall:generateReleaseRFile FROM-CACHE
+> Task :feature:incall:javaPreCompileRelease FROM-CACHE
+> Task :feature:settings:generateReleaseResources FROM-CACHE
+> Task :feature:settings:packageReleaseResources
+> Task :feature:settings:processReleaseNavigationResources FROM-CACHE
+> Task :feature:settings:parseReleaseLocalResources FROM-CACHE
+> Task :feature:settings:generateReleaseRFile FROM-CACHE
+> Task :feature:settings:javaPreCompileRelease FROM-CACHE
+> Task :core:designsystem:bundleLibRuntimeToDirRelease
+> Task :app:checkDebugDuplicateClasses
+> Task :core:calls:extractReleaseSupportedLocales FROM-CACHE
+> Task :core:data:extractReleaseSupportedLocales FROM-CACHE
+> Task :core:designsystem:extractReleaseSupportedLocales FROM-CACHE
+> Task :app:desugarDebugFileDependencies FROM-CACHE
+> Task :app:processDebugResources
+> Task :app:mergeExtDexDebug FROM-CACHE
+> Task :core:messaging:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:contacts:extractReleaseSupportedLocales FROM-CACHE
+> Task :app:mergeDebugJniLibFolders
+> Task :feature:detail:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:editor:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:groups:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:incall:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:messaging:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:phone:extractReleaseSupportedLocales FROM-CACHE
+> Task :feature:settings:extractReleaseSupportedLocales FROM-CACHE
+> Task :core:calls:writeReleaseAarMetadata
+> Task :core:data:writeReleaseAarMetadata
+> Task :core:designsystem:writeReleaseAarMetadata
+> Task :core:messaging:writeReleaseAarMetadata
+> Task :app:mergeDebugNativeLibs
+> Task :feature:contacts:writeReleaseAarMetadata
+> Task :feature:detail:writeReleaseAarMetadata
+> Task :feature:editor:writeReleaseAarMetadata
+> Task :feature:groups:writeReleaseAarMetadata
+> Task :feature:incall:writeReleaseAarMetadata
+> Task :feature:messaging:writeReleaseAarMetadata
+> Task :feature:phone:writeReleaseAarMetadata
+> Task :feature:settings:writeReleaseAarMetadata
+> Task :core:calls:extractDeepLinksRelease FROM-CACHE
+> Task :core:calls:processReleaseManifest FROM-CACHE
+> Task :core:data:extractDeepLinksRelease FROM-CACHE
+> Task :core:data:processReleaseManifest FROM-CACHE
+> Task :core:designsystem:extractDeepLinksRelease FROM-CACHE
+> Task :core:designsystem:processReleaseManifest FROM-CACHE
+> Task :core:messaging:extractDeepLinksRelease FROM-CACHE
+> Task :core:messaging:processReleaseManifest FROM-CACHE
+> Task :feature:contacts:extractDeepLinksRelease FROM-CACHE
+> Task :feature:contacts:processReleaseManifest FROM-CACHE
+> Task :feature:detail:extractDeepLinksRelease FROM-CACHE
+> Task :feature:detail:processReleaseManifest FROM-CACHE
+> Task :feature:editor:extractDeepLinksRelease FROM-CACHE
+> Task :feature:editor:processReleaseManifest FROM-CACHE
+> Task :feature:groups:extractDeepLinksRelease FROM-CACHE
+> Task :feature:groups:processReleaseManifest FROM-CACHE
+> Task :feature:incall:extractDeepLinksRelease FROM-CACHE
+> Task :feature:incall:processReleaseManifest FROM-CACHE
+> Task :feature:messaging:extractDeepLinksRelease FROM-CACHE
+> Task :feature:messaging:processReleaseManifest FROM-CACHE
+> Task :feature:phone:extractDeepLinksRelease FROM-CACHE
+> Task :feature:phone:processReleaseManifest FROM-CACHE
+> Task :feature:settings:extractDeepLinksRelease FROM-CACHE
+> Task :feature:settings:processReleaseManifest FROM-CACHE
+> Task :core:calls:mapReleaseSourceSetPaths
+> Task :core:calls:compileReleaseLibraryResources FROM-CACHE
+> Task :core:data:mapReleaseSourceSetPaths
+> Task :core:data:compileReleaseLibraryResources FROM-CACHE
+> Task :core:designsystem:mapReleaseSourceSetPaths
+> Task :core:designsystem:compileReleaseLibraryResources FROM-CACHE
+> Task :core:messaging:mapReleaseSourceSetPaths
+> Task :core:messaging:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:contacts:mapReleaseSourceSetPaths
+> Task :feature:contacts:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:detail:mapReleaseSourceSetPaths
+> Task :feature:detail:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:editor:mapReleaseSourceSetPaths
+> Task :feature:editor:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:groups:mapReleaseSourceSetPaths
+> Task :feature:groups:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:incall:mapReleaseSourceSetPaths
+> Task :feature:incall:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:messaging:mapReleaseSourceSetPaths
+> Task :feature:messaging:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:phone:mapReleaseSourceSetPaths
+> Task :feature:phone:compileReleaseLibraryResources FROM-CACHE
+> Task :feature:settings:mapReleaseSourceSetPaths
+> Task :feature:settings:compileReleaseLibraryResources
+> Task :core:calls:prepareReleaseArtProfile
+> Task :core:data:prepareReleaseArtProfile
+> Task :core:designsystem:prepareReleaseArtProfile
+> Task :core:messaging:prepareReleaseArtProfile
+> Task :feature:contacts:prepareReleaseArtProfile
+> Task :feature:detail:prepareReleaseArtProfile
+> Task :feature:editor:prepareReleaseArtProfile
+> Task :feature:groups:prepareReleaseArtProfile
+> Task :feature:incall:prepareReleaseArtProfile
+> Task :feature:messaging:prepareReleaseArtProfile
+> Task :feature:phone:prepareReleaseArtProfile
+> Task :feature:settings:prepareReleaseArtProfile
+> Task :core:designsystem:bundleLibRuntimeToJarRelease
+> Task :core:calls:generateReleaseAssets UP-TO-DATE
+> Task :core:calls:mergeReleaseAssets
+> Task :core:data:generateReleaseAssets UP-TO-DATE
+> Task :core:data:mergeReleaseAssets
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets
+> Task :core:messaging:generateReleaseAssets UP-TO-DATE
+> Task :core:messaging:mergeReleaseAssets
+> Task :feature:contacts:generateReleaseAssets UP-TO-DATE
+> Task :feature:contacts:mergeReleaseAssets
+> Task :feature:detail:generateReleaseAssets UP-TO-DATE
+> Task :feature:detail:mergeReleaseAssets
+> Task :feature:editor:generateReleaseAssets UP-TO-DATE
+> Task :feature:editor:mergeReleaseAssets
+> Task :feature:groups:generateReleaseAssets UP-TO-DATE
+> Task :feature:groups:mergeReleaseAssets
+> Task :feature:incall:generateReleaseAssets UP-TO-DATE
+> Task :feature:incall:mergeReleaseAssets
+> Task :feature:messaging:generateReleaseAssets UP-TO-DATE
+> Task :feature:messaging:mergeReleaseAssets
+> Task :feature:phone:generateReleaseAssets UP-TO-DATE
+> Task :feature:phone:mergeReleaseAssets
+> Task :feature:settings:generateReleaseAssets UP-TO-DATE
+> Task :feature:settings:mergeReleaseAssets
+> Task :core:calls:extractProguardFiles
+> Task :core:data:extractProguardFiles
+> Task :core:data:prepareLintJarForPublish
+> Task :core:calls:prepareLintJarForPublish
+> Task :core:designsystem:compressReleaseJavaRes FROM-CACHE
+> Task :core:designsystem:createFullJarRelease
+> Task :core:designsystem:extractProguardFiles
+> Task :app:validateSigningDebug
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:prePruebasBuild UP-TO-DATE
+> Task :app:mergePruebasJniLibFolders
+> Task :app:mergePruebasNativeLibs
+
+> Task :app:stripPruebasDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:extractPruebasNativeSymbolTables FROM-CACHE
+> Task :app:mergePruebasNativeDebugMetadata NO-SOURCE
+> Task :app:checkPruebasDuplicateClasses
+> Task :app:extractPruebasSupportedLocales FROM-CACHE
+> Task :app:mapPruebasSourceSetPaths
+> Task :app:generatePruebasLocaleConfig FROM-CACHE
+> Task :app:generatePruebasResources FROM-CACHE
+> Task :app:packagePruebasResources FROM-CACHE
+> Task :app:processPruebasNavigationResources FROM-CACHE
+> Task :app:parsePruebasLocalResources FROM-CACHE
+> Task :app:generatePruebasRFile FROM-CACHE
+> Task :app:javaPreCompilePruebas FROM-CACHE
+> Task :core:designsystem:generateReleaseLintModel
+> Task :core:designsystem:prepareLintJarForPublish
+> Task :app:checkPruebasAarMetadata
+> Task :core:messaging:extractProguardFiles
+> Task :app:compilePruebasNavigationResources FROM-CACHE
+> Task :core:messaging:prepareLintJarForPublish
+> Task :feature:contacts:extractProguardFiles
+> Task :feature:contacts:prepareLintJarForPublish
+> Task :feature:detail:extractProguardFiles
+> Task :feature:detail:prepareLintJarForPublish
+> Task :feature:editor:extractProguardFiles
+> Task :feature:editor:prepareLintJarForPublish
+> Task :feature:groups:extractProguardFiles
+> Task :feature:groups:prepareLintJarForPublish
+> Task :feature:incall:extractProguardFiles
+> Task :feature:incall:prepareLintJarForPublish
+> Task :feature:messaging:extractProguardFiles
+> Task :feature:messaging:prepareLintJarForPublish
+> Task :feature:phone:extractProguardFiles
+> Task :feature:phone:prepareLintJarForPublish
+> Task :feature:settings:extractProguardFiles
+> Task :feature:settings:prepareLintJarForPublish
+> Task :feature:contacts:checkReleaseAarMetadata
+> Task :feature:contacts:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:detail:checkReleaseAarMetadata
+> Task :feature:detail:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:messaging:checkReleaseAarMetadata
+> Task :feature:messaging:extractDeepLinksForAarRelease FROM-CACHE
+> Task :core:messaging:checkReleaseAarMetadata
+> Task :core:messaging:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:editor:checkReleaseAarMetadata
+> Task :feature:editor:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:groups:checkReleaseAarMetadata
+> Task :feature:groups:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:phone:checkReleaseAarMetadata
+> Task :feature:phone:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:incall:checkReleaseAarMetadata
+> Task :feature:incall:extractDeepLinksForAarRelease FROM-CACHE
+> Task :feature:settings:checkReleaseAarMetadata
+> Task :feature:settings:extractDeepLinksForAarRelease FROM-CACHE
+> Task :core:calls:checkReleaseAarMetadata
+> Task :core:calls:extractDeepLinksForAarRelease FROM-CACHE
+> Task :core:data:checkReleaseAarMetadata
+> Task :core:data:extractDeepLinksForAarRelease FROM-CACHE
+> Task :core:data:extractReleaseAnnotations
+> Task :app:createPruebasCompatibleScreenManifests
+> Task :app:extractDeepLinksPruebas FROM-CACHE
+> Task :app:processPruebasMainManifest FROM-CACHE
+> Task :app:processPruebasManifest FROM-CACHE
+> Task :app:processPruebasManifestForPackage FROM-CACHE
+> Task :app:desugarPruebasFileDependencies FROM-CACHE
+> Task :app:mergePruebasStartupProfile
+> Task :app:mergePruebasResources
+> Task :core:designsystem:checkReleaseAarMetadata
+> Task :core:designsystem:extractDeepLinksForAarRelease FROM-CACHE
+> Task :core:designsystem:extractReleaseAnnotations FROM-CACHE
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles
+> Task :core:designsystem:mergeReleaseJavaResource
+> Task :core:designsystem:syncReleaseLibJars FROM-CACHE
+> Task :core:designsystem:bundleReleaseLocalLintAar
+> Task :core:data:writeReleaseLintModelMetadata
+> Task :core:calls:writeReleaseLintModelMetadata
+> Task :core:designsystem:lintVitalAnalyzeRelease FROM-CACHE
+> Task :core:designsystem:writeReleaseLintModelMetadata
+> Task :core:messaging:writeReleaseLintModelMetadata
+> Task :feature:contacts:writeReleaseLintModelMetadata
+> Task :feature:detail:writeReleaseLintModelMetadata
+> Task :feature:editor:writeReleaseLintModelMetadata
+> Task :feature:groups:writeReleaseLintModelMetadata
+> Task :feature:incall:writeReleaseLintModelMetadata
+> Task :feature:messaging:writeReleaseLintModelMetadata
+> Task :app:mergeExtDexPruebas FROM-CACHE
+> Task :feature:phone:writeReleaseLintModelMetadata
+> Task :feature:settings:writeReleaseLintModelMetadata
+> Task :core:designsystem:generateReleaseLintVitalModel
+> Task :app:mergePruebasArtProfile
+> Task :app:generatePruebasAssets UP-TO-DATE
+> Task :app:mergePruebasAssets
+> Task :app:compressPruebasAssets FROM-CACHE
+> Task :app:extractPruebasVersionControlInfo
+> Task :app:extractProguardFiles
+> Task :app:collectPruebasDependencies
+> Task :app:processPruebasResources
+> Task :app:sdkPruebasDependencyData
+> Task :app:validateSigningPruebas
+> Task :app:writePruebasAppMetadata
+> Task :app:writePruebasSigningConfigVersions
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResources FROM-CACHE
+> Task :app:packageDebugAndroidTestResources FROM-CACHE
+> Task :app:processDebugAndroidTestNavigationResources FROM-CACHE
+> Task :app:parseDebugAndroidTestLocalResources FROM-CACHE
+> Task :app:generateDebugAndroidTestRFile FROM-CACHE
+> Task :app:javaPreCompileDebugAndroidTest FROM-CACHE
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets FROM-CACHE
+> Task :app:generateDebugAndroidTestGlobalSynthetics FROM-CACHE
+> Task :app:optimizePruebasResources
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:desugarDebugAndroidTestFileDependencies FROM-CACHE
+> Task :app:mergeExtDexDebugAndroidTest FROM-CACHE
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:compileDebugAndroidTestNavigationResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestResources FROM-CACHE
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+
+> Task :core:data:compileDebugKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/data/src/main/kotlin/app/vinculo/core/data/SimCards.kt:125:65 'fun addOnSubscriptionsChangedListener(p0: SubscriptionManager.OnSubscriptionsChangedListener!): Unit' is deprecated. Deprecated in Java.
+
+> Task :core:data:compileReleaseKotlin
+w: file:///home/runner/work/Contactoa_IA/Contactoa_IA/core/data/src/main/kotlin/app/vinculo/core/data/SimCards.kt:125:65 'fun addOnSubscriptionsChangedListener(p0: SubscriptionManager.OnSubscriptionsChangedListener!): Unit' is deprecated. Deprecated in Java.
+
+> Task :core:data:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:data:bundleLibRuntimeToJarRelease
+> Task :core:data:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:data:bundleLibCompileToJarRelease
+> Task :core:data:compressDebugJavaRes FROM-CACHE
+> Task :core:data:bundleLibCompileToJarDebug
+> Task :core:data:bundleLibRuntimeToJarDebug
+> Task :core:data:bundleLibRuntimeToDirRelease
+> Task :core:data:bundleLibRuntimeToDirDebug
+> Task :core:calls:compileDebugKotlin FROM-CACHE
+> Task :core:calls:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:calls:bundleLibCompileToJarDebug
+> Task :feature:contacts:compileReleaseKotlin FROM-CACHE
+> Task :feature:detail:compileDebugKotlin FROM-CACHE
+> Task :feature:detail:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:detail:bundleLibCompileToJarDebug
+> Task :core:messaging:kspDebugKotlin FROM-CACHE
+> Task :feature:contacts:compileDebugKotlin FROM-CACHE
+> Task :feature:contacts:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:editor:compileDebugKotlin FROM-CACHE
+> Task :feature:contacts:bundleLibCompileToJarDebug
+> Task :feature:editor:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:editor:bundleLibCompileToJarDebug
+> Task :feature:groups:compileDebugKotlin FROM-CACHE
+> Task :feature:groups:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:groups:bundleLibCompileToJarDebug
+> Task :core:messaging:compileDebugKotlin FROM-CACHE
+> Task :core:messaging:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:messaging:bundleLibCompileToJarDebug
+> Task :feature:incall:compileDebugKotlin FROM-CACHE
+> Task :feature:incall:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:incall:bundleLibCompileToJarDebug
+> Task :core:calls:bundleLibRuntimeToJarDebug
+> Task :core:calls:compressDebugJavaRes FROM-CACHE
+> Task :core:messaging:bundleLibRuntimeToJarDebug
+> Task :core:messaging:compressDebugJavaRes FROM-CACHE
+> Task :feature:contacts:bundleLibRuntimeToJarDebug
+> Task :feature:contacts:compressDebugJavaRes FROM-CACHE
+> Task :feature:detail:bundleLibRuntimeToJarDebug
+> Task :feature:detail:compressDebugJavaRes FROM-CACHE
+> Task :feature:editor:bundleLibRuntimeToJarDebug
+> Task :feature:editor:compressDebugJavaRes FROM-CACHE
+> Task :feature:groups:bundleLibRuntimeToJarDebug
+> Task :feature:groups:compressDebugJavaRes FROM-CACHE
+> Task :feature:incall:bundleLibRuntimeToJarDebug
+> Task :feature:incall:compressDebugJavaRes FROM-CACHE
+> Task :core:calls:compileDebugUnitTestKotlin NO-SOURCE
+> Task :core:calls:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:calls:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :core:calls:extractDebugUnitTestJavaRes
+> Task :core:calls:testDebugUnitTest NO-SOURCE
+> Task :core:calls:test UP-TO-DATE
+> Task :core:data:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:messaging:compileDebugKotlin FROM-CACHE
+> Task :core:data:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:messaging:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:data:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :core:data:extractDebugUnitTestJavaRes
+> Task :feature:messaging:bundleLibCompileToJarDebug
+> Task :feature:messaging:bundleLibRuntimeToJarDebug
+> Task :feature:messaging:compressDebugJavaRes FROM-CACHE
+> Task :core:data:testDebugUnitTest NO-SOURCE
+> Task :core:data:test UP-TO-DATE
+> Task :core:messaging:kspDebugUnitTestKotlin NO-SOURCE
+> Task :feature:contacts:compileDebugUnitTestKotlin NO-SOURCE
+> Task :core:messaging:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:contacts:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:contacts:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :core:messaging:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:messaging:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:contacts:extractDebugUnitTestJavaRes
+> Task :feature:contacts:testDebugUnitTest NO-SOURCE
+> Task :feature:contacts:test UP-TO-DATE
+> Task :core:messaging:extractDebugUnitTestJavaRes
+> Task :feature:detail:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:detail:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:detail:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:detail:extractDebugUnitTestJavaRes
+> Task :feature:detail:testDebugUnitTest NO-SOURCE
+> Task :feature:detail:test UP-TO-DATE
+> Task :core:messaging:testDebugUnitTest NO-SOURCE
+> Task :core:messaging:test UP-TO-DATE
+> Task :feature:editor:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:groups:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:editor:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:groups:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:editor:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:groups:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:editor:extractDebugUnitTestJavaRes
+> Task :feature:editor:testDebugUnitTest NO-SOURCE
+> Task :feature:editor:test UP-TO-DATE
+> Task :feature:groups:extractDebugUnitTestJavaRes
+> Task :feature:incall:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:incall:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:incall:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:groups:testDebugUnitTest NO-SOURCE
+> Task :feature:groups:test UP-TO-DATE
+> Task :feature:incall:extractDebugUnitTestJavaRes
+> Task :feature:incall:testDebugUnitTest NO-SOURCE
+> Task :feature:incall:test UP-TO-DATE
+> Task :feature:messaging:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:messaging:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:messaging:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:messaging:extractDebugUnitTestJavaRes
+> Task :feature:messaging:testDebugUnitTest NO-SOURCE
+> Task :feature:messaging:test UP-TO-DATE
+> Task :feature:contacts:bundleLibRuntimeToDirDebug
+> Task :feature:detail:bundleLibRuntimeToDirDebug
+> Task :core:messaging:bundleLibRuntimeToDirDebug
+> Task :feature:messaging:bundleLibRuntimeToDirDebug
+> Task :feature:editor:bundleLibRuntimeToDirDebug
+> Task :feature:groups:bundleLibRuntimeToDirDebug
+> Task :feature:incall:bundleLibRuntimeToDirDebug
+> Task :feature:contacts:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:calls:bundleLibRuntimeToDirDebug
+> Task :feature:contacts:bundleLibRuntimeToDirRelease
+> Task :core:messaging:kspReleaseKotlin FROM-CACHE
+> Task :feature:detail:compileReleaseKotlin FROM-CACHE
+> Task :feature:detail:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:detail:bundleLibRuntimeToDirRelease
+> Task :core:messaging:compileReleaseKotlin FROM-CACHE
+> Task :core:messaging:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:messaging:bundleLibCompileToJarRelease
+> Task :feature:editor:compileReleaseKotlin FROM-CACHE
+> Task :core:messaging:bundleLibRuntimeToDirRelease
+> Task :feature:messaging:compileReleaseKotlin FROM-CACHE
+> Task :feature:messaging:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:editor:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:editor:bundleLibRuntimeToDirRelease
+> Task :feature:groups:compileReleaseKotlin FROM-CACHE
+> Task :feature:groups:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:messaging:bundleLibRuntimeToDirRelease
+> Task :feature:groups:bundleLibRuntimeToDirRelease
+> Task :core:calls:compileReleaseKotlin FROM-CACHE
+> Task :core:calls:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:calls:bundleLibCompileToJarRelease
+> Task :feature:incall:compileReleaseKotlin FROM-CACHE
+> Task :feature:incall:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:incall:bundleLibRuntimeToDirRelease
+> Task :feature:phone:compileDebugKotlin
+> Task :feature:phone:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:phone:bundleLibCompileToJarDebug
+> Task :feature:phone:bundleLibRuntimeToJarDebug
+> Task :feature:phone:compressDebugJavaRes FROM-CACHE
+> Task :feature:phone:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:phone:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:phone:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:phone:extractDebugUnitTestJavaRes
+> Task :feature:phone:testDebugUnitTest NO-SOURCE
+> Task :feature:phone:test UP-TO-DATE
+> Task :feature:phone:bundleLibRuntimeToDirDebug
+> Task :feature:phone:compileReleaseKotlin
+> Task :feature:phone:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:phone:bundleLibRuntimeToDirRelease
+> Task :feature:settings:compileDebugKotlin
+> Task :feature:settings:compileDebugJavaWithJavac NO-SOURCE
+> Task :feature:settings:bundleLibCompileToJarDebug
+> Task :feature:settings:compileReleaseKotlin
+> Task :feature:settings:bundleLibRuntimeToJarDebug
+> Task :feature:settings:compressDebugJavaRes FROM-CACHE
+> Task :feature:settings:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:settings:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:settings:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:settings:extractDebugUnitTestJavaRes
+> Task :feature:settings:testDebugUnitTest NO-SOURCE
+> Task :feature:settings:test UP-TO-DATE
+> Task :feature:settings:bundleLibRuntimeToDirDebug
+> Task :feature:settings:compileReleaseJavaWithJavac NO-SOURCE
+> Task :feature:settings:bundleLibRuntimeToDirRelease
+> Task :core:calls:bundleLibRuntimeToDirRelease
+> Task :feature:contacts:bundleLibCompileToJarRelease
+> Task :feature:detail:bundleLibCompileToJarRelease
+> Task :feature:editor:bundleLibCompileToJarRelease
+> Task :feature:groups:bundleLibCompileToJarRelease
+> Task :feature:incall:bundleLibCompileToJarRelease
+> Task :feature:messaging:bundleLibCompileToJarRelease
+> Task :feature:phone:bundleLibCompileToJarRelease
+> Task :feature:settings:bundleLibCompileToJarRelease
+> Task :app:compileDebugKotlin
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin NO-SOURCE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugJavaRes FROM-CACHE
+> Task :app:compressDebugUnitTestJavaRes NO-SOURCE
+> Task :app:extractDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest NO-SOURCE
+> Task :app:test UP-TO-DATE
+> Task :feature:contacts:bundleLibRuntimeToJarRelease
+> Task :feature:detail:bundleLibRuntimeToJarRelease
+> Task :feature:messaging:bundleLibRuntimeToJarRelease
+> Task :core:messaging:bundleLibRuntimeToJarRelease
+> Task :app:dexBuilderDebug FROM-CACHE
+> Task :app:mergeProjectDexDebug FROM-CACHE
+> Task :feature:editor:bundleLibRuntimeToJarRelease
+> Task :feature:groups:bundleLibRuntimeToJarRelease
+> Task :app:mergeDebugJavaResource
+> Task :feature:phone:bundleLibRuntimeToJarRelease
+> Task :feature:incall:bundleLibRuntimeToJarRelease
+> Task :app:mergeLibDexDebug
+> Task :feature:settings:bundleLibRuntimeToJarRelease
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+> Task :core:calls:bundleLibRuntimeToJarRelease
+> Task :core:calls:compressReleaseJavaRes FROM-CACHE
+> Task :core:calls:createFullJarRelease
+> Task :core:data:compressReleaseJavaRes FROM-CACHE
+> Task :core:data:createFullJarRelease
+> Task :core:data:generateReleaseLintModel
+> Task :core:calls:generateReleaseLintModel
+> Task :core:messaging:compressReleaseJavaRes FROM-CACHE
+> Task :core:messaging:createFullJarRelease
+> Task :core:messaging:generateReleaseLintModel
+> Task :feature:contacts:compressReleaseJavaRes FROM-CACHE
+> Task :feature:contacts:createFullJarRelease
+> Task :feature:contacts:generateReleaseLintModel
+> Task :feature:detail:compressReleaseJavaRes FROM-CACHE
+> Task :feature:detail:createFullJarRelease
+> Task :feature:detail:generateReleaseLintModel
+> Task :feature:editor:compressReleaseJavaRes FROM-CACHE
+> Task :feature:editor:createFullJarRelease
+> Task :feature:editor:generateReleaseLintModel
+> Task :feature:groups:compressReleaseJavaRes FROM-CACHE
+> Task :feature:groups:createFullJarRelease
+> Task :feature:groups:generateReleaseLintModel
+> Task :feature:incall:compressReleaseJavaRes FROM-CACHE
+> Task :feature:incall:createFullJarRelease
+> Task :feature:incall:generateReleaseLintModel
+> Task :feature:messaging:compressReleaseJavaRes FROM-CACHE
+> Task :feature:messaging:createFullJarRelease
+> Task :feature:phone:compressReleaseJavaRes FROM-CACHE
+> Task :app:compilePruebasKotlin
+> Task :app:compilePruebasJavaWithJavac NO-SOURCE
+> Task :feature:phone:createFullJarRelease
+> Task :feature:messaging:generateReleaseLintModel
+> Task :feature:settings:compressReleaseJavaRes FROM-CACHE
+> Task :feature:settings:createFullJarRelease
+> Task :feature:phone:generateReleaseLintModel
+> Task :app:dexBuilderPruebas FROM-CACHE
+> Task :feature:contacts:extractReleaseAnnotations FROM-CACHE
+> Task :feature:contacts:mergeReleaseGeneratedProguardFiles
+> Task :feature:settings:generateReleaseLintModel
+> Task :feature:contacts:mergeReleaseConsumerProguardFiles
+> Task :feature:contacts:mergeReleaseJavaResource
+> Task :feature:contacts:syncReleaseLibJars FROM-CACHE
+> Task :feature:contacts:bundleReleaseLocalLintAar
+> Task :feature:detail:extractReleaseAnnotations FROM-CACHE
+> Task :feature:detail:mergeReleaseGeneratedProguardFiles
+> Task :feature:detail:mergeReleaseConsumerProguardFiles
+> Task :feature:detail:mergeReleaseJavaResource
+> Task :feature:detail:syncReleaseLibJars FROM-CACHE
+> Task :feature:detail:bundleReleaseLocalLintAar
+> Task :app:generatePruebasLintVitalReportModel
+> Task :feature:messaging:extractReleaseAnnotations FROM-CACHE
+> Task :feature:messaging:mergeReleaseGeneratedProguardFiles
+> Task :feature:messaging:mergeReleaseConsumerProguardFiles
+> Task :core:messaging:extractReleaseAnnotations FROM-CACHE
+> Task :core:messaging:mergeReleaseGeneratedProguardFiles
+> Task :core:messaging:mergeReleaseConsumerProguardFiles
+> Task :feature:messaging:mergeReleaseJavaResource
+> Task :core:messaging:mergeReleaseJavaResource
+> Task :feature:messaging:syncReleaseLibJars FROM-CACHE
+> Task :core:messaging:syncReleaseLibJars FROM-CACHE
+> Task :feature:messaging:bundleReleaseLocalLintAar
+> Task :core:messaging:bundleReleaseLocalLintAar
+> Task :feature:editor:extractReleaseAnnotations FROM-CACHE
+> Task :feature:groups:extractReleaseAnnotations FROM-CACHE
+> Task :feature:editor:mergeReleaseGeneratedProguardFiles
+> Task :feature:groups:mergeReleaseGeneratedProguardFiles
+> Task :feature:editor:mergeReleaseConsumerProguardFiles
+> Task :feature:groups:mergeReleaseConsumerProguardFiles
+> Task :feature:editor:mergeReleaseJavaResource
+> Task :feature:groups:mergeReleaseJavaResource
+> Task :feature:editor:syncReleaseLibJars FROM-CACHE
+> Task :feature:groups:syncReleaseLibJars FROM-CACHE
+> Task :feature:editor:bundleReleaseLocalLintAar
+> Task :feature:groups:bundleReleaseLocalLintAar
+> Task :feature:incall:extractReleaseAnnotations FROM-CACHE
+> Task :feature:phone:extractReleaseAnnotations
+> Task :feature:incall:mergeReleaseGeneratedProguardFiles
+> Task :feature:phone:mergeReleaseGeneratedProguardFiles
+> Task :feature:incall:mergeReleaseConsumerProguardFiles
+> Task :feature:phone:mergeReleaseConsumerProguardFiles
+> Task :feature:incall:mergeReleaseJavaResource
+> Task :feature:phone:mergeReleaseJavaResource
+> Task :feature:incall:syncReleaseLibJars FROM-CACHE
+> Task :feature:incall:bundleReleaseLocalLintAar
+> Task :feature:settings:extractReleaseAnnotations
+> Task :feature:settings:mergeReleaseGeneratedProguardFiles
+> Task :feature:phone:syncReleaseLibJars
+> Task :feature:settings:mergeReleaseConsumerProguardFiles
+> Task :feature:phone:bundleReleaseLocalLintAar
+> Task :feature:settings:mergeReleaseJavaResource
+> Task :core:calls:extractReleaseAnnotations FROM-CACHE
+> Task :core:calls:mergeReleaseGeneratedProguardFiles
+> Task :core:calls:mergeReleaseConsumerProguardFiles
+> Task :core:calls:mergeReleaseJavaResource
+> Task :core:calls:syncReleaseLibJars FROM-CACHE
+> Task :core:calls:bundleReleaseLocalLintAar
+> Task :core:data:mergeReleaseGeneratedProguardFiles
+> Task :core:data:mergeReleaseConsumerProguardFiles
+> Task :core:data:mergeReleaseJavaResource
+> Task :core:data:syncReleaseLibJars FROM-CACHE
+> Task :feature:settings:syncReleaseLibJars
+> Task :core:data:bundleReleaseLocalLintAar
+> Task :feature:settings:bundleReleaseLocalLintAar
+> Task :core:calls:lintVitalAnalyzeRelease FROM-CACHE
+> Task :core:messaging:lintVitalAnalyzeRelease FROM-CACHE
+> Task :feature:contacts:lintVitalAnalyzeRelease FROM-CACHE
+> Task :feature:detail:lintVitalAnalyzeRelease FROM-CACHE
+> Task :feature:editor:lintVitalAnalyzeRelease FROM-CACHE
+> Task :feature:groups:lintVitalAnalyzeRelease FROM-CACHE
+> Task :feature:incall:lintVitalAnalyzeRelease FROM-CACHE
+> Task :feature:messaging:lintVitalAnalyzeRelease FROM-CACHE
+> Task :app:mergePruebasGlobalSynthetics FROM-CACHE
+> Task :app:mergeDexPruebas
+> Task :app:compilePruebasArtProfile
+> Task :core:calls:generateReleaseLintVitalModel
+> Task :core:data:generateReleaseLintVitalModel
+> Task :core:messaging:generateReleaseLintVitalModel
+> Task :feature:contacts:generateReleaseLintVitalModel
+> Task :feature:detail:generateReleaseLintVitalModel
+> Task :feature:editor:generateReleaseLintVitalModel
+> Task :feature:groups:generateReleaseLintVitalModel
+> Task :feature:incall:generateReleaseLintVitalModel
+> Task :feature:messaging:generateReleaseLintVitalModel
+> Task :feature:phone:generateReleaseLintVitalModel
+> Task :feature:settings:generateReleaseLintVitalModel
+> Task :app:compressPruebasJavaRes FROM-CACHE
+> Task :app:mergePruebasJavaResource
+> Task :feature:phone:lintVitalAnalyzeRelease
+> Task :app:mergeLibDexDebugAndroidTest FROM-CACHE
+> Task :feature:settings:lintVitalAnalyzeRelease
+> Task :core:data:lintVitalAnalyzeRelease
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :app:compressDebugAndroidTestJavaRes FROM-CACHE
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:dexBuilderDebugAndroidTest FROM-CACHE
+> Task :app:mergeProjectDexDebugAndroidTest FROM-CACHE
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+> Task :app:lintVitalAnalyzePruebas
+> Task :app:lintVitalReportPruebas
+> Task :app:lintVitalPruebas
+> Task :app:packagePruebas
+> Task :app:createPruebasApkListingFileRedirect
+> Task :app:assemblePruebas
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796010829616.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Contactoa_IA/Contactoa_IA/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 1s
+844 actionable tasks: 437 executed, 407 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
