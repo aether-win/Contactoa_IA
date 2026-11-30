@@ -1,6 +1,8 @@
 package app.vinculo
 
 import android.Manifest
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import androidx.compose.ui.test.assertTextContains
 import kotlin.math.abs
 import kotlinx.coroutines.flow.first
@@ -227,7 +229,17 @@ class CodigosTest {
         assertTrue(invalido is CodeOutcome.Failed && invalido.error in setOf(CodeError.Invalid, CodeError.MissingHash))
         val sinAlmohadilla = CodeRunner.run(context, "*594", null, UssdRoute.InApp)
         Log.i("NexoraDiagnostico", "*594 sin # -> $sinAlmohadilla")
-        Unit
+        cerrarAvisosDelSistema()
+    }
+
+    /** Los códigos enviados por el sistema abren su aviso USSD/MMI: se cierra para no tapar otras pruebas. */
+    private fun cerrarAvisosDelSistema() {
+        val device = UiDevice.getInstance(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation())
+        repeat(3) {
+            Thread.sleep(1_500)
+            device.findObject(By.text(java.util.regex.Pattern.compile("(?i)(OK|Aceptar|Cerrar|Cancel|Cancelar|Dismiss)")))?.click() ?: device.pressBack()
+        }
+        Thread.sleep(500)
     }
 
     /** Tigo Money aparece en Favoritos con Tigo y al elegirlo se escribe *555# sin enviarse. */
